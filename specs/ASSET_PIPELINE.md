@@ -48,14 +48,16 @@ v2/game/                  só o que o Godot importa: .glb, .webp, .tscn
 | --- | --- | --- |
 | Tronco | `root`, `pelvis`, `spine_01`, `spine_02`, `chest` | `root`, `body` |
 | Cabeça | `neck`, `head`, `jaw`, `ear_l`, `ear_r`, `lid_l`, `lid_r` | `head`, `ear_l`, `ear_r` |
-| Cauda | `tail_01` a `tail_05` | `tail_base`, `tail_mid`, `tail_tip` |
-| Patas dianteiras | `scapula`, `upper`, `lower`, `paw`, com `_l` e `_r` | `paw_fl`, `paw_fr` |
-| Patas traseiras | `thigh`, `shin`, `hock`, `paw`, com `_l` e `_r` | `paw_bl`, `paw_br` |
+| Cauda | `tail_01` a `tail_08` | `tail_base`, `tail_mid`, `tail_tip` |
+| Patas dianteiras | `scapula`, `upper`, `lower`, `paw_f`, com `_l` e `_r` | `paw_fl`, `paw_fr` |
+| Patas traseiras | `thigh`, `shin`, `hock`, `paw_b`, com `_l` e `_r` | `paw_bl`, `paw_br` |
 | Só Belinha | `belly` | `belly` |
 
 4. Peso automático e correção manual em ombro, quadril, pescoço e base da cauda. Nas emendas, os dois lados recebem os **mesmos pesos**, para não abrir fresta.
 5. Se ainda aparecer costura na corrida ou no Coelhinho, refazer a topologia só daquela junta e transferir a cor da textura.
 6. Fazer as versões reduzidas depois dos pesos, para herdarem o rig.
+
+Piloto da Ziluzinha: [rig_ziluzinha.py](../v2/assets_src/characters/ziluzinha/rig_ziluzinha.py) gera tudo sem interface, com 33 ossos. `jaw`, `lid_l` e `lid_r` entram com `meow` e `dialogue_talk`: a malha atual não tem boca aberta nem pálpebra. O `.blend` sai em `build/`, fora do git, pois o script o recria.
 
 As duas gatas usam **os mesmos nomes de osso**. As proporções mudam, então cada uma tem seus clips. Compartilhar um clip só vale como rascunho.
 
@@ -70,7 +72,7 @@ A lista, a duração e o loop vêm de `animation_clips` em [characters.json](dat
 | Só Zilu | `crawl` (Passagem Estreita), `pounce` (Bote Aéreo) |
 | Só Belinha | `push` (Empurrão Pesado), `swat` (Tapa Arremessador) |
 
-- 30 quadros por segundo, **no lugar**, sem deslocar o `root`. Quem move é o código.
+- 60 quadros por segundo, porque durações como 0,45 s e 0,15 s não fecham em 30. Animação **no lugar**, sem deslocar o `root`. Quem move é o código.
 - `events` viram marcadores no quadro do impacto. O dano usa o tempo do JSON e a animação se ajusta a ele.
 - `basic_attack` tem três golpes em um clip, com cortes em `hit_1`, `hit_2` e `hit_3`.
 - Loop, eventos e nomes são aplicados na importação por um `EditorScenePostImport` que lê o JSON.
