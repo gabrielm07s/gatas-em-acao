@@ -1,0 +1,4 @@
+# Built libraries are not versioned: build them with v2/gdextension/SConstruct.
+*
+!.gitignore
+!*.gdextension

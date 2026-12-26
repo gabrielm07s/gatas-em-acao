@@ -1,0 +1,21 @@
+#!/usr/bin/env python
+# Run setup_godot_cpp.py once, then: scons platform=windows|android custom_api_file=extension_api.json
+import os
+
+if not os.path.isfile("godot-cpp/SConstruct"):
+    print("godot-cpp missing: run python setup_godot_cpp.py")
+    Exit(1)
+
+if ARGUMENTS.get("platform") == "android":
+    ARGUMENTS.setdefault("ndk_version", "29.0.14206865")
+    if not (os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")):
+        os.environ["ANDROID_HOME"] = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Android", "Sdk")
+
+env = SConscript("godot-cpp/SConstruct")
+env.Append(CPPPATH=["src"])
+
+library = env.SharedLibrary(
+    "../game/bin/libgatas_core{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
+    source=Glob("src/*.cpp"),
+)
+Default(library)
