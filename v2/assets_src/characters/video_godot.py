@@ -1,6 +1,6 @@
 """Vídeo dos clips tocados no Godot, em velocidade real e em câmera lenta.
 
-Uso: python v2/assets_src/characters/video_godot.py ziluzinha <saida.mp4>
+Uso: python v2/assets_src/characters/video_godot.py <ziluzinha | bilili | baratas> <saida.mp4>
 O Godot grava os quadros (precisa de tela, não roda --headless) e o Blender monta o MP4.
 """
 import json
@@ -28,18 +28,36 @@ CENAS = [
     ('special_attack  ({especial}, 3x mais lento)', ['special_attack'], 1 / 3, 62, None, .4),
     ('victory', ['victory'], 1, 48, 14, 1),
 ]
+# baratas: título, clips, velocidade, quem aparece, segundos parados no fim, estado (nada, 'quebra' ou 'murcha')
+CINCO = ['barata_comum', 'barata_alada', 'barata_cascuda', 'barata_entocada', 'barata_toxica']
+VOO = ['takeoff'] + ['fly'] * 8 + ['land']
+CENAS_BARATAS = [
+    ('Comum, Voadora, Cascuda, Entocada e Tóxica:  idle', ['idle'], 1, CINCO, 0, ''),
+    ('walk', ['walk'] * 3, 1, CINCO, 0, ''), ('walk  (3x mais lento)', ['walk'], 1 / 3, CINCO, 0, ''),
+    ('run', ['run'] * 6, 1, CINCO, 0, ''), ('run  (5x mais lento)', ['run'] * 2, .2, CINCO, 0, ''),
+    ('attack', ['attack'], 1, CINCO, .2, ''), ('attack  (2,5x mais lento)', ['attack'], .4, CINCO, .2, ''),
+    ('stunned', ['stunned'] * 2, 1, CINCO, 0, ''), ('flipped', ['flipped'] * 2, 1, CINCO, 0, ''), ('held', ['held'] * 4, 1, CINCO, 0, ''),
+    ('die', ['die'], 1, CINCO, .4, ''), ('die  (2,5x mais lento)', ['die'], .4, CINCO, .3, ''),
+    ('Voadora:  takeoff + fly + land', VOO, 1, ['barata_alada'], .3, ''),
+    ('Voadora:  takeoff + fly + land  (4x mais lento)', ['takeoff', 'fly', 'fly', 'land'], .25, ['barata_alada'], .2, ''),
+    ('Cascuda:  casca inteira e casco quebrado', ['walk'] * 6, 1, ['barata_cascuda'], 0, 'quebra'),
+    ('Tóxica:  inflada e murcha', ['walk'] * 6, 1, ['barata_toxica'], 0, 'murcha'),
+]
 GD = '''extends Node3D
 var frames: Array
 var i := -3  # os primeiros quadros aquecem os shaders
-var ap: AnimationPlayer
+var atores := {}
 var cam := Camera3D.new()
 var label := Label.new()
 func _ready():
-	frames = JSON.parse_string(FileAccess.get_file_as_string("res://quadros.json"))
-	var n = load("res://modelo.glb").instantiate()
-	add_child(n)
-	ap = n.find_children("*", "AnimationPlayer", true, false).front()
-	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	var dados = JSON.parse_string(FileAccess.get_file_as_string("res://quadros.json"))
+	frames = dados.quadros
+	for m in dados.modelos:
+		var n = load("res://%s.glb" % m).instantiate()
+		add_child(n)
+		var ap: AnimationPlayer = n.find_children("*", "AnimationPlayer", true, false).front()
+		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		atores[m] = [n, ap]
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(.8, .77, .72)
@@ -79,12 +97,23 @@ func _process(_d):
 		return
 	var f = frames[max(i, 0)]
 	label.text = f[0]
-	if ap.current_animation != f[1]: ap.play(f[1])
-	ap.seek(f[2], true)
-	var a = deg_to_rad(f[3])
-	var e = deg_to_rad(f[4])
-	var c := Vector3(0, .215, -.08)
-	cam.position = c + Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)) * 2.75  # fixa por cena
+	for m in atores: atores[m][0].visible = false
+	for x in f[1]:  # [modelo, x, clip, segundo, inflada, rachada, giro]
+		var n = atores[x[0]][0]
+		var ap = atores[x[0]][1]
+		n.visible = true
+		n.position.x = x[1]
+		n.rotation.y = deg_to_rad(x[6])
+		if ap.current_animation != x[2]: ap.play(x[2])
+		ap.seek(x[3], true)
+		for k in n.find_children("*", "MeshInstance3D", true, false):
+			if k.name == "casca_inteira": k.visible = x[5] < .5
+			if k.name == "casca_rachada": k.visible = x[5] > .5
+			if k.mesh.get_blend_shape_count(): k.set_blend_shape_value(0, x[4])
+	var a = deg_to_rad(f[2])
+	var e = deg_to_rad(f[3])
+	var c := Vector3(0, f[5], f[6])
+	cam.position = c + Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)) * f[4]  # fixa por cena
 	cam.look_at(c)
 '''
 MONTA = '''import bpy, sys
@@ -108,23 +137,41 @@ bpy.ops.render.render(animation=True)
 '''
 
 
+def passo(seq, dur, t):
+    """(clip, segundo) no instante t de uma sequência de clips."""
+    for j, clip in enumerate(seq):
+        if t < dur[clip] - 1e-6 or j == len(seq) - 1:
+            return clip, min(t, dur[clip])
+        t -= dur[clip]
+
+
 def timeline(who):
-    """[título, clip, segundo no clip, azimute, elevação] para cada quadro do vídeo."""
-    spec = json.loads((REPO / 'specs/data/characters.json').read_text(encoding='utf8'))
+    """Um item por quadro: [título, atores, azimute, elevação, distância, altura e profundidade do alvo]."""
+    ler = lambda n: json.loads((REPO / f'specs/data/{n}.json').read_text(encoding='utf8'))
+    out = []
+    if who == 'baratas':
+        dur = {k: v['duration_s'] for k, v in ler('enemies')['animation_clips'].items()}
+        for title, seq, speed, quem, hold, estado in CENAS_BARATAS:
+            total = sum(dur[c] for c in seq)
+            n = round((total / speed + hold) * FPS)
+            for i in range(n):
+                clip, t = passo(seq, dur, min(i / FPS * speed, total))
+                x = i / n
+                inflada = 1 - min(max((x - .4) / .1, 0), 1) + min(max((x - .85) / .1, 0), 1) if estado == 'murcha' else 1
+                rachada = float(estado == 'quebra' and x > .5)
+                atores = [[m, (q - (len(quem) - 1) / 2) * .245, clip, t, inflada, rachada, -38] for q, m in enumerate(quem)]
+                out.append([title, atores, *((0, 27, 2.75, .0, .0) if len(quem) > 1 else (0, 24, 1.3, .015, .0))])
+        return out
+    spec = ler('characters')
     dur = {k: v['duration_s'] for k, v in spec['animation_clips'].items()}
     cat = next(c for c in spec['characters'] if c['id'] == who)
     especial = next(spec['abilities'][a]['name'] for a in cat['abilities'] if 'special_attack' in spec['abilities'][a]['clips'])
-    out = []
     for title, seq, speed, az, el, hold in CENAS:
         el = {'ziluzinha': 22, 'bilili': 5}[who] if el is None else el  # rolando, de cima. De pança, rente ao chão
         total = sum(dur[c] for c in seq)
         for i in range(round((total / speed + hold) * FPS)):
-            t = min(i / FPS * speed, total)
-            for j, clip in enumerate(seq):
-                if t < dur[clip] - 1e-6 or j == len(seq) - 1:
-                    break
-                t -= dur[clip]
-            out.append([title.format(especial=especial), clip, min(t, dur[clip]), az, el])
+            clip, t = passo(seq, dur, min(i / FPS * speed, total))
+            out.append([title.format(especial=especial), [[who, 0, clip, t, 0, 0, 0]], az, el, 2.75, .215, -.08])
     return out
 
 
@@ -138,13 +185,16 @@ def main():
         (d / 'project.godot').write_text(
             'config_version=5\n[application]\nconfig/name="video"\nrun/main_scene="res://m.tscn"\n'
             f'[display]\nwindow/size/viewport_width={W}\nwindow/size/viewport_height={H}\n'
+            'window/size/resizable=false\nwindow/stretch/mode="viewport"\n'  # mexer na janela não muda o vídeo
             '[rendering]\nrenderer/rendering_method="mobile"\nanti_aliasing/quality/msaa_3d=2\n'
             'lights_and_shadows/directional_shadow/size=4096\n', encoding='utf8')
         (d / 'm.gd').write_text(GD, encoding='utf8')
         (d / 'm.tscn').write_text('[gd_scene load_steps=2 format=3]\n[ext_resource type="Script" path="res://m.gd" id="1"]\n'
                                   '[node name="m" type="Node3D"]\nscript = ExtResource("1")\n', encoding='utf8')
-        (d / 'quadros.json').write_text(json.dumps(frames), encoding='utf8')
-        shutil.copy(REPO / f'v2/game/characters/{who}/{who}.glb', d / 'modelo.glb')
+        modelos = CINCO if who == 'baratas' else [who]
+        (d / 'quadros.json').write_text(json.dumps({'modelos': modelos, 'quadros': frames}), encoding='utf8')
+        for m in modelos:
+            shutil.copy(REPO / 'v2/game' / ('enemies' if who == 'baratas' else f'characters/{who}') / f'{m}.glb', d)
         (d / 'quadros/.gdignore').touch()
         env = os.environ | {'APPDATA': str(d / 'perfil')}
         godot = find_godot()

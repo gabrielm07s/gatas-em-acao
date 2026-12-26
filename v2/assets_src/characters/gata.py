@@ -413,7 +413,8 @@ def track(keys):
             m1 = slope(d, (y[3] - y[2]) / (T[i + 2] - T[i + 1])) if i + 2 < len(T) else d * 0
             r[k] = ((1 + 2 * x) * (1 - x) ** 2 * y[1] + x * (1 - x) ** 2 * h * m0
                     + x * x * (3 - 2 * x) * y[2] + x * x * (x - 1) * h * m1)
-        r['tail'] = np.stack([unit(v) for v in r['tail']])
+        if 'tail' in r:
+            r['tail'] = np.stack([unit(v) for v in r['tail']])
         return r
     return at
 
@@ -524,10 +525,11 @@ def bake(arm, P, W):
     return report
 
 
-def export(arm, body, path):
+def export(arm, bodies, path, morph=False):
     bpy.ops.object.select_all(action='DESELECT')
     arm.select_set(True)
-    body.select_set(True)
+    for o in bodies:
+        o.select_set(True)
     bpy.context.view_layer.objects.active = arm
     path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
@@ -535,7 +537,7 @@ def export(arm, body, path):
         export_skins=True, export_influence_nb=4, export_all_influences=False, export_def_bones=False,
         export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
         export_optimize_animation_size=True, export_image_format='AUTO', export_jpeg_quality=90,
-        export_vertex_color='MATERIAL', export_tangents=False, export_morph=False)
+        export_vertex_color='MATERIAL', export_tangents=False, export_morph=morph)
 
 
 def main(anim, events):
@@ -598,7 +600,7 @@ def main(anim, events):
                     white.data[li].color = (1, 1, 1, 1)
         body.parent = arm
         body.modifiers.new('Armature', 'ARMATURE').object = arm
-        export(arm, body, out / f'{name}.glb')
+        export(arm, [body], out / f'{name}.glb')
         W = read_weights(body)
         print(f'GLB {name}.glb {tri_count(body)} tris, {(W > 0).sum(1).max()} influências no máximo, '
               f'{(out / f"{name}.glb").stat().st_size / 1e6:.2f} MB')

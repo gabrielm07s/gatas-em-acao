@@ -84,13 +84,15 @@ Ordem de produção: `idle`, `walk`, `run`, pulo, `basic_attack`, `special_attac
 
 | Modelo | Como fazer |
 | --- | --- |
-| `barata_comum.glb` | Rig de até 16 ossos: corpo, cabeça, 2 antenas, 2 asas, 6 patas |
-| `barata_alada.glb` | Mesmo rig, com asas em 2 segmentos |
-| `barata_cascuda.glb` (nova) | Partir da comum. Casca grossa em peça separada, com versão inteira e rachada |
+| `barata_comum.glb` | Rig de 21 ossos: corpo, cabeça, 2 antenas em 2 segmentos, 2 asas, 6 patas com joelho |
+| `barata_alada.glb` | Mesmo rig, com um par de asas de trás, que dobra por escala (23 ossos) |
+| `barata_cascuda.glb` (nova) | Partir da comum. Malhas `casca_inteira` e `casca_rachada`: o jogo mostra uma por vez |
 | `barata_entocada.glb` (nova) | Partir da comum. Mais achatada, cor de rodapé e antenas longas |
-| `barata_toxica.glb` (nova) | Partir da comum. Bolsa verde com shape key `inflada` de 0 a 1 |
+| `barata_toxica.glb` (nova) | Partir da comum. Malha `bolsa` com shape key `inflada` de 0 a 1. O Godot importa em 0: o jogo liga em 1 no estado inicial |
 
-Clips comuns: `idle`, `walk`, `run`, `attack`, `stunned`, `flipped`, `held`, `die`. A alada acrescenta `takeoff`, `fly` e `land`. A silhueta precisa distinguir as cinco **sem depender da cor**.
+Feitas por [baratas.py](../v2/assets_src/enemies/baratas.py), com saída em `v2/game/enemies/`. Os 16 ossos do plano viraram cerca de 20, porque a pata precisa de joelho para andar e encolher.
+
+Duração e loop em `animation_clips` de [enemies.json](data/enemies.json). Clips comuns: `idle`, `walk`, `run`, `attack`, `stunned`, `flipped`, `held`, `die`. A alada acrescenta `takeoff`, `fly` e `land`. A silhueta precisa distinguir as cinco **sem depender da cor**.
 
 ### 3.4 Dona Baratona
 

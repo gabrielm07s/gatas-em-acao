@@ -57,7 +57,7 @@ def scene(glb, w, h, samples):
     return s, cam
 
 
-def shoot(s, cam, clip, t, az, el, path, title=None):
+def shoot(s, cam, clip, t, az, el, path, title=None, aperto=1.):
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     for tr in arm.animation_data.nla_tracks:
         tr.mute = True
@@ -75,7 +75,7 @@ def shoot(s, cam, clip, t, az, el, path, title=None):
     a, e = math.radians(az), math.radians(el)
     d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
     fov = 2 * math.atan(18 / cam.data.lens) * min(1, s.render.resolution_y / s.render.resolution_x)
-    cam.location = c + d * (r / math.sin(fov / 2) * .97)
+    cam.location = c + d * (r / math.sin(fov / 2) * .97 * aperto)
     cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
     for o in [o for o in bpy.data.objects if o.type == 'FONT']:
         bpy.data.objects.remove(o)
@@ -88,7 +88,9 @@ def shoot(s, cam, clip, t, az, el, path, title=None):
         m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.02, .02, .02, 1)
         cu.materials.append(m)
         o.parent = cam
-        o.location = (0, -.103, -.62)
+        k = min(1, (cam.location - c).length * .5 / .62)  # sempre entre a câmera e o modelo
+        o.location = (0, -.103 * k, -.62 * k)
+        o.scale = (k, k, k)
         s.collection.objects.link(o)
     s.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)

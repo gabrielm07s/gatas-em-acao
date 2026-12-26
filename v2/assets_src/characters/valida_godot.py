@@ -1,6 +1,6 @@
-"""Importa os GLBs de um personagem num projeto Godot temporário e confere o resultado.
+"""Importa os GLBs de um personagem ou inimigo num projeto Godot temporário e confere o resultado.
 
-Uso: python v2/assets_src/characters/valida_godot.py ziluzinha [caminho do godot_console]
+Uso: python v2/assets_src/characters/valida_godot.py <ziluzinha | bilili | baratas> [caminho do godot_console]
 Sai com 1 se houver erro de importação, osso, clip, duração, material, escala ou frente errados.
 """
 import json
@@ -18,6 +18,7 @@ func _initialize():
 	var cfg = JSON.parse_string(FileAccess.get_file_as_string("res://cfg.json"))
 	var bad := 0
 	for f in cfg.files:
+		var alvo = cfg.files[f]
 		var fails := []
 		var scene = load("res://" + f)
 		if scene == null:
@@ -27,11 +28,17 @@ func _initialize():
 		await process_frame  # o AnimationPlayer só responde depois de pronto na árvore
 		var sk: Skeleton3D = n.find_children("*", "Skeleton3D", true, false).front()
 		var ap: AnimationPlayer = n.find_children("*", "AnimationPlayer", true, false).front()
-		var mi: MeshInstance3D = n.find_children("*", "MeshInstance3D", true, false).front()
+		var malhas: Array = n.find_children("*", "MeshInstance3D", true, false)
+		var mi: MeshInstance3D = malhas.front()
 		if sk == null or ap == null or mi == null:
 			print("ERRO ", f, " sem Skeleton3D, AnimationPlayer ou malha"); bad += 1; continue
-		if mi.skin == null: fails.append("malha sem skin")
-		print(f, ": Skeleton3D com ", sk.get_bone_count(), " ossos, malha ", mi.name, " com ", mi.mesh.get_surface_count(), " superfícies")
+		for x in malhas:
+			if x.skin == null: fails.append("%s sem skin" % x.name)
+		for x in alvo.malhas:
+			if not malhas.any(func(k): return k.name == x): fails.append("falta a malha " + x)
+		for x in malhas:
+			for k in x.mesh.get_blend_shape_count(): print("  shape key ", x.name, ".", x.mesh.get_blend_shape_name(k), " = ", x.get_blend_shape_value(k))
+		print(f, ": Skeleton3D com ", sk.get_bone_count(), " ossos, malha ", mi.name, " com ", mi.mesh.get_surface_count(), " superfícies", "" if malhas.size() == 1 else ", malhas: %s" % [malhas.map(func(k): return str(k.name))])
 		var tris := 0
 		for i in mi.mesh.get_surface_count():
 			tris += mi.mesh.surface_get_array_index_len(i) / 3
@@ -48,14 +55,14 @@ func _initialize():
 		var box = mi.get_aabb()
 		print("  ", tris, " triângulos, chão y=", snappedf(box.position.y, .0001), " m, tamanho ", box.size.snappedf(.001))
 		if absf(box.position.y) > .002: fails.append("base fora de Y=0")
-		if box.size.y < .4 or box.size.y > .5: fails.append("escala errada")
+		if box.size.y < alvo.altura[0] or box.size.y > alvo.altura[1]: fails.append("escala errada")
 		var head = sk.get_bone_global_rest(sk.find_bone("head")).origin
-		var pelvis = sk.get_bone_global_rest(sk.find_bone("pelvis")).origin
+		var pelvis = sk.get_bone_global_rest(sk.find_bone(alvo.tronco)).origin
 		if head.z <= pelvis.z: fails.append("frente não é +Z")
-		for clip in cfg.clips:
+		for clip in alvo.clips:
 			if not ap.has_animation(clip): fails.append("falta o clip " + clip); continue
 			var a: Animation = ap.get_animation(clip)
-			if absf(a.length - cfg.clips[clip]) > .002: fails.append("%s dura %.3f, esperado %.3f" % [clip, a.length, cfg.clips[clip]])
+			if absf(a.length - alvo.clips[clip]) > .002: fails.append("%s dura %.3f, esperado %.3f" % [clip, a.length, alvo.clips[clip]])
 			ap.play(clip)
 			var moved := 0.0
 			var root := 0.0
@@ -66,10 +73,10 @@ func _initialize():
 			if lost: fails.append("%s tem %d trilhas sem osso" % [clip, lost])
 			ap.seek(0, true)
 			var p0 := []
-			for b in sk.get_bone_count(): p0.append(sk.get_bone_global_pose(b))
+			for b in sk.get_bone_count(): p0.append(sk.get_bone_global_pose(b) * Vector3(0, .05, 0))
 			for k in range(1, 9):
 				ap.seek(a.length * k / 8.0 * .999, true)
-				for b in sk.get_bone_count(): moved = maxf(moved, sk.get_bone_global_pose(b).origin.distance_to(p0[b].origin))
+				for b in sk.get_bone_count(): moved = maxf(moved, (sk.get_bone_global_pose(b) * Vector3(0, .05, 0)).distance_to(p0[b]))
 				if sk.find_bone("belly") >= 0: squash = minf(squash, sk.get_bone_pose_scale(sk.find_bone("belly")).y)
 				root = maxf(root, sk.get_bone_pose_position(sk.find_bone("root")).length())
 			print("  clip ", clip, ": ", snappedf(a.length, .001), " s, ", a.get_track_count(), " trilhas, maior deslocamento de osso ", snappedf(moved * 100, .1), " cm", "" if squash > .99 else ", pança achata até %d%%" % (squash * 100))
@@ -91,8 +98,20 @@ def find_godot():
 
 def main():
     who = sys.argv[1]
-    glbs = sorted((REPO / 'v2/game/characters' / who).glob('*.glb'))
-    clips = json.loads((REPO / 'specs/data/characters.json').read_text(encoding='utf8'))['animation_clips']
+    ler = lambda n: json.loads((REPO / f'specs/data/{n}.json').read_text(encoding='utf8'))
+    files = {}
+    if who == 'baratas':
+        d = ler('enemies')
+        for e in d['enemies']:
+            base = e['model'][:-4]
+            partes = {'barata_cascuda': ['casca_inteira', 'casca_rachada'], 'barata_toxica': ['bolsa']}.get(base, [])
+            for suf in ('', '_mobile'):
+                files[REPO / f'v2/game/enemies/{base}{suf}.glb'] = dict(
+                    clips={c: d['animation_clips'][c]['duration_s'] for c in e['animation_clips']}, tronco='body', altura=[.015, .12], malhas=partes)
+    else:
+        dur = ler('characters')['animation_clips']
+        for g in sorted((REPO / 'v2/game/characters' / who).glob('*.glb')):
+            files[g] = dict(clips={c: dur[c]['duration_s'] for c in PILOTO}, tronco='pelvis', altura=[.4, .5], malhas=[])
     godot = sys.argv[2] if len(sys.argv) > 2 else find_godot()
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
@@ -101,9 +120,8 @@ def main():
         (d / 'project.godot').write_text('config_version=5\n[application]\nconfig/name="valida"\n'
                                          '[rendering]\nrenderer/rendering_method="mobile"\n', encoding='utf8')
         (d / 'valida.gd').write_text(GD, encoding='utf8')
-        (d / 'cfg.json').write_text(json.dumps({'files': [g.name for g in glbs],
-                                                'clips': {c: clips[c]['duration_s'] for c in PILOTO}}), encoding='utf8')
-        for g in glbs:
+        (d / 'cfg.json').write_text(json.dumps({'files': {g.name: c for g, c in files.items()}}), encoding='utf8')
+        for g in files:
             shutil.copy(g, d)
         run = lambda *a: subprocess.run([godot, '--headless', '--path', str(d), *a], env=env, capture_output=True,
                                         text=True, encoding='utf8', errors='replace', timeout=100)

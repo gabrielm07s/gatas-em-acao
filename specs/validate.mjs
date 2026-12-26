@@ -19,8 +19,8 @@ const unique = (list, where) => {
 };
 const model = (file, where) => {
   const planned = ['barata_cascuda.glb', 'barata_entocada.glb', 'barata_toxica.glb', 'dona_baratona.glb'];
-  const url = new URL(`../public/assets/models/${file}`, import.meta.url);
-  ok(existsSync(url) || planned.includes(file), `${where}: modelo ${file} não existe nem está planejado`);
+  const at = (dir) => existsSync(new URL(`../${dir}/${file}`, import.meta.url));
+  ok(at('public/assets/models') || at('v2/game/enemies') || planned.includes(file), `${where}: modelo ${file} não existe nem está planejado`);
 };
 
 // Personagens
@@ -103,6 +103,7 @@ for (const e of E.enemies) {
   for (const r of e.retaliation)
     ok(e.defense_states[r.in_state] && r.on_hit.every((t) => damageTypes.includes(t)), `${e.id}: retaliação inválida`);
   model(e.model, e.id);
+  for (const clip of e.animation_clips) ok(E.animation_clips[clip], `${e.id}: clip ${clip} não catalogado`);
 }
 // Barrigada e Coelhinho não podem resolver tudo sozinhos
 for (const t of ['slam', 'grab_kick']) {
