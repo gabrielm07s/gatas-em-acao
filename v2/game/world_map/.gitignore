@@ -1,0 +1,4 @@
+# o Godot extrai as texturas dos GLBs e cria os .import ao importar
+*.import
+*.png
+*.jpg
