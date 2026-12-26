@@ -10,11 +10,37 @@
     "low_hp_threshold": 35,
     "startle_by_noise": "Queda de objeto assusta baratas no noise_radius_m do prop, com até 1,05 m de desnível e linha de visão. A Entocada sai do esconderijo mesmo sem linha de visão."
   },
+  "animation_clips": {
+    "idle": { "loop": true, "duration_s": 2.0 },
+    "walk": { "loop": true, "duration_s": 0.5 },
+    "run": { "loop": true, "duration_s": 0.2 },
+    "attack": { "loop": false, "duration_s": 0.8, "events": ["hit"] },
+    "stunned": { "loop": true, "duration_s": 0.8 },
+    "flipped": { "loop": true, "duration_s": 1.0 },
+    "held": { "loop": true, "duration_s": 0.4 },
+    "die": { "loop": false, "duration_s": 1.0 },
+    "takeoff": { "loop": false, "duration_s": 0.5, "events": ["airborne"] },
+    "fly": { "loop": true, "duration_s": 0.1 },
+    "land": { "loop": false, "duration_s": 0.35 },
+    "roar": { "loop": false, "duration_s": 1.4 },
+    "charge": { "loop": false, "duration_s": 0.9 },
+    "stomp": { "loop": false, "duration_s": 1.0, "events": ["hit"] },
+    "fly_attack": { "loop": false, "duration_s": 1.6, "events": ["hit"] },
+    "cap_rain": { "loop": false, "duration_s": 1.6, "events": ["drop"] },
+    "fall": { "loop": false, "duration_s": 1.0, "events": ["land"] },
+    "summon": { "loop": false, "duration_s": 1.5, "events": ["summon"] },
+    "gas_burst": { "loop": false, "duration_s": 1.8, "events": ["gas"] },
+    "tantrum": { "loop": false, "duration_s": 2.2, "events": ["hit"] },
+    "hurt": { "loop": false, "duration_s": 0.4 },
+    "dialogue_talk": { "loop": true, "duration_s": 1.6 },
+    "defeat": { "loop": false, "duration_s": 2.6 }
+  },
   "enemies": [
     {
       "id": "barata_comum",
       "name": "Barata Comum",
       "model": "barata_comum.glb",
+      "animation_clips": ["idle", "walk", "run", "attack", "stunned", "flipped", "held", "die"],
       "hp": 30,
       "speed_mps": { "patrol": 0.55, "chase": 1.6, "flee": 2.15, "lunge": 3.1 },
       "contact_damage": 7,
@@ -41,6 +67,8 @@
       "id": "barata_cascuda",
       "name": "Barata Cascuda",
       "model": "barata_cascuda.glb",
+      "animation_clips": ["idle", "walk", "run", "attack", "stunned", "flipped", "held", "die"],
+      "model_parts": "casca_inteira e casca_rachada: malhas separadas. Mostrar só uma, conforme o estado de defesa.",
       "hp": 60,
       "speed_mps": { "patrol": 0.4, "chase": 1.1, "flee": 1.2, "lunge": 2.6 },
       "contact_damage": 14,
@@ -85,6 +113,7 @@
       "id": "barata_voadora",
       "name": "Barata Voadora",
       "model": "barata_alada.glb",
+      "animation_clips": ["idle", "walk", "run", "attack", "stunned", "flipped", "held", "die", "takeoff", "fly", "land"],
       "hp": 50,
       "speed_mps": { "patrol": 0.42, "chase": 1.35, "flee": 1.65, "lunge": 3.3, "fly": 2.5 },
       "contact_damage": 12,
@@ -131,6 +160,7 @@
       "id": "barata_entocada",
       "name": "Barata Entocada",
       "model": "barata_entocada.glb",
+      "animation_clips": ["idle", "walk", "run", "attack", "stunned", "flipped", "held", "die"],
       "hp": 40,
       "speed_mps": { "patrol": 0.6, "chase": 1.9, "flee": 2.6, "lunge": 3.6 },
       "contact_damage": 15,
@@ -170,6 +200,8 @@
       "id": "barata_toxica",
       "name": "Barata Tóxica",
       "model": "barata_toxica.glb",
+      "animation_clips": ["idle", "walk", "run", "attack", "stunned", "flipped", "held", "die"],
+      "model_parts": "Shape key inflada na malha bolsa: 1 no estado inflada, 0 no murcha.",
       "hp": 55,
       "speed_mps": { "patrol": 0.45, "chase": 1.2, "flee": 1.4, "lunge": 2.4 },
       "contact_damage": 8,
@@ -218,7 +250,21 @@
       "intro_cutscene": "chefao_apresentacao",
       "defeat_dialogue": "chefao_derrota",
       "between_stages": { "invulnerable_s": 3, "checkpoint": true, "heals_cats_hp": 30 },
-      "animation_clips": ["idle", "walk", "run", "roar", "charge", "stunned", "fly", "fly_attack", "fall", "summon", "gas_burst", "tantrum", "hurt", "dialogue_talk", "defeat"],
+      "animation_clips": ["idle", "walk", "run", "roar", "charge", "stomp", "stunned", "fly", "fly_attack", "cap_rain", "fall", "flipped", "summon", "gas_burst", "tantrum", "hurt", "dialogue_talk", "defeat"],
+      "clip_overrides": {
+        "walk": { "loop": true, "duration_s": 0.6 },
+        "run": { "loop": true, "duration_s": 0.3 },
+        "fly": { "loop": true, "duration_s": 0.2 },
+        "stunned": { "loop": true, "duration_s": 1.6 },
+        "flipped": { "loop": true, "duration_s": 1.2 }
+      },
+      "model_parts": {
+        "carapaca_inteira": "Só no estágio 1, estado carapaca.",
+        "carapaca_rachada": "Só no estágio 1, estado rachada.",
+        "asas": "A partir do estágio 2.",
+        "inflada": "Shape key em corpo e asas: 1 no estado furiosa, 0 nos demais.",
+        "solta": "dona_baratona_carapaca_solta.glb: duas metades e uma tampinha, soltas no chão ao fim do estágio 1."
+      },
       "stages": [
         {
           "stage": 1,
@@ -248,8 +294,8 @@
             }
           },
           "attacks": [
-            { "id": "investida", "damage": 20, "telegraph_s": 0.9, "cooldown_s": 5, "counter": "Sair da linha com um caixote atrás." },
-            { "id": "pisao", "damage": 14, "telegraph_s": 0.6, "cooldown_s": 3, "counter": "Pular a onda no chão." }
+            { "id": "investida", "clips": ["charge", "run"], "damage": 20, "telegraph_s": 0.9, "cooldown_s": 5, "counter": "Sair da linha com um caixote atrás." },
+            { "id": "pisao", "clips": ["stomp"], "damage": 14, "telegraph_s": 0.6, "cooldown_s": 3, "counter": "Pular a onda no chão." }
           ],
           "summons": [{ "enemy_id": "barata_comum", "count": 3, "every_s": 20, "max_alive": 4 }]
         },
@@ -282,8 +328,8 @@
             }
           },
           "attacks": [
-            { "id": "rasante", "damage": 18, "telegraph_s": 0.8, "cooldown_s": 4, "counter": "Zilu usa o Bote Aéreo no fim do rasante." },
-            { "id": "chuva_de_tampinhas", "damage": 10, "telegraph_s": 1.0, "cooldown_s": 7, "counter": "Desviar das sombras. As tampinhas viram munição do Tapa Arremessador." }
+            { "id": "rasante", "clips": ["fly_attack"], "damage": 18, "telegraph_s": 0.8, "cooldown_s": 4, "counter": "Zilu usa o Bote Aéreo no fim do rasante." },
+            { "id": "chuva_de_tampinhas", "clips": ["cap_rain"], "damage": 10, "telegraph_s": 1.0, "cooldown_s": 7, "counter": "Desviar das sombras. As tampinhas viram munição do Tapa Arremessador." }
           ],
           "summons": [
             { "enemy_id": "barata_voadora", "count": 2, "every_s": 22, "max_alive": 2 },
@@ -318,8 +364,8 @@
             }
           },
           "attacks": [
-            { "id": "chilique", "damage": 22, "telegraph_s": 0.7, "cooldown_s": 4, "counter": "Subir nos caixotes e esperar passar." },
-            { "id": "gas_condominial", "damage": 5, "telegraph_s": 1.2, "cooldown_s": 14, "counter": "Dueto Sônico limpa o salão. Dano por segundo dentro do gás." }
+            { "id": "chilique", "clips": ["tantrum"], "damage": 22, "telegraph_s": 0.7, "cooldown_s": 4, "counter": "Subir nos caixotes e esperar passar." },
+            { "id": "gas_condominial", "clips": ["gas_burst"], "damage": 5, "telegraph_s": 1.2, "cooldown_s": 14, "counter": "Dueto Sônico limpa o salão. Dano por segundo dentro do gás." }
           ],
           "summons": [{ "enemy_id": "barata_toxica", "count": 1, "every_s": 25, "max_alive": 1 }]
         }

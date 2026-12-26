@@ -300,6 +300,14 @@
         "idle", "walk", "run", "jump_start", "jump_air", "jump_land", "basic_attack", "special_attack",
         "interact_eat", "interact_litter", "meow", "hurt", "dialogue_talk", "victory", "crawl", "pounce", "faint", "nap"
       ],
+      "clip_events": {
+        "basic_attack": {"hit_1": [0.12], "hit_2": [0.445], "hit_3": [0.77]},
+        "special_attack": {"impact": [0.17], "recover": [0.814]},
+        "interact_eat": {"bite": [0.45, 0.65, 0.85]},
+        "interact_litter": {"dig_l": [0.4, 0.9], "dig_r": [0.65, 1.15]},
+        "meow": {"voice": [0.18]},
+        "pounce": {"impact": [0.28]}
+      },
       "victory_pose": "Pãozinho: patas recolhidas, cauda enrolada e cabeça virada de lado, esperando aplausos.",
       "personality": {
         "traits": ["dramática", "mandona", "preguiçosa", "cheia de pose"],
@@ -332,6 +340,14 @@
         "idle", "walk", "run", "jump_start", "jump_air", "jump_land", "basic_attack", "special_attack",
         "interact_eat", "interact_litter", "meow", "hurt", "dialogue_talk", "victory", "push", "swat", "faint", "nap"
       ],
+      "clip_events": {
+        "basic_attack": {"hit_1": [0.15], "hit_2": [0.48], "hit_3": [0.81]},
+        "special_attack": {"impact": [0.55], "recover": [0.9]},
+        "interact_eat": {"bite": [0.35, 0.5, 0.65, 0.8]},
+        "interact_litter": {"dig_l": [0.35, 0.67, 0.99], "dig_r": [0.51, 0.83, 1.15]},
+        "meow": {"voice": [0.15]},
+        "swat": {"impact": [0.2]}
+      },
       "victory_pose": "Pança para cima, patas moles no ar, já cochilando.",
       "personality": {
         "traits": ["preguiçosa na hora do cochilo", "elétrica na ação", "curiosa", "provocadora"],

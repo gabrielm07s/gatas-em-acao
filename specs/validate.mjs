@@ -19,8 +19,8 @@ const unique = (list, where) => {
 };
 const model = (file, where) => {
   const planned = ['barata_cascuda.glb', 'barata_entocada.glb', 'barata_toxica.glb', 'dona_baratona.glb'];
-  const url = new URL(`../public/assets/models/${file}`, import.meta.url);
-  ok(existsSync(url) || planned.includes(file), `${where}: modelo ${file} não existe nem está planejado`);
+  const at = (dir) => existsSync(new URL(`../${dir}/${file}`, import.meta.url));
+  ok(at('public/assets/models') || at('v2/game/enemies') || planned.includes(file), `${where}: modelo ${file} não existe nem está planejado`);
 };
 
 // Personagens
@@ -39,6 +39,11 @@ for (const c of C.characters) {
     for (const clip of ab.clips) ok(c.animation_clips.includes(clip), `${c.id}: ${a} usa clip ${clip} fora da lista`);
   }
   for (const clip of c.animation_clips) ok(C.animation_clips[clip], `${c.id}: clip ${clip} não catalogado`);
+  for (const clip of c.animation_clips)
+    for (const ev of C.animation_clips[clip]?.events ?? []) {
+      const at = c.clip_events?.[clip]?.[ev];
+      ok(at?.length && at.every((t) => t >= 0 && t <= C.animation_clips[clip].duration_s), `${c.id}: evento ${clip}.${ev} sem segundo válido em clip_events`);
+    }
   for (const clip of ['idle', 'walk', 'run', 'jump_start', 'jump_air', 'jump_land', 'basic_attack', 'special_attack',
     'interact_eat', 'interact_litter', 'meow', 'hurt', 'dialogue_talk', 'victory'])
     ok(c.animation_clips.includes(clip), `${c.id}: falta o clip obrigatório ${clip}`);
@@ -56,15 +61,23 @@ ok(bili.hp > zilu.hp && bili.mass_kg > zilu.mass_kg, 'Belinha precisa ter mais H
 
 // Diálogos
 const speakers = unique(D.speakers, 'speakers');
+const portraits = new Set();
 const checkLine = (l, where) => {
   ok(speakers.has(l.speaker), `${where}: falante ${l.speaker} não existe`);
   ok(D.emotions.includes(l.emotion), `${where}: emoção ${l.emotion} não existe`);
   ok(l.text?.length > 0 && l.text.length <= D.rules.max_chars_per_line, `${where}: texto vazio ou longo (${l.text?.length})`);
+  portraits.add(`${D.speakers.find((s) => s.id === l.speaker)?.portrait_set}_${l.emotion}`);
 };
 for (const [id, s] of Object.entries(D.scenes)) s.lines.forEach((l, i) => checkLine(l, `${id}.${i}`));
 for (const [id, b] of Object.entries(D.barks)) b.variants.flat().forEach((l, i) => checkLine(l, `${id}.${i}`));
 for (const [id, c] of Object.entries(D.cutscenes))
   c.steps.filter((s) => s.type === 'dialogue').forEach((l, i) => checkLine(l, `${id}.${i}`));
+for (const p of portraits) {
+  const file = new URL(`../v2/game/portraits/${p}.webp`, import.meta.url);
+  if (!existsSync(file)) { errors.push(`falta o retrato ${p}.webp`); continue; }
+  const b = readFileSync(file); // cabeçalho VP8X: bit de transparência e tamanho
+  ok(b.toString('latin1', 12, 16) === 'VP8X' && b[20] & 0x10 && b.readUIntLE(24, 3) === 511 && b.readUIntLE(27, 3) === 511, `${p}.webp: precisa ter 512 x 512 e transparência`);
+}
 const swaps = D.barks.troca_para_ziluzinha.variants.length + D.barks.troca_para_bilili.variants.length;
 ok(swaps >= 10, `só ${swaps} falas de troca`);
 
@@ -103,6 +116,7 @@ for (const e of E.enemies) {
   for (const r of e.retaliation)
     ok(e.defense_states[r.in_state] && r.on_hit.every((t) => damageTypes.includes(t)), `${e.id}: retaliação inválida`);
   model(e.model, e.id);
+  for (const clip of e.animation_clips) ok(E.animation_clips[clip], `${e.id}: clip ${clip} não catalogado`);
 }
 // Barrigada e Coelhinho não podem resolver tudo sozinhos
 for (const t of ['slam', 'grab_kick']) {
@@ -110,6 +124,11 @@ for (const t of ['slam', 'grab_kick']) {
   ok(resist >= 3, `${t} é eficaz de cara contra arquétipos demais (${resist} resistem)`);
 }
 for (const b of E.bosses) {
+  model(b.model, b.id);
+  const clips = { ...E.animation_clips, ...b.clip_overrides };
+  for (const clip of b.animation_clips) ok(clips[clip], `${b.id}: clip ${clip} não catalogado`);
+  for (const a of b.stages.flatMap((s) => s.attacks))
+    ok(a.clips?.length && a.clips.every((c) => b.animation_clips.includes(c)), `${b.id}: ataque ${a.id} sem clip na lista`);
   ok(b.stages.length === 3 && b.hud.segments === 3, `${b.id}: precisa de 3 estágios`);
   ok(b.stages.reduce((s, x) => s + x.hp, 0) === b.hp_total, `${b.id}: soma dos estágios difere de hp_total`);
   ok(D.cutscenes[b.intro_cutscene] && D.scenes[b.defeat_dialogue], `${b.id}: cutscene ou derrota sem roteiro`);

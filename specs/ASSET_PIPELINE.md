@@ -47,15 +47,17 @@ v2/game/                  só o que o Godot importa: .glb, .webp, .tscn
 | Grupo | Ossos | Origem no GLB |
 | --- | --- | --- |
 | Tronco | `root`, `pelvis`, `spine_01`, `spine_02`, `chest` | `root`, `body` |
-| Cabeça | `neck`, `head`, `jaw`, `ear_l`, `ear_r`, `lid_l`, `lid_r` | `head`, `ear_l`, `ear_r` |
-| Cauda | `tail_01` a `tail_05` | `tail_base`, `tail_mid`, `tail_tip` |
-| Patas dianteiras | `scapula`, `upper`, `lower`, `paw`, com `_l` e `_r` | `paw_fl`, `paw_fr` |
-| Patas traseiras | `thigh`, `shin`, `hock`, `paw`, com `_l` e `_r` | `paw_bl`, `paw_br` |
+| Cabeça | `neck`, `head`, `jaw`, `ear_l`, `ear_r`, `lid_l`, `lid_r`, `lid_low_l`, `lid_low_r` | `head`, `ear_l`, `ear_r` |
+| Cauda | `tail_01` a `tail_08` | `tail_base`, `tail_mid`, `tail_tip` |
+| Patas dianteiras | `scapula`, `upper`, `lower`, `paw_f`, com `_l` e `_r` | `paw_fl`, `paw_fr` |
+| Patas traseiras | `thigh`, `shin`, `hock`, `paw_b`, com `_l` e `_r` | `paw_bl`, `paw_br` |
 | Só Belinha | `belly` | `belly` |
 
 4. Peso automático e correção manual em ombro, quadril, pescoço e base da cauda. Nas emendas, os dois lados recebem os **mesmos pesos**, para não abrir fresta.
 5. Se ainda aparecer costura na corrida ou no Coelhinho, refazer a topologia só daquela junta e transferir a cor da textura.
 6. Fazer as versões reduzidas depois dos pesos, para herdarem o rig.
+
+Os pilotos rodam sem interface. A base comum é [gata.py](../v2/assets_src/characters/gata.py) e cada gata tem só juntas, pesos e clips: [Ziluzinha](../v2/assets_src/characters/ziluzinha/rig_ziluzinha.py) (38 ossos) e [Belinha](../v2/assets_src/characters/bilili/rig_bilili.py) (39, com `belly`, que balança e achata por escala). Os clips que as duas dividem ficam em [comuns.py](../v2/assets_src/characters/comuns.py). O script abre a boca cortando o pelo na linha já esculpida e acrescenta céu da boca, língua, dentes e pálpebras, com as medidas de `FACE` em cada gata. O `.blend` sai em `build/`, fora do git, pois o script o recria. `previa.py`, `valida_godot.py` e `video_godot.py`, na mesma pasta, geram a folha, conferem a importação e gravam o vídeo.
 
 As duas gatas usam **os mesmos nomes de osso**. As proporções mudam, então cada uma tem seus clips. Compartilhar um clip só vale como rascunho.
 
@@ -70,8 +72,8 @@ A lista, a duração e o loop vêm de `animation_clips` em [characters.json](dat
 | Só Zilu | `crawl` (Passagem Estreita), `pounce` (Bote Aéreo) |
 | Só Belinha | `push` (Empurrão Pesado), `swat` (Tapa Arremessador) |
 
-- 30 quadros por segundo, **no lugar**, sem deslocar o `root`. Quem move é o código.
-- `events` viram marcadores no quadro do impacto. O dano usa o tempo do JSON e a animação se ajusta a ele.
+- 60 quadros por segundo, porque durações como 0,45 s e 0,15 s não fecham em 30. Animação **no lugar**, sem deslocar o `root`. Quem move é o código.
+- `events` viram marcadores no quadro do impacto. O segundo de cada um está em `clip_events`, por gata, em `characters.json`. O dano usa o tempo do JSON e a animação se ajusta a ele.
 - `basic_attack` tem três golpes em um clip, com cortes em `hit_1`, `hit_2` e `hit_3`.
 - Loop, eventos e nomes são aplicados na importação por um `EditorScenePostImport` que lê o JSON.
 - **Peso e atitude:** a Zilu para com pose e queixo erguido. A Belinha balança a barriga com atraso e nunca fica imóvel, salvo em `nap`.
@@ -82,25 +84,32 @@ Ordem de produção: `idle`, `walk`, `run`, pulo, `basic_attack`, `special_attac
 
 | Modelo | Como fazer |
 | --- | --- |
-| `barata_comum.glb` | Rig de até 16 ossos: corpo, cabeça, 2 antenas, 2 asas, 6 patas |
-| `barata_alada.glb` | Mesmo rig, com asas em 2 segmentos |
-| `barata_cascuda.glb` (nova) | Partir da comum. Casca grossa em peça separada, com versão inteira e rachada |
+| `barata_comum.glb` | Rig de 21 ossos: corpo, cabeça, 2 antenas em 2 segmentos, 2 asas, 6 patas com joelho |
+| `barata_alada.glb` | Mesmo rig, com um par de asas de trás, que dobra por escala (23 ossos) |
+| `barata_cascuda.glb` (nova) | Partir da comum. Malhas `casca_inteira` e `casca_rachada`: o jogo mostra uma por vez |
 | `barata_entocada.glb` (nova) | Partir da comum. Mais achatada, cor de rodapé e antenas longas |
-| `barata_toxica.glb` (nova) | Partir da comum. Bolsa verde com shape key `inflada` de 0 a 1 |
+| `barata_toxica.glb` (nova) | Partir da comum. Malha `bolsa` com shape key `inflada` de 0 a 1. O Godot importa em 0: o jogo liga em 1 no estado inicial |
 
-Clips comuns: `idle`, `walk`, `run`, `attack`, `stunned`, `flipped`, `held`, `die`. A alada acrescenta `takeoff`, `fly` e `land`. A silhueta precisa distinguir as cinco **sem depender da cor**.
+Feitas por [baratas.py](../v2/assets_src/enemies/baratas.py), com saída em `v2/game/enemies/`. Os 16 ossos do plano viraram cerca de 20, porque a pata precisa de joelho para andar e encolher.
+
+Duração e loop em `animation_clips` de [enemies.json](data/enemies.json). Clips comuns: `idle`, `walk`, `run`, `attack`, `stunned`, `flipped`, `held`, `die`. A alada acrescenta `takeoff`, `fly` e `land`. A silhueta precisa distinguir as cinco **sem depender da cor**.
 
 ### 3.4 Dona Baratona
 
 - Tamanho: 1,30 m de comprimento e 0,80 m de altura, o dobro das gatas.
 - Visual: coroa de tampinha, colar de argolas de latinha, carapaça de tampas de garrafa, batom e pose de síndica.
-- Peças separadas: coroa, carapaça (inteira, rachada e solta) e asas de festa, presas até o estágio 2. Shape key `inflada` para o estágio 3.
-- Rig de até 60 ossos, com mandíbula, pálpebras e sobrancelhas para as falas.
-- Clips: `animation_clips` de `dona_baratona` em [enemies.json](data/enemies.json).
+- Cor: inseto roxo-ameixa com laquê lilás. Evitar pele marrom com lábios grandes e vermelhos, que lembra caricatura racista.
+- Malhas do GLB: `corpo`, `coroa`, `carapaca_inteira`, `carapaca_rachada` e `asas`. O jogo mostra uma carapaça por vez no estágio 1 e as asas a partir do 2. A shape key `inflada`, em `corpo` e `asas`, vale para o estágio 3.
+- A carapaça solta fica em `dona_baratona_carapaca_solta.glb`: duas metades e uma tampinha avulsa, que também serve à chuva de tampinhas.
+- Rig de 48 ossos, com mandíbula, cantos da boca, olhos, pálpebras e sobrancelhas para as falas.
+- Feita por [dona_baratona.py](../v2/assets_src/enemies/dona_baratona.py), com saída em `v2/game/enemies/`.
+- Clips: `animation_clips` de `dona_baratona` em [enemies.json](data/enemies.json). `clip_overrides` troca a duração dos clips que ela divide com as baratas.
 
 ### 3.5 Retratos de diálogo
 
-Renderizados no Blender a partir do **modelo com rig**, para bater com o jogo. Imagem de 512 × 512 em WebP com transparência, busto, luz igual para todos. Nome: `retrato_<id>_<emoção>.webp`.
+Renderizados no Blender a partir do **modelo com rig**, para bater com o jogo. Imagem de 512 × 512 em WebP com transparência, busto, luz igual para todos. Nome: `retrato_<id>_<emoção>.webp`, em `v2/game/portraits/`. Feitos por [retratos.py](../v2/assets_src/characters/retratos.py). O validador confere se toda emoção usada numa fala tem retrato.
+
+A Zilu fica à esquerda da caixa e olha para a direita. Belinha e Dona Baratona ficam à direita e olham para a esquerda.
 
 Emoções usadas hoje no roteiro (16 imagens):
 
@@ -114,11 +123,11 @@ Se faltar um retrato, o jogo usa `neutra` ou, na falta dela, o primeiro da lista
 
 ### 3.6 Saída da Etapa B
 
-- [ ] Todos os clips de `characters.json` e `enemies.json` tocam no Godot.
-- [ ] Sem fresta visível nas juntas em `run`, `special_attack` e `victory`.
-- [ ] Patas a até 1 cm do chão em `idle` e `walk`.
-- [ ] 16 retratos exportados.
-- [ ] Triângulos dentro do orçamento da seção 5.
+- [x] Todos os clips de `characters.json` e `enemies.json` tocam no Godot.
+- [x] Sem fresta visível nas juntas em `run`, `special_attack` e `victory`.
+- [x] Patas a até 1 cm do chão em `idle` e `walk`.
+- [x] 16 retratos exportados.
+- [ ] Triângulos dentro do orçamento da seção 5. Acima da meta: gatas (47,8 mil no PC e 27,9 mil no celular) e Barata Voadora (17 mil no PC).
 
 ## 4. Etapa C: cenários
 
