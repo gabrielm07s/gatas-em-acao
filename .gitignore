@@ -30,6 +30,17 @@ desktop.ini
 .env.local
 .env.*.local
 
+# Godot: cache e o que ele extrai dos GLBs de personagem ao importar
+v2/game/.godot/
+*.unwrap_cache
+v2/game/characters/**/*.import
+v2/game/characters/**/*.jpg
+v2/game/characters/**/*.png
+v2/game/enemies/*.import
+v2/game/enemies/*.jpg
+v2/game/enemies/*.png
+v2/game/portraits/*.import
+
 # Garantir versionamento de assets 3D, fontes, docs e legado
 !public/assets/models/*.glb
 !public/assets/models/mobile/*.glb

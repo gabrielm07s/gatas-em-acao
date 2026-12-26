@@ -1,0 +1,14 @@
+[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://levels/level1_casa_araxa/texturas/degrau_cor.webp" id="1"]
+[ext_resource type="Texture2D" path="res://levels/level1_casa_araxa/texturas/degrau_nor.webp" id="2"]
+[ext_resource type="Texture2D" path="res://levels/level1_casa_araxa/texturas/degrau_orm.webp" id="3"]
+
+[resource]
+resource_name = "degrau"
+albedo_texture = ExtResource("1")
+normal_texture = ExtResource("2")
+orm_texture = ExtResource("3")
+normal_enabled = true
+vertex_color_use_as_albedo = true
+texture_filter = 5

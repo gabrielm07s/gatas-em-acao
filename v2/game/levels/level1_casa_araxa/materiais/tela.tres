@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "tela"
+vertex_color_use_as_albedo = true
+roughness = 0.06
+metallic_specular = 0.7
+texture_filter = 5

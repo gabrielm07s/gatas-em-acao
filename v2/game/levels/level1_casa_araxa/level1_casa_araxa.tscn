@@ -1,0 +1,1013 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/level1_casa.glb" id="1_c2635"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/level1_leves.glb" id="2_6agfq"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/level1_exterior.glb" id="3_6el2j"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/level1_colisores.glb" id="4_2rbe3"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/porta_do_banheiro.glb" id="5_fggjw"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/caneca_creme.glb" id="6_rqqwg"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/caneca_verde.glb" id="7_rutop"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/copo_azul.glb" id="8_ol78p"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/caneca_rosa.glb" id="9_jisg6"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/caneca_mesa.glb" id="10_1nwac"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/copo_pia.glb" id="11_6c8sf"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/almofada_amarela.glb" id="12_aaykx"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/almofada_creme.glb" id="13_xw7am"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/novelo_rosa.glb" id="14_ogl7l"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/novelo_amarelo.glb" id="15_ij23w"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/rolo_papel.glb" id="16_unl8x"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/frasco_sabonete.glb" id="17_hev5p"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/porta_lapis.glb" id="18_om63w"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/vaso_ceramica.glb" id="19_k10se"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/controle_remoto.glb" id="20_tt666"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/livro_comoda.glb" id="21_6ia3u"]
+[ext_resource type="PackedScene" path="res://levels/level1_casa_araxa/props/cesto_roupa.glb" id="22_7pvd3"]
+[ext_resource type="PackedScene" path="res://items/caixa_areia.glb" id="23_k4fn4"]
+[ext_resource type="PackedScene" path="res://items/tigela.glb" id="24_c68ia"]
+[ext_resource type="LightmapGIData" path="res://levels/level1_casa_araxa/level1_casa_araxa.lmbake" id="25_ekns1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_js4aw"]
+size = Vector3(0.286, 0.36, 0.036)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_js41c"]
+size = Vector3(0.286, 0.36, 0.036)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s0ab6"]
+size = Vector3(0.836, 1.83, 0.036)
+
+[sub_resource type="ArrayOccluder3D" id="ArrayOccluder3D_2s3hw"]
+vertices = PackedVector3Array(-0.120000005, 0.02, -0.120000005, 12.12, 0.02, -0.120000005, -0.120000005, 2.88, -0.120000005, 12.12, 2.88, -0.120000005, -0.120000005, 0.02, -0.02, 12.12, 0.02, -0.02, -0.120000005, 2.88, -0.02, 12.12, 2.88, -0.02, -0.120000005, 0.02, 7.02, 0.98, 0.02, 7.02, -0.120000005, 2.88, 7.02, 0.98, 2.88, 7.02, -0.120000005, 0.02, 7.12, 0.98, 0.02, 7.12, -0.120000005, 2.88, 7.12, 0.98, 2.88, 7.12, 1.02, 0.02, 7.02, 2.68, 0.02, 7.02, 1.02, 0.83000004, 7.02, 2.68, 0.83000004, 7.02, 1.02, 0.02, 7.12, 2.68, 0.02, 7.12, 1.02, 0.83000004, 7.12, 2.68, 0.83000004, 7.12, 1.02, 2.17, 7.02, 2.68, 2.17, 7.02, 1.02, 2.88, 7.02, 2.68, 2.88, 7.02, 1.02, 2.17, 7.12, 2.68, 2.17, 7.12, 1.02, 2.88, 7.12, 2.68, 2.88, 7.12, 2.72, 0.02, 7.02, 3.18, 0.02, 7.02, 2.72, 2.88, 7.02, 3.18, 2.88, 7.02, 2.72, 0.02, 7.12, 3.18, 0.02, 7.12, 2.72, 2.88, 7.12, 3.18, 2.88, 7.12, 3.22, 0.02, 7.02, 4.53, 0.02, 7.02, 3.22, 0.83000004, 7.02, 4.53, 0.83000004, 7.02, 3.22, 0.02, 7.12, 4.53, 0.02, 7.12, 3.22, 0.83000004, 7.12, 4.53, 0.83000004, 7.12, 3.22, 2.17, 7.02, 4.53, 2.17, 7.02, 3.22, 2.88, 7.02, 4.53, 2.88, 7.02, 3.22, 2.17, 7.12, 4.53, 2.17, 7.12, 3.22, 2.88, 7.12, 4.53, 2.88, 7.12, 4.57, 0.02, 7.02, 5.33, 0.02, 7.02, 4.57, 2.88, 7.02, 5.33, 2.88, 7.02, 4.57, 0.02, 7.12, 5.33, 0.02, 7.12, 4.57, 2.88, 7.12, 5.33, 2.88, 7.12, 5.37, 2.1399999, 7.02, 6.18, 2.1399999, 7.02, 5.37, 2.88, 7.02, 6.18, 2.88, 7.02, 5.37, 2.1399999, 7.12, 6.18, 2.1399999, 7.12, 5.37, 2.88, 7.12, 6.18, 2.88, 7.12, 6.22, 0.02, 7.02, 8.08, 0.02, 7.02, 6.22, 2.88, 7.02, 8.08, 2.88, 7.02, 6.22, 0.02, 7.12, 8.08, 0.02, 7.12, 6.22, 2.88, 7.12, 8.08, 2.88, 7.12, 8.120001, 0.02, 7.02, 10.08, 0.02, 7.02, 8.120001, 0.93, 7.02, 10.08, 0.93, 7.02, 8.120001, 0.02, 7.12, 10.08, 0.02, 7.12, 8.120001, 0.93, 7.12, 10.08, 0.93, 7.12, 8.120001, 2.12, 7.02, 10.08, 2.12, 7.02, 8.120001, 2.88, 7.02, 10.08, 2.88, 7.02, 8.120001, 2.12, 7.12, 10.08, 2.12, 7.12, 8.120001, 2.88, 7.12, 10.08, 2.88, 7.12, 10.120001, 0.02, 7.02, 12.12, 0.02, 7.02, 10.120001, 2.88, 7.02, 12.12, 2.88, 7.02, 10.120001, 0.02, 7.12, 12.12, 0.02, 7.12, 10.120001, 2.88, 7.12, 12.12, 2.88, 7.12, -0.120000005, 0.02, 0.02, -0.02, 0.02, 0.02, -0.120000005, 2.88, 0.02, -0.02, 2.88, 0.02, -0.120000005, 0.02, 3.08, -0.02, 0.02, 3.08, -0.120000005, 2.88, 3.08, -0.02, 2.88, 3.08, -0.120000005, 0.02, 3.12, -0.02, 0.02, 3.12, -0.120000005, 0.93, 3.12, -0.02, 0.93, 3.12, -0.120000005, 0.02, 5.08, -0.02, 0.02, 5.08, -0.120000005, 0.93, 5.08, -0.02, 0.93, 5.08, -0.120000005, 2.17, 3.12, -0.02, 2.17, 3.12, -0.120000005, 2.88, 3.12, -0.02, 2.88, 3.12, -0.120000005, 2.17, 5.08, -0.02, 2.17, 5.08, -0.120000005, 2.88, 5.08, -0.02, 2.88, 5.08, -0.120000005, 0.02, 5.12, -0.02, 0.02, 5.12, -0.120000005, 2.88, 5.12, -0.02, 2.88, 5.12, -0.120000005, 0.02, 6.98, -0.02, 0.02, 6.98, -0.120000005, 2.88, 6.98, -0.02, 2.88, 6.98, 12.02, 0.02, 0.02, 12.12, 0.02, 0.02, 12.02, 2.88, 0.02, 12.12, 2.88, 0.02, 12.02, 0.02, 1.28, 12.12, 0.02, 1.28, 12.02, 2.88, 1.28, 12.12, 2.88, 1.28, 12.02, 0.02, 1.3199999, 12.12, 0.02, 1.3199999, 12.02, 1.13, 1.3199999, 12.12, 1.13, 1.3199999, 12.02, 0.02, 2.88, 12.12, 0.02, 2.88, 12.02, 1.13, 2.88, 12.12, 1.13, 2.88, 12.02, 2.12, 1.3199999, 12.12, 2.12, 1.3199999, 12.02, 2.88, 1.3199999, 12.12, 2.88, 1.3199999, 12.02, 2.12, 2.88, 12.12, 2.12, 2.88, 12.02, 2.88, 2.88, 12.12, 2.88, 2.88, 12.02, 0.02, 2.92, 12.12, 0.02, 2.92, 12.02, 2.88, 2.92, 12.12, 2.88, 2.92, 12.02, 0.02, 6.98, 12.12, 0.02, 6.98, 12.02, 2.88, 6.98, 12.12, 2.88, 6.98, 6.55, 0.02, 0.02, 6.65, 0.02, 0.02, 6.55, 2.68, 0.02, 6.65, 2.68, 0.02, 6.55, 0.02, 1.38, 6.65, 0.02, 1.38, 6.55, 2.68, 1.38, 6.65, 2.68, 1.38, 6.55, 2.32, 1.42, 6.65, 2.32, 1.42, 6.55, 2.68, 1.42, 6.65, 2.68, 1.42, 6.55, 2.32, 3.28, 6.65, 2.32, 3.28, 6.55, 2.68, 3.28, 6.65, 2.68, 3.28, 6.55, 0.02, 3.32, 6.65, 0.02, 3.32, 6.55, 2.68, 3.32, 6.65, 2.68, 3.32, 6.55, 0.02, 6.98, 6.65, 0.02, 6.98, 6.55, 2.68, 6.98, 6.65, 2.68, 6.98, -0.120000005, 2.92, -0.120000005, 12.12, 2.92, -0.120000005, -0.120000005, 5.58, -0.120000005, 12.12, 5.58, -0.120000005, -0.120000005, 2.92, -0.02, 12.12, 2.92, -0.02, -0.120000005, 5.58, -0.02, 12.12, 5.58, -0.02, -0.120000005, 2.92, 7.02, 1.1800001, 2.92, 7.02, -0.120000005, 5.58, 7.02, 1.1800001, 5.58, 7.02, -0.120000005, 2.92, 7.12, 1.1800001, 2.92, 7.12, -0.120000005, 5.58, 7.12, 1.1800001, 5.58, 7.12, 1.22, 2.92, 7.02, 2.78, 2.92, 7.02, 1.22, 3.83, 7.02, 2.78, 3.83, 7.02, 1.22, 2.92, 7.12, 2.78, 2.92, 7.12, 1.22, 3.83, 7.12, 2.78, 3.83, 7.12, 1.22, 5.07, 7.02, 2.78, 5.07, 7.02, 1.22, 5.58, 7.02, 2.78, 5.58, 7.02, 1.22, 5.07, 7.12, 2.78, 5.07, 7.12, 1.22, 5.58, 7.12, 2.78, 5.58, 7.12, 2.82, 2.92, 7.02, 5.68, 2.92, 7.02, 2.82, 5.58, 7.02, 5.68, 5.58, 7.02, 2.82, 2.92, 7.12, 5.68, 2.92, 7.12, 2.82, 5.58, 7.12, 5.68, 5.58, 7.12, 5.72, 2.92, 7.02, 6.58, 2.92, 7.02, 5.72, 4.38, 7.02, 6.58, 4.38, 7.02, 5.72, 2.92, 7.12, 6.58, 2.92, 7.12, 5.72, 4.38, 7.12, 6.58, 4.38, 7.12, 5.72, 5.07, 7.02, 6.58, 5.07, 7.02, 5.72, 5.58, 7.02, 6.58, 5.58, 7.02, 5.72, 5.07, 7.12, 6.58, 5.07, 7.12, 5.72, 5.58, 7.12, 6.58, 5.58, 7.12, 6.62, 2.92, 7.02, 8.48, 2.92, 7.02, 6.62, 5.58, 7.02, 8.48, 5.58, 7.02, 6.62, 2.92, 7.12, 8.48, 2.92, 7.12, 6.62, 5.58, 7.12, 8.48, 5.58, 7.12, 8.52, 2.92, 7.02, 10.179999, 2.92, 7.02, 8.52, 3.83, 7.02, 10.179999, 3.83, 7.02, 8.52, 2.92, 7.12, 10.179999, 2.92, 7.12, 8.52, 3.83, 7.12, 10.179999, 3.83, 7.12, 8.52, 5.07, 7.02, 10.179999, 5.07, 7.02, 8.52, 5.58, 7.02, 10.179999, 5.58, 7.02, 8.52, 5.07, 7.12, 10.179999, 5.07, 7.12, 8.52, 5.58, 7.12, 10.179999, 5.58, 7.12, 10.22, 2.92, 7.02, 12.12, 2.92, 7.02, 10.22, 5.58, 7.02, 12.12, 5.58, 7.02, 10.22, 2.92, 7.12, 12.12, 2.92, 7.12, 10.22, 5.58, 7.12, 12.12, 5.58, 7.12, -0.120000005, 2.92, 0.02, -0.02, 2.92, 0.02, -0.120000005, 5.58, 0.02, -0.02, 5.58, 0.02, -0.120000005, 2.92, 0.42999998, -0.02, 2.92, 0.42999998, -0.120000005, 5.58, 0.42999998, -0.02, 5.58, 0.42999998, -0.120000005, 2.92, 0.47, -0.02, 2.92, 0.47, -0.120000005, 3.83, 0.47, -0.02, 3.83, 0.47, -0.120000005, 2.92, 1.58, -0.02, 2.92, 1.58, -0.120000005, 3.83, 1.58, -0.02, 3.83, 1.58, -0.120000005, 5.02, 0.47, -0.02, 5.02, 0.47, -0.120000005, 5.58, 0.47, -0.02, 5.58, 0.47, -0.120000005, 5.02, 1.58, -0.02, 5.02, 1.58, -0.120000005, 5.58, 1.58, -0.02, 5.58, 1.58, -0.120000005, 2.92, 1.62, -0.02, 2.92, 1.62, -0.120000005, 5.58, 1.62, -0.02, 5.58, 1.62, -0.120000005, 2.92, 4.08, -0.02, 2.92, 4.08, -0.120000005, 5.58, 4.08, -0.02, 5.58, 4.08, -0.120000005, 2.92, 4.12, -0.02, 2.92, 4.12, -0.120000005, 3.83, 4.12, -0.02, 3.83, 4.12, -0.120000005, 2.92, 5.78, -0.02, 2.92, 5.78, -0.120000005, 3.83, 5.78, -0.02, 3.83, 5.78, -0.120000005, 5.07, 4.12, -0.02, 5.07, 4.12, -0.120000005, 5.58, 4.12, -0.02, 5.58, 4.12, -0.120000005, 5.07, 5.78, -0.02, 5.07, 5.78, -0.120000005, 5.58, 5.78, -0.02, 5.58, 5.78, -0.120000005, 2.92, 5.82, -0.02, 2.92, 5.82, -0.120000005, 5.58, 5.82, -0.02, 5.58, 5.82, -0.120000005, 2.92, 6.98, -0.02, 2.92, 6.98, -0.120000005, 5.58, 6.98, -0.02, 5.58, 6.98, 12.02, 2.92, 0.02, 12.12, 2.92, 0.02, 12.02, 5.58, 0.02, 12.12, 5.58, 0.02, 12.02, 2.92, 0.58000004, 12.12, 2.92, 0.58000004, 12.02, 5.58, 0.58000004, 12.12, 5.58, 0.58000004, 12.02, 2.92, 0.62, 12.12, 2.92, 0.62, 12.02, 3.83, 0.62, 12.12, 3.83, 0.62, 12.02, 2.92, 1.6800001, 12.12, 2.92, 1.6800001, 12.02, 3.83, 1.6800001, 12.12, 3.83, 1.6800001, 12.02, 5.02, 0.62, 12.12, 5.02, 0.62, 12.02, 5.58, 0.62, 12.12, 5.58, 0.62, 12.02, 5.02, 1.6800001, 12.12, 5.02, 1.6800001, 12.02, 5.58, 1.6800001, 12.12, 5.58, 1.6800001, 12.02, 2.92, 1.72, 12.12, 2.92, 1.72, 12.02, 5.58, 1.72, 12.12, 5.58, 1.72, 12.02, 2.92, 6.98, 12.12, 2.92, 6.98, 12.02, 5.58, 6.98, 12.12, 5.58, 6.98, 0.02, 2.92, 2.35, 2.88, 2.92, 2.35, 0.02, 5.58, 2.35, 2.88, 5.58, 2.35, 0.02, 2.92, 2.45, 2.88, 2.92, 2.45, 0.02, 5.58, 2.45, 2.88, 5.58, 2.45, 2.92, 5.02, 2.35, 3.83, 5.02, 2.35, 2.92, 5.58, 2.35, 3.83, 5.58, 2.35, 2.92, 5.02, 2.45, 3.83, 5.02, 2.45, 2.92, 5.58, 2.45, 3.83, 5.58, 2.45, 3.87, 2.92, 2.35, 5.48, 2.92, 2.35, 3.87, 5.58, 2.35, 5.48, 5.58, 2.35, 3.87, 2.92, 2.45, 5.48, 2.92, 2.45, 3.87, 5.58, 2.45, 5.48, 5.58, 2.45, 5.52, 5.02, 2.35, 6.38, 5.02, 2.35, 5.52, 5.58, 2.35, 6.38, 5.58, 2.35, 5.52, 5.02, 2.45, 6.38, 5.02, 2.45, 5.52, 5.58, 2.45, 6.38, 5.58, 2.45, 6.42, 2.92, 2.35, 8.48, 2.92, 2.35, 6.42, 5.58, 2.35, 8.48, 5.58, 2.35, 6.42, 2.92, 2.45, 8.48, 2.92, 2.45, 6.42, 5.58, 2.45, 8.48, 5.58, 2.45, 8.52, 5.02, 2.35, 9.429999, 5.02, 2.35, 8.52, 5.58, 2.35, 9.429999, 5.58, 2.35, 8.52, 5.02, 2.45, 9.429999, 5.02, 2.45, 8.52, 5.58, 2.45, 9.429999, 5.58, 2.45, 9.47, 2.92, 2.35, 11.98, 2.92, 2.35, 9.47, 5.58, 2.35, 11.98, 5.58, 2.35, 9.47, 2.92, 2.45, 11.98, 2.92, 2.45, 9.47, 5.58, 2.45, 11.98, 5.58, 2.45, 4.55, 2.92, 2.42, 4.65, 2.92, 2.42, 4.55, 5.58, 2.42, 4.65, 5.58, 2.42, 4.55, 2.92, 6.98, 4.65, 2.92, 6.98, 4.55, 5.58, 6.98, 4.65, 5.58, 6.98, 7.25, 2.92, 2.42, 7.35, 2.92, 2.42, 7.25, 5.58, 2.42, 7.35, 5.58, 2.42, 7.25, 2.92, 6.98, 7.35, 2.92, 6.98, 7.25, 5.58, 6.98, 7.35, 5.58, 6.98, -0.28, -0.28, -0.28, 12.28, -0.28, -0.28, -0.28, -0.02, -0.28, 12.28, -0.02, -0.28, -0.28, -0.28, 7.28, 12.28, -0.28, 7.28, -0.28, -0.02, 7.28, 12.28, -0.02, 7.28, -0.05, 2.72, 1.17, 12.049999, 2.72, 1.17, -0.05, 2.88, 1.17, 12.049999, 2.88, 1.17, -0.05, 2.72, 7.05, 12.049999, 2.72, 7.05, -0.05, 2.88, 7.05, 12.049999, 2.88, 7.05, -0.05, 2.72, -0.05, 1.1800001, 2.72, -0.05, -0.05, 2.88, -0.05, 1.1800001, 2.88, -0.05, -0.05, 2.72, 1.13, 1.1800001, 2.72, 1.13, -0.05, 2.88, 1.13, 1.1800001, 2.88, 1.13, 5.67, 2.72, -0.05, 12.049999, 2.72, -0.05, 5.67, 2.88, -0.05, 12.049999, 2.88, -0.05, 5.67, 2.72, 1.13, 12.049999, 2.72, 1.13, 5.67, 2.88, 1.13, 12.049999, 2.88, 1.13, -0.18, 5.62, -0.18, 12.179999, 5.62, -0.18, -0.18, 5.73, -0.18, 12.179999, 5.73, -0.18, -0.18, 5.62, 7.18, 12.179999, 5.62, 7.18, -0.18, 5.73, 7.18, 12.179999, 5.73, 7.18)
+indices = PackedInt32Array(0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3, 8, 9, 11, 8, 11, 10, 12, 14, 15, 12, 15, 13, 8, 12, 13, 8, 13, 9, 10, 11, 15, 10, 15, 14, 8, 10, 14, 8, 14, 12, 9, 13, 15, 9, 15, 11, 16, 17, 19, 16, 19, 18, 20, 22, 23, 20, 23, 21, 16, 20, 21, 16, 21, 17, 18, 19, 23, 18, 23, 22, 16, 18, 22, 16, 22, 20, 17, 21, 23, 17, 23, 19, 24, 25, 27, 24, 27, 26, 28, 30, 31, 28, 31, 29, 24, 28, 29, 24, 29, 25, 26, 27, 31, 26, 31, 30, 24, 26, 30, 24, 30, 28, 25, 29, 31, 25, 31, 27, 32, 33, 35, 32, 35, 34, 36, 38, 39, 36, 39, 37, 32, 36, 37, 32, 37, 33, 34, 35, 39, 34, 39, 38, 32, 34, 38, 32, 38, 36, 33, 37, 39, 33, 39, 35, 40, 41, 43, 40, 43, 42, 44, 46, 47, 44, 47, 45, 40, 44, 45, 40, 45, 41, 42, 43, 47, 42, 47, 46, 40, 42, 46, 40, 46, 44, 41, 45, 47, 41, 47, 43, 48, 49, 51, 48, 51, 50, 52, 54, 55, 52, 55, 53, 48, 52, 53, 48, 53, 49, 50, 51, 55, 50, 55, 54, 48, 50, 54, 48, 54, 52, 49, 53, 55, 49, 55, 51, 56, 57, 59, 56, 59, 58, 60, 62, 63, 60, 63, 61, 56, 60, 61, 56, 61, 57, 58, 59, 63, 58, 63, 62, 56, 58, 62, 56, 62, 60, 57, 61, 63, 57, 63, 59, 64, 65, 67, 64, 67, 66, 68, 70, 71, 68, 71, 69, 64, 68, 69, 64, 69, 65, 66, 67, 71, 66, 71, 70, 64, 66, 70, 64, 70, 68, 65, 69, 71, 65, 71, 67, 72, 73, 75, 72, 75, 74, 76, 78, 79, 76, 79, 77, 72, 76, 77, 72, 77, 73, 74, 75, 79, 74, 79, 78, 72, 74, 78, 72, 78, 76, 73, 77, 79, 73, 79, 75, 80, 81, 83, 80, 83, 82, 84, 86, 87, 84, 87, 85, 80, 84, 85, 80, 85, 81, 82, 83, 87, 82, 87, 86, 80, 82, 86, 80, 86, 84, 81, 85, 87, 81, 87, 83, 88, 89, 91, 88, 91, 90, 92, 94, 95, 92, 95, 93, 88, 92, 93, 88, 93, 89, 90, 91, 95, 90, 95, 94, 88, 90, 94, 88, 94, 92, 89, 93, 95, 89, 95, 91, 96, 97, 99, 96, 99, 98, 100, 102, 103, 100, 103, 101, 96, 100, 101, 96, 101, 97, 98, 99, 103, 98, 103, 102, 96, 98, 102, 96, 102, 100, 97, 101, 103, 97, 103, 99, 104, 105, 107, 104, 107, 106, 108, 110, 111, 108, 111, 109, 104, 108, 109, 104, 109, 105, 106, 107, 111, 106, 111, 110, 104, 106, 110, 104, 110, 108, 105, 109, 111, 105, 111, 107, 112, 113, 115, 112, 115, 114, 116, 118, 119, 116, 119, 117, 112, 116, 117, 112, 117, 113, 114, 115, 119, 114, 119, 118, 112, 114, 118, 112, 118, 116, 113, 117, 119, 113, 119, 115, 120, 121, 123, 120, 123, 122, 124, 126, 127, 124, 127, 125, 120, 124, 125, 120, 125, 121, 122, 123, 127, 122, 127, 126, 120, 122, 126, 120, 126, 124, 121, 125, 127, 121, 127, 123, 128, 129, 131, 128, 131, 130, 132, 134, 135, 132, 135, 133, 128, 132, 133, 128, 133, 129, 130, 131, 135, 130, 135, 134, 128, 130, 134, 128, 134, 132, 129, 133, 135, 129, 135, 131, 136, 137, 139, 136, 139, 138, 140, 142, 143, 140, 143, 141, 136, 140, 141, 136, 141, 137, 138, 139, 143, 138, 143, 142, 136, 138, 142, 136, 142, 140, 137, 141, 143, 137, 143, 139, 144, 145, 147, 144, 147, 146, 148, 150, 151, 148, 151, 149, 144, 148, 149, 144, 149, 145, 146, 147, 151, 146, 151, 150, 144, 146, 150, 144, 150, 148, 145, 149, 151, 145, 151, 147, 152, 153, 155, 152, 155, 154, 156, 158, 159, 156, 159, 157, 152, 156, 157, 152, 157, 153, 154, 155, 159, 154, 159, 158, 152, 154, 158, 152, 158, 156, 153, 157, 159, 153, 159, 155, 160, 161, 163, 160, 163, 162, 164, 166, 167, 164, 167, 165, 160, 164, 165, 160, 165, 161, 162, 163, 167, 162, 167, 166, 160, 162, 166, 160, 166, 164, 161, 165, 167, 161, 167, 163, 168, 169, 171, 168, 171, 170, 172, 174, 175, 172, 175, 173, 168, 172, 173, 168, 173, 169, 170, 171, 175, 170, 175, 174, 168, 170, 174, 168, 174, 172, 169, 173, 175, 169, 175, 171, 176, 177, 179, 176, 179, 178, 180, 182, 183, 180, 183, 181, 176, 180, 181, 176, 181, 177, 178, 179, 183, 178, 183, 182, 176, 178, 182, 176, 182, 180, 177, 181, 183, 177, 183, 179, 184, 185, 187, 184, 187, 186, 188, 190, 191, 188, 191, 189, 184, 188, 189, 184, 189, 185, 186, 187, 191, 186, 191, 190, 184, 186, 190, 184, 190, 188, 185, 189, 191, 185, 191, 187, 192, 193, 195, 192, 195, 194, 196, 198, 199, 196, 199, 197, 192, 196, 197, 192, 197, 193, 194, 195, 199, 194, 199, 198, 192, 194, 198, 192, 198, 196, 193, 197, 199, 193, 199, 195, 200, 201, 203, 200, 203, 202, 204, 206, 207, 204, 207, 205, 200, 204, 205, 200, 205, 201, 202, 203, 207, 202, 207, 206, 200, 202, 206, 200, 206, 204, 201, 205, 207, 201, 207, 203, 208, 209, 211, 208, 211, 210, 212, 214, 215, 212, 215, 213, 208, 212, 213, 208, 213, 209, 210, 211, 215, 210, 215, 214, 208, 210, 214, 208, 214, 212, 209, 213, 215, 209, 215, 211, 216, 217, 219, 216, 219, 218, 220, 222, 223, 220, 223, 221, 216, 220, 221, 216, 221, 217, 218, 219, 223, 218, 223, 222, 216, 218, 222, 216, 222, 220, 217, 221, 223, 217, 223, 219, 224, 225, 227, 224, 227, 226, 228, 230, 231, 228, 231, 229, 224, 228, 229, 224, 229, 225, 226, 227, 231, 226, 231, 230, 224, 226, 230, 224, 230, 228, 225, 229, 231, 225, 231, 227, 232, 233, 235, 232, 235, 234, 236, 238, 239, 236, 239, 237, 232, 236, 237, 232, 237, 233, 234, 235, 239, 234, 239, 238, 232, 234, 238, 232, 238, 236, 233, 237, 239, 233, 239, 235, 240, 241, 243, 240, 243, 242, 244, 246, 247, 244, 247, 245, 240, 244, 245, 240, 245, 241, 242, 243, 247, 242, 247, 246, 240, 242, 246, 240, 246, 244, 241, 245, 247, 241, 247, 243, 248, 249, 251, 248, 251, 250, 252, 254, 255, 252, 255, 253, 248, 252, 253, 248, 253, 249, 250, 251, 255, 250, 255, 254, 248, 250, 254, 248, 254, 252, 249, 253, 255, 249, 255, 251, 256, 257, 259, 256, 259, 258, 260, 262, 263, 260, 263, 261, 256, 260, 261, 256, 261, 257, 258, 259, 263, 258, 263, 262, 256, 258, 262, 256, 262, 260, 257, 261, 263, 257, 263, 259, 264, 265, 267, 264, 267, 266, 268, 270, 271, 268, 271, 269, 264, 268, 269, 264, 269, 265, 266, 267, 271, 266, 271, 270, 264, 266, 270, 264, 270, 268, 265, 269, 271, 265, 271, 267, 272, 273, 275, 272, 275, 274, 276, 278, 279, 276, 279, 277, 272, 276, 277, 272, 277, 273, 274, 275, 279, 274, 279, 278, 272, 274, 278, 272, 278, 276, 273, 277, 279, 273, 279, 275, 280, 281, 283, 280, 283, 282, 284, 286, 287, 284, 287, 285, 280, 284, 285, 280, 285, 281, 282, 283, 287, 282, 287, 286, 280, 282, 286, 280, 286, 284, 281, 285, 287, 281, 287, 283, 288, 289, 291, 288, 291, 290, 292, 294, 295, 292, 295, 293, 288, 292, 293, 288, 293, 289, 290, 291, 295, 290, 295, 294, 288, 290, 294, 288, 294, 292, 289, 293, 295, 289, 295, 291, 296, 297, 299, 296, 299, 298, 300, 302, 303, 300, 303, 301, 296, 300, 301, 296, 301, 297, 298, 299, 303, 298, 303, 302, 296, 298, 302, 296, 302, 300, 297, 301, 303, 297, 303, 299, 304, 305, 307, 304, 307, 306, 308, 310, 311, 308, 311, 309, 304, 308, 309, 304, 309, 305, 306, 307, 311, 306, 311, 310, 304, 306, 310, 304, 310, 308, 305, 309, 311, 305, 311, 307, 312, 313, 315, 312, 315, 314, 316, 318, 319, 316, 319, 317, 312, 316, 317, 312, 317, 313, 314, 315, 319, 314, 319, 318, 312, 314, 318, 312, 318, 316, 313, 317, 319, 313, 319, 315, 320, 321, 323, 320, 323, 322, 324, 326, 327, 324, 327, 325, 320, 324, 325, 320, 325, 321, 322, 323, 327, 322, 327, 326, 320, 322, 326, 320, 326, 324, 321, 325, 327, 321, 327, 323, 328, 329, 331, 328, 331, 330, 332, 334, 335, 332, 335, 333, 328, 332, 333, 328, 333, 329, 330, 331, 335, 330, 335, 334, 328, 330, 334, 328, 334, 332, 329, 333, 335, 329, 335, 331, 336, 337, 339, 336, 339, 338, 340, 342, 343, 340, 343, 341, 336, 340, 341, 336, 341, 337, 338, 339, 343, 338, 343, 342, 336, 338, 342, 336, 342, 340, 337, 341, 343, 337, 343, 339, 344, 345, 347, 344, 347, 346, 348, 350, 351, 348, 351, 349, 344, 348, 349, 344, 349, 345, 346, 347, 351, 346, 351, 350, 344, 346, 350, 344, 350, 348, 345, 349, 351, 345, 351, 347, 352, 353, 355, 352, 355, 354, 356, 358, 359, 356, 359, 357, 352, 356, 357, 352, 357, 353, 354, 355, 359, 354, 359, 358, 352, 354, 358, 352, 358, 356, 353, 357, 359, 353, 359, 355, 360, 361, 363, 360, 363, 362, 364, 366, 367, 364, 367, 365, 360, 364, 365, 360, 365, 361, 362, 363, 367, 362, 367, 366, 360, 362, 366, 360, 366, 364, 361, 365, 367, 361, 367, 363, 368, 369, 371, 368, 371, 370, 372, 374, 375, 372, 375, 373, 368, 372, 373, 368, 373, 369, 370, 371, 375, 370, 375, 374, 368, 370, 374, 368, 374, 372, 369, 373, 375, 369, 375, 371, 376, 377, 379, 376, 379, 378, 380, 382, 383, 380, 383, 381, 376, 380, 381, 376, 381, 377, 378, 379, 383, 378, 383, 382, 376, 378, 382, 376, 382, 380, 377, 381, 383, 377, 383, 379, 384, 385, 387, 384, 387, 386, 388, 390, 391, 388, 391, 389, 384, 388, 389, 384, 389, 385, 386, 387, 391, 386, 391, 390, 384, 386, 390, 384, 390, 388, 385, 389, 391, 385, 391, 387, 392, 393, 395, 392, 395, 394, 396, 398, 399, 396, 399, 397, 392, 396, 397, 392, 397, 393, 394, 395, 399, 394, 399, 398, 392, 394, 398, 392, 398, 396, 393, 397, 399, 393, 399, 395, 400, 401, 403, 400, 403, 402, 404, 406, 407, 404, 407, 405, 400, 404, 405, 400, 405, 401, 402, 403, 407, 402, 407, 406, 400, 402, 406, 400, 406, 404, 401, 405, 407, 401, 407, 403, 408, 409, 411, 408, 411, 410, 412, 414, 415, 412, 415, 413, 408, 412, 413, 408, 413, 409, 410, 411, 415, 410, 415, 414, 408, 410, 414, 408, 414, 412, 409, 413, 415, 409, 415, 411, 416, 417, 419, 416, 419, 418, 420, 422, 423, 420, 423, 421, 416, 420, 421, 416, 421, 417, 418, 419, 423, 418, 423, 422, 416, 418, 422, 416, 422, 420, 417, 421, 423, 417, 423, 419, 424, 425, 427, 424, 427, 426, 428, 430, 431, 428, 431, 429, 424, 428, 429, 424, 429, 425, 426, 427, 431, 426, 431, 430, 424, 426, 430, 424, 430, 428, 425, 429, 431, 425, 431, 427, 432, 433, 435, 432, 435, 434, 436, 438, 439, 436, 439, 437, 432, 436, 437, 432, 437, 433, 434, 435, 439, 434, 439, 438, 432, 434, 438, 432, 438, 436, 433, 437, 439, 433, 439, 435, 440, 441, 443, 440, 443, 442, 444, 446, 447, 444, 447, 445, 440, 444, 445, 440, 445, 441, 442, 443, 447, 442, 447, 446, 440, 442, 446, 440, 446, 444, 441, 445, 447, 441, 447, 443, 448, 449, 451, 448, 451, 450, 452, 454, 455, 452, 455, 453, 448, 452, 453, 448, 453, 449, 450, 451, 455, 450, 455, 454, 448, 450, 454, 448, 454, 452, 449, 453, 455, 449, 455, 451, 456, 457, 459, 456, 459, 458, 460, 462, 463, 460, 463, 461, 456, 460, 461, 456, 461, 457, 458, 459, 463, 458, 463, 462, 456, 458, 462, 456, 462, 460, 457, 461, 463, 457, 463, 459, 464, 465, 467, 464, 467, 466, 468, 470, 471, 468, 471, 469, 464, 468, 469, 464, 469, 465, 466, 467, 471, 466, 471, 470, 464, 466, 470, 464, 470, 468, 465, 469, 471, 465, 471, 467, 472, 473, 475, 472, 475, 474, 476, 478, 479, 476, 479, 477, 472, 476, 477, 472, 477, 473, 474, 475, 479, 474, 479, 478, 472, 474, 478, 472, 478, 476, 473, 477, 479, 473, 479, 475)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_g7k8x"]
+sky_top_color = Color(0.36, 0.5, 0.7, 1)
+sky_horizon_color = Color(0.98, 0.78, 0.55, 1)
+sky_curve = 0.16
+ground_bottom_color = Color(0.34, 0.29, 0.22, 1)
+ground_horizon_color = Color(0.8, 0.63, 0.45, 1)
+sun_angle_max = 12.0
+energy_multiplier = 1.7
+
+[sub_resource type="Sky" id="Sky_axoyo"]
+sky_material = SubResource("ProceduralSkyMaterial_g7k8x")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_72lmt"]
+background_mode = 2
+sky = SubResource("Sky_axoyo")
+ambient_light_source = 3
+reflected_light_source = 1
+tonemap_mode = 3
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.02
+glow_hdr_threshold = 1.1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6voi8"]
+height = 0.086
+radius = 0.043
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_86rea"]
+height = 0.086
+radius = 0.043
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_sdcro"]
+height = 0.1
+radius = 0.036
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_t264l"]
+height = 0.086
+radius = 0.043
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_cg86x"]
+height = 0.086
+radius = 0.043
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ran1b"]
+height = 0.1
+radius = 0.036
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v36ga"]
+size = Vector3(0.4, 0.15, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5biih"]
+size = Vector3(0.4, 0.15, 0.4)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_1ln3s"]
+radius = 0.058
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_nivt4"]
+radius = 0.058
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_0lw5i"]
+height = 0.1
+radius = 0.052
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6fyiv"]
+height = 0.17
+radius = 0.032
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_q4yy5"]
+height = 0.1
+radius = 0.038
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3risi"]
+height = 0.15
+radius = 0.06
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7egse"]
+size = Vector3(0.048, 0.022, 0.175)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0m5g5"]
+size = Vector3(0.152, 0.036, 0.204)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_goue6"]
+height = 0.5
+radius = 0.205
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wicfc"]
+size = Vector3(6.6, 2.7, 7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hfb5n"]
+size = Vector3(5.4, 2.7, 7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fvdj6"]
+size = Vector3(12, 2.6999998, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_64oci"]
+size = Vector3(4.6, 2.6999998, 4.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2taci"]
+size = Vector3(2.7000003, 2.6999998, 4.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cxpwq"]
+size = Vector3(4.7, 2.6999998, 4.6)
+
+[node name="level1_casa_araxa" type="Node3D" unique_id=1761613420]
+metadata/level_id = "fase1_casa_araxa"
+
+[node name="casa" parent="." unique_id=1048277839 instance=ExtResource("1_c2635")]
+
+[node name="arq_banheiro" parent="casa" index="2" unique_id=1132358361]
+cast_shadow = 0
+
+[node name="escada_ceramica" parent="casa" index="3" unique_id=1941469614]
+cast_shadow = 0
+
+[node name="tapete_sala" parent="casa" index="6" unique_id=1710237492]
+cast_shadow = 0
+
+[node name="cozinha_bancada" parent="casa" index="10" unique_id=604022203]
+cast_shadow = 0
+
+[node name="fogao" parent="casa" index="11" unique_id=811674630]
+cast_shadow = 0
+
+[node name="geladeira_branca" parent="casa" index="12" unique_id=1682062906]
+cast_shadow = 0
+
+[node name="armarios_aereos" parent="casa" index="13" unique_id=1720356103]
+cast_shadow = 0
+
+[node name="cozinha_objetos" parent="casa" index="14" unique_id=649027044]
+cast_shadow = 0
+
+[node name="corredor_moveis" parent="casa" index="17" unique_id=254505625]
+cast_shadow = 0
+
+[node name="arranhador" parent="casa" index="22" unique_id=202856829]
+cast_shadow = 0
+
+[node name="banheiro_loucas" parent="casa" index="23" unique_id=1287443050]
+cast_shadow = 0
+
+[node name="leves" parent="." unique_id=2052433612 instance=ExtResource("2_6agfq")]
+
+[node name="exterior" parent="." unique_id=1849407086 instance=ExtResource("3_6el2j")]
+
+[node name="exterior" parent="exterior" index="0" unique_id=1593153693]
+sorting_offset = -60.0
+cast_shadow = 0
+
+[node name="colisores" parent="." unique_id=804127845 instance=ExtResource("4_2rbe3")]
+
+[node name="porta_do_banheiro" type="AnimatableBody3D" parent="." unique_id=649037800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.532, 2.912, 2.4)
+
+[node name="folha" parent="porta_do_banheiro" unique_id=248939644 instance=ExtResource("5_fggjw")]
+
+[node name="forma_1" type="CollisionShape3D" parent="porta_do_banheiro" unique_id=1601518314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.143, 0.18, 0)
+shape = SubResource("BoxShape3D_js4aw")
+
+[node name="forma_2" type="CollisionShape3D" parent="porta_do_banheiro" unique_id=883283593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.693, 0.18, 0)
+shape = SubResource("BoxShape3D_js41c")
+
+[node name="forma_3" type="CollisionShape3D" parent="porta_do_banheiro" unique_id=340197620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.418, 1.14, 0)
+shape = SubResource("BoxShape3D_s0ab6")
+
+[node name="oclusores" type="OccluderInstance3D" parent="." unique_id=614773935]
+occluder = SubResource("ArrayOccluder3D_2s3hw")
+
+[node name="iluminacao" type="Node3D" parent="." unique_id=1168017301]
+
+[node name="ambiente" type="WorldEnvironment" parent="iluminacao" unique_id=597466417]
+environment = SubResource("Environment_72lmt")
+
+[node name="sol" type="DirectionalLight3D" parent="iluminacao" unique_id=971385877]
+transform = Transform3D(0.8, 0.3198226, -0.5076549, 0, 0.8460915, 0.53303766, 0.6, -0.42643014, 0.6768732, 6, 9, 12)
+light_color = Color(1, 0.85, 0.64, 1)
+light_energy = 3.2
+light_indirect_energy = 1.3
+shadow_enabled = true
+shadow_bias = 0.09
+shadow_normal_bias = 2.2
+shadow_blur = 0.55
+directional_shadow_mode = 0
+directional_shadow_max_distance = 14.0
+
+[node name="luz_sala" type="OmniLight3D" parent="iluminacao" unique_id=2077511459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.76, 2.38, 4.06)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 1.45
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 7.0
+omni_attenuation = 1.1
+
+[node name="luz_cozinha" type="OmniLight3D" parent="iluminacao" unique_id=734326851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 2.06, 4.55)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 1.45
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 7.0
+omni_attenuation = 1.1
+
+[node name="luz_corredor" type="OmniLight3D" parent="iluminacao" unique_id=1357790420]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 5.29, 1.75)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 1.45
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 7.0
+omni_attenuation = 1.1
+
+[node name="luz_quarto_casal" type="OmniLight3D" parent="iluminacao" unique_id=233193509]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.24, 5.26, 4.7)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 1.45
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 7.0
+omni_attenuation = 1.1
+
+[node name="luz_banheiro" type="OmniLight3D" parent="iluminacao" unique_id=1144982289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.31, 4.4)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 1.45
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 7.0
+omni_attenuation = 1.1
+
+[node name="luz_quarto_solteiro" type="OmniLight3D" parent="iluminacao" unique_id=609433634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 5.25, 4.7)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 1.45
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 7.0
+omni_attenuation = 1.1
+
+[node name="luz_abajur_sala" type="OmniLight3D" parent="iluminacao" unique_id=1878196453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.5, 2.52)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 0.5
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 2.4
+omni_attenuation = 1.1
+
+[node name="luz_abajur_bancada_1" type="OmniLight3D" parent="iluminacao" unique_id=73228354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.33, 1.42, 0.34)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 0.5
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 2.4
+omni_attenuation = 1.1
+
+[node name="luz_abajur_bancada_2" type="OmniLight3D" parent="iluminacao" unique_id=743082185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 1.42, 0.34)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 0.5
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 2.4
+omni_attenuation = 1.1
+
+[node name="luz_abajur_casal" type="OmniLight3D" parent="iluminacao" unique_id=1278857174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.33, 3.7, 3.72)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 0.5
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 2.4
+omni_attenuation = 1.1
+
+[node name="luz_abajur_casal_2" type="OmniLight3D" parent="iluminacao" unique_id=1392323544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.33, 3.7, 6.05)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 0.5
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 2.4
+omni_attenuation = 1.1
+
+[node name="luz_abajur_solteiro" type="OmniLight3D" parent="iluminacao" unique_id=1717990288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.78, 3.98, 6.74)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 0.5
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 2.4
+omni_attenuation = 1.1
+
+[node name="luz_abajur_espelho" type="OmniLight3D" parent="iluminacao" unique_id=625702750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.95, 4.95, 3.35)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 0.5
+light_size = 0.12
+light_bake_mode = 1
+omni_range = 2.4
+omni_attenuation = 1.1
+
+[node name="reflexo_sala" type="ReflectionProbe" parent="iluminacao" unique_id=404072578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.35, 3.5)
+intensity = 0.4
+blend_distance = 0.01
+max_distance = 14.0
+size = Vector3(6.7, 2.8, 7.1)
+origin_offset = Vector3(0, -0.15, 0)
+box_projection = true
+interior = true
+ambient_mode = 0
+
+[node name="reflexo_cozinha" type="ReflectionProbe" parent="iluminacao" unique_id=1881105786]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 1.35, 3.5)
+intensity = 0.4
+blend_distance = 0.01
+max_distance = 14.0
+size = Vector3(5.5, 2.8, 7.1)
+origin_offset = Vector3(0, -0.15, 0)
+box_projection = true
+interior = true
+ambient_mode = 0
+
+[node name="reflexo_corredor" type="ReflectionProbe" parent="iluminacao" unique_id=4753566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.25, 1.2)
+intensity = 0.4
+blend_distance = 0.01
+max_distance = 14.0
+size = Vector3(12.1, 2.8, 2.5)
+origin_offset = Vector3(0, -0.15, 0)
+box_projection = true
+interior = true
+ambient_mode = 0
+
+[node name="reflexo_quarto_casal" type="ReflectionProbe" parent="iluminacao" unique_id=1957205604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 4.25, 4.7)
+intensity = 0.4
+blend_distance = 0.01
+max_distance = 14.0
+size = Vector3(4.7, 2.8, 4.7)
+origin_offset = Vector3(0, -0.15, 0)
+box_projection = true
+interior = true
+ambient_mode = 0
+
+[node name="reflexo_banheiro" type="ReflectionProbe" parent="iluminacao" unique_id=1176529870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 4.25, 4.7)
+intensity = 0.62
+blend_distance = 0.01
+max_distance = 14.0
+size = Vector3(2.8, 2.8, 4.7)
+origin_offset = Vector3(0.85, 0.25, -1.35)
+box_projection = true
+interior = true
+ambient_mode = 0
+
+[node name="reflexo_quarto_solteiro" type="ReflectionProbe" parent="iluminacao" unique_id=441895460]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 4.25, 4.7)
+intensity = 0.4
+blend_distance = 0.01
+max_distance = 14.0
+size = Vector3(4.8, 2.8, 4.7)
+origin_offset = Vector3(0, -0.15, 0)
+box_projection = true
+interior = true
+ambient_mode = 0
+
+[node name="objetos" type="Node3D" parent="." unique_id=876899742]
+
+[node name="caneca_creme" type="RigidBody3D" parent="objetos" unique_id=178517530 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0.435, 3.75)
+mass = 0.3
+freeze = true
+metadata/prop_type = "ceramica_leve"
+
+[node name="malha" parent="objetos/caneca_creme" unique_id=1356534826 instance=ExtResource("6_rqqwg")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/caneca_creme" unique_id=1474252341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.043, 0)
+shape = SubResource("CylinderShape3D_6voi8")
+
+[node name="caneca_verde" type="RigidBody3D" parent="objetos" unique_id=1287222528 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0.435, 4.45)
+mass = 0.3
+freeze = true
+metadata/prop_type = "ceramica_leve"
+
+[node name="malha" parent="objetos/caneca_verde" unique_id=1504947119 instance=ExtResource("7_rutop")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/caneca_verde" unique_id=43036793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.043, 0)
+shape = SubResource("CylinderShape3D_86rea")
+
+[node name="copo_azul" type="RigidBody3D" parent="objetos" unique_id=1442501455 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0.765, 4.2)
+mass = 0.25
+freeze = true
+metadata/prop_type = "vidro"
+
+[node name="malha" parent="objetos/copo_azul" unique_id=1560345704 instance=ExtResource("8_ol78p")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/copo_azul" unique_id=1291369162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("CylinderShape3D_sdcro")
+
+[node name="caneca_rosa" type="RigidBody3D" parent="objetos" unique_id=473941447 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 0.765, 4.85)
+mass = 0.3
+freeze = true
+metadata/prop_type = "ceramica_leve"
+
+[node name="malha" parent="objetos/caneca_rosa" unique_id=1110742767 instance=ExtResource("9_jisg6")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/caneca_rosa" unique_id=2042039669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.043, 0)
+shape = SubResource("CylinderShape3D_t264l")
+
+[node name="caneca_mesa" type="RigidBody3D" parent="objetos" unique_id=1072761848 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.765, 4.8)
+mass = 0.3
+freeze = true
+metadata/prop_type = "ceramica_leve"
+
+[node name="malha" parent="objetos/caneca_mesa" unique_id=968747033 instance=ExtResource("10_1nwac")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/caneca_mesa" unique_id=952929440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.043, 0)
+shape = SubResource("CylinderShape3D_cg86x")
+
+[node name="copo_pia" type="RigidBody3D" parent="objetos" unique_id=2091182770 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.65, 0.9, 2.95)
+mass = 0.25
+freeze = true
+metadata/prop_type = "vidro"
+
+[node name="malha" parent="objetos/copo_pia" unique_id=186657038 instance=ExtResource("11_6c8sf")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/copo_pia" unique_id=580989810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("CylinderShape3D_ran1b")
+
+[node name="almofada_amarela" type="RigidBody3D" parent="objetos" unique_id=1027333768 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.485, 3.45)
+mass = 0.4
+freeze = true
+metadata/prop_type = "macio"
+
+[node name="malha" parent="objetos/almofada_amarela" unique_id=1414422035 instance=ExtResource("12_aaykx")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/almofada_amarela" unique_id=1666586164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+shape = SubResource("BoxShape3D_v36ga")
+
+[node name="almofada_creme" type="RigidBody3D" parent="objetos" unique_id=1818671112 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.485, 4.8)
+mass = 0.4
+freeze = true
+metadata/prop_type = "macio"
+
+[node name="malha" parent="objetos/almofada_creme" unique_id=1293439702 instance=ExtResource("13_xw7am")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/almofada_creme" unique_id=1946536464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+shape = SubResource("BoxShape3D_5biih")
+
+[node name="novelo_rosa" type="RigidBody3D" parent="objetos" unique_id=847380218 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, 2.6)
+mass = 0.4
+freeze = true
+metadata/prop_type = "macio"
+
+[node name="malha" parent="objetos/novelo_rosa" unique_id=1950262193 instance=ExtResource("14_ogl7l")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/novelo_rosa" unique_id=1738124430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.058, 0)
+shape = SubResource("SphereShape3D_1ln3s")
+
+[node name="novelo_amarelo" type="RigidBody3D" parent="objetos" unique_id=805295420 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 2.915, 4.3)
+mass = 0.4
+freeze = true
+metadata/prop_type = "macio"
+
+[node name="malha" parent="objetos/novelo_amarelo" unique_id=1642935919 instance=ExtResource("15_ij23w")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/novelo_amarelo" unique_id=939128900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.058, 0)
+shape = SubResource("SphereShape3D_nivt4")
+
+[node name="rolo_papel" type="RigidBody3D" parent="objetos" unique_id=1539369173 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.77, 3.665, 4.35)
+mass = 0.15
+freeze = true
+metadata/prop_type = "papel"
+
+[node name="malha" parent="objetos/rolo_papel" unique_id=1236187881 instance=ExtResource("16_unl8x")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/rolo_papel" unique_id=1147218126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("CylinderShape3D_0lw5i")
+
+[node name="frasco_sabonete" type="RigidBody3D" parent="objetos" unique_id=204688863 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.08, 3.695, 3)
+mass = 0.2
+freeze = true
+metadata/prop_type = "plastico"
+
+[node name="malha" parent="objetos/frasco_sabonete" unique_id=1915884183 instance=ExtResource("17_hev5p")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/frasco_sabonete" unique_id=424127783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+shape = SubResource("CylinderShape3D_6fyiv")
+
+[node name="porta_lapis" type="RigidBody3D" parent="objetos" unique_id=1139478821 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.62, 3.647, 5.2)
+mass = 0.3
+freeze = true
+metadata/prop_type = "ceramica_leve"
+
+[node name="malha" parent="objetos/porta_lapis" unique_id=572153196 instance=ExtResource("18_om63w")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/porta_lapis" unique_id=971285672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("CylinderShape3D_q4yy5")
+
+[node name="vaso_ceramica" type="RigidBody3D" parent="objetos" unique_id=1106721254 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 3.72, 6.72)
+mass = 2.2
+freeze = true
+metadata/prop_type = "ceramica_pesada"
+
+[node name="malha" parent="objetos/vaso_ceramica" unique_id=1042433855 instance=ExtResource("19_k10se")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/vaso_ceramica" unique_id=1470877538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+shape = SubResource("CylinderShape3D_3risi")
+
+[node name="controle_remoto" type="RigidBody3D" parent="objetos" unique_id=1594658880 groups=["derrubavel"]]
+transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, 0.91, 0.485, 4.25)
+mass = 0.2
+freeze = true
+metadata/prop_type = "plastico"
+
+[node name="malha" parent="objetos/controle_remoto" unique_id=1625081090 instance=ExtResource("20_tt666")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/controle_remoto" unique_id=1006472612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011, 0)
+shape = SubResource("BoxShape3D_7egse")
+
+[node name="livro_comoda" type="RigidBody3D" parent="objetos" unique_id=1335730023 groups=["derrubavel"]]
+transform = Transform3D(0.9689124, 0, 0.24740396, 0, 1, 0, -0.24740396, 0, 0.9689124, 9.31, 3.68, 0.29)
+mass = 0.8
+freeze = true
+metadata/prop_type = "livro"
+
+[node name="malha" parent="objetos/livro_comoda" unique_id=619310311 instance=ExtResource("21_6ia3u")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/livro_comoda" unique_id=605714868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0)
+shape = SubResource("BoxShape3D_0m5g5")
+
+[node name="cesto_roupa" type="RigidBody3D" parent="objetos" unique_id=1204683481 groups=["derrubavel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.17, 2.905, 2.75)
+mass = 25.0
+freeze = true
+metadata/prop_type = "movel_empurravel"
+
+[node name="malha" parent="objetos/cesto_roupa" unique_id=777767640 instance=ExtResource("22_7pvd3")]
+
+[node name="forma" type="CollisionShape3D" parent="objetos/cesto_roupa" unique_id=891207744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("CylinderShape3D_goue6")
+
+[node name="itens" type="Node3D" parent="." unique_id=164610]
+
+[node name="caixa_de_areia" parent="itens" unique_id=2103475771 instance=ExtResource("23_k4fn4")]
+transform = Transform3D(-5.4639237e-08, 0, -1.25, 0, 1.25, 0, 1.25, 0, -5.4639237e-08, 6.62, 2.909, 5.05)
+
+[node name="tigela_1" parent="itens" unique_id=840991605 instance=ExtResource("24_c68ia")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 11.62, 0.008, 5.1)
+
+[node name="tigela_2" parent="itens" unique_id=1435615627 instance=ExtResource("24_c68ia")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 11.25, 0.008, 5.1)
+
+[node name="tigela_3" parent="itens" unique_id=1408826487 instance=ExtResource("24_c68ia")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 8, 2.902, 3.2)
+
+[node name="comodos" type="Node3D" parent="." unique_id=70963409]
+
+[node name="sala" type="Area3D" parent="comodos" unique_id=639919147]
+monitorable = false
+metadata/nome = "Sala"
+
+[node name="limite" type="CollisionShape3D" parent="comodos/sala" unique_id=62019125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.35, 3.5)
+shape = SubResource("BoxShape3D_wicfc")
+
+[node name="cozinha" type="Area3D" parent="comodos" unique_id=698957477]
+monitorable = false
+metadata/nome = "Cozinha"
+
+[node name="limite" type="CollisionShape3D" parent="comodos/cozinha" unique_id=1683543700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 1.35, 3.5)
+shape = SubResource("BoxShape3D_hfb5n")
+
+[node name="corredor" type="Area3D" parent="comodos" unique_id=1273269736]
+monitorable = false
+metadata/nome = "Corredor"
+
+[node name="limite" type="CollisionShape3D" parent="comodos/corredor" unique_id=74304118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.25, 1.2)
+shape = SubResource("BoxShape3D_fvdj6")
+
+[node name="quarto_casal" type="Area3D" parent="comodos" unique_id=1442701302]
+monitorable = false
+metadata/nome = "Quarto de casal"
+
+[node name="limite" type="CollisionShape3D" parent="comodos/quarto_casal" unique_id=1083100115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 4.25, 4.7)
+shape = SubResource("BoxShape3D_64oci")
+
+[node name="banheiro" type="Area3D" parent="comodos" unique_id=1893721160]
+monitorable = false
+metadata/nome = "Banheiro"
+
+[node name="limite" type="CollisionShape3D" parent="comodos/banheiro" unique_id=1463034504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 4.25, 4.7)
+shape = SubResource("BoxShape3D_2taci")
+
+[node name="quarto_solteiro" type="Area3D" parent="comodos" unique_id=1934217802]
+monitorable = false
+metadata/nome = "Quarto de solteiro"
+
+[node name="limite" type="CollisionShape3D" parent="comodos/quarto_solteiro" unique_id=1922773546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 4.25, 4.7)
+shape = SubResource("BoxShape3D_cxpwq")
+
+[node name="marcadores" type="Node3D" parent="." unique_id=337800317]
+
+[node name="gatas" type="Node3D" parent="marcadores" unique_id=2137843186]
+
+[node name="spawn_ziluzinha" type="Marker3D" parent="marcadores/gatas" unique_id=2134296176]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 3, 0.02, 3.2)
+gizmo_extents = 0.15
+metadata/character = "ziluzinha"
+
+[node name="spawn_bilili" type="Marker3D" parent="marcadores/gatas" unique_id=1037433935]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 3.55, 0.02, 3.55)
+gizmo_extents = 0.15
+metadata/character = "bilili"
+
+[node name="vitoria_ziluzinha" type="Marker3D" parent="marcadores/gatas" unique_id=1466656861]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.32, 0.898, 4.1)
+gizmo_extents = 0.15
+metadata/character = "ziluzinha"
+metadata/on = "sofa_encosto"
+
+[node name="vitoria_bilili" type="Marker3D" parent="marcadores/gatas" unique_id=1837865450]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 2.75, 0.013, 3.3)
+gizmo_extents = 0.15
+metadata/character = "bilili"
+metadata/on = "chao"
+
+[node name="checkpoints" type="Node3D" parent="marcadores" unique_id=490115274]
+
+[node name="checkpoint_sala" type="Marker3D" parent="marcadores/checkpoints" unique_id=1969984094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.02, 3.2)
+gizmo_extents = 0.15
+
+[node name="checkpoint_corredor" type="Marker3D" parent="marcadores/checkpoints" unique_id=1199913895]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 2.92, 1.3)
+gizmo_extents = 0.15
+
+[node name="baratas" type="Node3D" parent="marcadores" unique_id=166173810]
+
+[node name="barata_comum_01" type="Marker3D" parent="marcadores/baratas" unique_id=1984382934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 5.6)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_comum"
+metadata/room = "sala"
+
+[node name="barata_comum_02" type="Marker3D" parent="marcadores/baratas" unique_id=131702794]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.49, 4.1)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_comum"
+metadata/room = "sala"
+
+[node name="barata_entocada_03" type="Marker3D" parent="marcadores/baratas" unique_id=1065314714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0, 3.75)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_entocada"
+metadata/room = "sala"
+
+[node name="barata_entocada_04" type="Marker3D" parent="marcadores/baratas" unique_id=1070065620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 1.6)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_entocada"
+metadata/room = "sala"
+
+[node name="barata_comum_05" type="Marker3D" parent="marcadores/baratas" unique_id=2022076232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 1.6)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_comum"
+metadata/room = "cozinha"
+
+[node name="barata_comum_06" type="Marker3D" parent="marcadores/baratas" unique_id=1276258677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.77, 4.6)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_comum"
+metadata/room = "cozinha"
+
+[node name="barata_comum_07" type="Marker3D" parent="marcadores/baratas" unique_id=574862236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 0.91, 0.35)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_comum"
+metadata/room = "cozinha"
+
+[node name="barata_voadora_08" type="Marker3D" parent="marcadores/baratas" unique_id=1188560314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 0, 6.2)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_voadora"
+metadata/room = "cozinha"
+
+[node name="barata_comum_09" type="Marker3D" parent="marcadores/baratas" unique_id=2138777252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 2.9, 1.75)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_comum"
+metadata/room = "corredor"
+
+[node name="barata_comum_10" type="Marker3D" parent="marcadores/baratas" unique_id=1156463526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 3.46, 4.7)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_comum"
+metadata/room = "quarto_casal"
+
+[node name="barata_voadora_11" type="Marker3D" parent="marcadores/baratas" unique_id=2092371737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 2.9, 5.6)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_voadora"
+metadata/room = "quarto_casal"
+
+[node name="barata_entocada_12" type="Marker3D" parent="marcadores/baratas" unique_id=973755046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.15, 2.9, 5.2)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_entocada"
+metadata/room = "banheiro"
+
+[node name="barata_comum_13" type="Marker3D" parent="marcadores/baratas" unique_id=1084099272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.9, 3)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_comum"
+metadata/room = "banheiro"
+
+[node name="barata_comum_14" type="Marker3D" parent="marcadores/baratas" unique_id=2029195376]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.35, 3.45, 5.85)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_comum"
+metadata/room = "quarto_solteiro"
+
+[node name="barata_voadora_15" type="Marker3D" parent="marcadores/baratas" unique_id=953538767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 2.9, 5.4)
+gizmo_extents = 0.15
+metadata/enemy_id = "barata_voadora"
+metadata/room = "quarto_solteiro"
+
+[node name="itens" type="Node3D" parent="marcadores" unique_id=1972123494]
+
+[node name="caixa_de_areia" type="Marker3D" parent="marcadores/itens" unique_id=1097279563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.62, 2.909, 5.05)
+gizmo_extents = 0.15
+
+[node name="tigela_1" type="Marker3D" parent="marcadores/itens" unique_id=1969548718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.62, 0.008, 5.1)
+gizmo_extents = 0.15
+
+[node name="tigela_2" type="Marker3D" parent="marcadores/itens" unique_id=73575149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 0.008, 5.1)
+gizmo_extents = 0.15
+
+[node name="tigela_3" type="Marker3D" parent="marcadores/itens" unique_id=1144847098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.902, 3.2)
+gizmo_extents = 0.15
+
+[node name="petisco_dourado" type="Marker3D" parent="marcadores/itens" unique_id=1372524551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 5, 2.8)
+gizmo_extents = 0.15
+metadata/room = "quarto_casal"
+metadata/on = "guarda_roupa"
+
+[node name="petisquinho_01" type="Marker3D" parent="marcadores/itens" unique_id=20865019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 2.2)
+gizmo_extents = 0.15
+
+[node name="petisquinho_02" type="Marker3D" parent="marcadores/itens" unique_id=734536401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 6.6)
+gizmo_extents = 0.15
+
+[node name="petisquinho_03" type="Marker3D" parent="marcadores/itens" unique_id=1524389617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 0, 1.9)
+gizmo_extents = 0.15
+
+[node name="petisquinho_04" type="Marker3D" parent="marcadores/itens" unique_id=466112543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0.435, 4.1)
+gizmo_extents = 0.15
+
+[node name="petisquinho_05" type="Marker3D" parent="marcadores/itens" unique_id=2095022074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 5.9)
+gizmo_extents = 0.15
+
+[node name="petisquinho_06" type="Marker3D" parent="marcadores/itens" unique_id=390974139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0.765, 4.95)
+gizmo_extents = 0.15
+
+[node name="petisquinho_07" type="Marker3D" parent="marcadores/itens" unique_id=624271755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0.9, 0.35)
+gizmo_extents = 0.15
+
+[node name="petisquinho_08" type="Marker3D" parent="marcadores/itens" unique_id=1862727420]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 0, 3.3)
+gizmo_extents = 0.15
+
+[node name="petisquinho_09" type="Marker3D" parent="marcadores/itens" unique_id=226407297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.9, 0.9)
+gizmo_extents = 0.15
+
+[node name="petisquinho_10" type="Marker3D" parent="marcadores/itens" unique_id=653238800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 2.9, 1.7)
+gizmo_extents = 0.15
+
+[node name="petisquinho_11" type="Marker3D" parent="marcadores/itens" unique_id=1590170957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 3.455, 4.4)
+gizmo_extents = 0.15
+
+[node name="petisquinho_12" type="Marker3D" parent="marcadores/itens" unique_id=1008284293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2.9, 6.6)
+gizmo_extents = 0.15
+
+[node name="petisquinho_13" type="Marker3D" parent="marcadores/itens" unique_id=1046268825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.9, 3)
+gizmo_extents = 0.15
+
+[node name="petisquinho_14" type="Marker3D" parent="marcadores/itens" unique_id=1991359955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.9, 5.7)
+gizmo_extents = 0.15
+
+[node name="petisquinho_15" type="Marker3D" parent="marcadores/itens" unique_id=161595439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 3.68, 6.74)
+gizmo_extents = 0.15
+
+[node name="petisquinho_16" type="Marker3D" parent="marcadores/itens" unique_id=430683810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.87, 4, 6.45)
+gizmo_extents = 0.15
+
+[node name="objetos" type="Node3D" parent="marcadores" unique_id=165793325]
+
+[node name="caneca_creme" type="Marker3D" parent="marcadores/objetos" unique_id=1049251239]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0.435, 3.75)
+gizmo_extents = 0.15
+metadata/prop_type = "ceramica_leve"
+
+[node name="caneca_verde" type="Marker3D" parent="marcadores/objetos" unique_id=724149292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0.435, 4.45)
+gizmo_extents = 0.15
+metadata/prop_type = "ceramica_leve"
+
+[node name="copo_azul" type="Marker3D" parent="marcadores/objetos" unique_id=801603683]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0.765, 4.2)
+gizmo_extents = 0.15
+metadata/prop_type = "vidro"
+
+[node name="caneca_rosa" type="Marker3D" parent="marcadores/objetos" unique_id=491227]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 0.765, 4.85)
+gizmo_extents = 0.15
+metadata/prop_type = "ceramica_leve"
+
+[node name="caneca_mesa" type="Marker3D" parent="marcadores/objetos" unique_id=340767738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.765, 4.8)
+gizmo_extents = 0.15
+metadata/prop_type = "ceramica_leve"
+
+[node name="copo_pia" type="Marker3D" parent="marcadores/objetos" unique_id=960178128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.65, 0.9, 2.95)
+gizmo_extents = 0.15
+metadata/prop_type = "vidro"
+
+[node name="almofada_amarela" type="Marker3D" parent="marcadores/objetos" unique_id=1480320891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.485, 3.45)
+gizmo_extents = 0.15
+metadata/prop_type = "macio"
+
+[node name="almofada_creme" type="Marker3D" parent="marcadores/objetos" unique_id=536240761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.485, 4.8)
+gizmo_extents = 0.15
+metadata/prop_type = "macio"
+
+[node name="novelo_rosa" type="Marker3D" parent="marcadores/objetos" unique_id=1321082500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, 2.6)
+gizmo_extents = 0.15
+metadata/prop_type = "macio"
+
+[node name="novelo_amarelo" type="Marker3D" parent="marcadores/objetos" unique_id=1349037321]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 2.915, 4.3)
+gizmo_extents = 0.15
+metadata/prop_type = "macio"
+
+[node name="rolo_papel" type="Marker3D" parent="marcadores/objetos" unique_id=640793359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.77, 3.665, 4.35)
+gizmo_extents = 0.15
+metadata/prop_type = "papel"
+
+[node name="frasco_sabonete" type="Marker3D" parent="marcadores/objetos" unique_id=427459898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.08, 3.695, 3)
+gizmo_extents = 0.15
+metadata/prop_type = "plastico"
+
+[node name="porta_lapis" type="Marker3D" parent="marcadores/objetos" unique_id=555173499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.62, 3.647, 5.2)
+gizmo_extents = 0.15
+metadata/prop_type = "ceramica_leve"
+
+[node name="vaso_ceramica" type="Marker3D" parent="marcadores/objetos" unique_id=2048122516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 3.72, 6.72)
+gizmo_extents = 0.15
+metadata/prop_type = "ceramica_pesada"
+
+[node name="controle_remoto" type="Marker3D" parent="marcadores/objetos" unique_id=923113752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.91, 0.485, 4.25)
+gizmo_extents = 0.15
+metadata/prop_type = "plastico"
+
+[node name="livro_comoda" type="Marker3D" parent="marcadores/objetos" unique_id=138201032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.31, 3.68, 0.29)
+gizmo_extents = 0.15
+metadata/prop_type = "livro"
+
+[node name="cesto_roupa" type="Marker3D" parent="marcadores/objetos" unique_id=734305930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.17, 2.905, 2.75)
+gizmo_extents = 0.15
+metadata/prop_type = "movel_empurravel"
+
+[node name="puzzles" type="Node3D" parent="marcadores" unique_id=397344072]
+
+[node name="porta_do_banheiro_passagem" type="Marker3D" parent="marcadores/puzzles" unique_id=512398702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 2.91, 2.1)
+gizmo_extents = 0.15
+metadata/character = "ziluzinha"
+metadata/ability = "passagem_estreita"
+
+[node name="porta_do_banheiro_trinco" type="Marker3D" parent="marcadores/puzzles" unique_id=2036995386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 2.91, 2.72)
+gizmo_extents = 0.15
+metadata/character = "ziluzinha"
+
+[node name="porta_do_banheiro_empurrao" type="Marker3D" parent="marcadores/puzzles" unique_id=746644798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 2.91, 1.95)
+gizmo_extents = 0.15
+metadata/character = "bilili"
+metadata/ability = "empurrao_pesado"
+
+[node name="lightmap" type="LightmapGI" parent="." unique_id=1081260063]
+bounces = 4
+bounce_indirect_energy = 1.25
+light_data = ExtResource("25_ekns1")
+
+[editable path="casa"]
+[editable path="exterior"]
