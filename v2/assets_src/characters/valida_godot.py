@@ -82,8 +82,6 @@ func _initialize():
 
 
 def find_godot():
-    if len(sys.argv) > 2:
-        return sys.argv[2]
     base = Path(os.environ.get('LOCALAPPDATA', '')) / 'Microsoft/WinGet/Packages'
     hits = sorted(base.glob('GodotEngine.GodotEngine_*/*_console.exe'))
     return str(hits[-1]) if hits else shutil.which('godot_console') or shutil.which('godot') or sys.exit('Godot não encontrado')
@@ -93,7 +91,7 @@ def main():
     who = sys.argv[1]
     glbs = sorted((REPO / 'v2/game/characters' / who).glob('*.glb'))
     clips = json.loads((REPO / 'specs/data/characters.json').read_text(encoding='utf8'))['animation_clips']
-    godot = find_godot()
+    godot = sys.argv[2] if len(sys.argv) > 2 else find_godot()
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         env = os.environ | {'APPDATA': str(d / 'perfil')}  # não mexe no perfil do editor
