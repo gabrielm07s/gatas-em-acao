@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/vfx.gd" id="1_ch110"]
+[ext_resource type="Shader" path="res://vfx/shaders/anel.gdshader" id="2_386lb"]
+[ext_resource type="Script" path="res://vfx/peca.gd" id="3_83ynq"]
+[ext_resource type="Shader" path="res://vfx/shaders/particula.gdshader" id="4_hytw8"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glf3t"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_386lb")
+shader_parameter/cor_miolo = Color(0.6, 0.68, 0.8, 0.5)
+shader_parameter/cor_borda = Color(0.92, 0.95, 1, 1)
+shader_parameter/brilho = 1.4
+shader_parameter/espessura = 0.22
+shader_parameter/enche = null
+shader_parameter/tracos = null
+shader_parameter/some = null
+shader_parameter/arco_deg = null
+shader_parameter/de_frente = true
+shader_parameter/progresso = null
+shader_parameter/opacidade = null
+
+[sub_resource type="QuadMesh" id="QuadMesh_ashll"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dwrxq"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_386lb")
+shader_parameter/cor_miolo = Color(1, 1, 1, 0.95)
+shader_parameter/cor_borda = Color(1, 1, 1, 1)
+shader_parameter/brilho = 1.8
+shader_parameter/espessura = 0.5
+shader_parameter/enche = 0.3
+shader_parameter/tracos = null
+shader_parameter/some = null
+shader_parameter/arco_deg = null
+shader_parameter/de_frente = true
+shader_parameter/progresso = null
+shader_parameter/opacidade = null
+
+[sub_resource type="QuadMesh" id="QuadMesh_4y71c"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_l8o81"]
+render_priority = 0
+shader = ExtResource("4_hytw8")
+shader_parameter/forma = 2
+shader_parameter/brilho = 1.6
+shader_parameter/de_frente = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_qx8be"]
+material = SubResource("ShaderMaterial_l8o81")
+size = Vector2(0.05, 0.19)
+
+[sub_resource type="Curve" id="Curve_xbfal"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_82hk6"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.8, 0.85, 0.93, 1, 0.8, 0.85, 0.93, 1, 0.8, 0.85, 0.93, 0)
+
+[node name="bloqueio_carapaca" type="Node3D" unique_id=1317277810]
+script = ExtResource("1_ch110")
+duracao = 0.45
+saida = 0.1
+
+[node name="ricochete" type="MeshInstance3D" parent="." unique_id=787227791]
+material_override = SubResource("ShaderMaterial_glf3t")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_ashll")
+script = ExtResource("3_83ynq")
+vida = 0.3
+de = 0.05
+ate = 0.34
+
+[node name="clarao" type="MeshInstance3D" parent="." unique_id=427970527]
+material_override = SubResource("ShaderMaterial_dwrxq")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_4y71c")
+script = ExtResource("3_83ynq")
+vida = 0.12
+de = 0.06
+ate = 0.15
+
+[node name="lascas" type="CPUParticles3D" parent="." unique_id=1515424169]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.32
+one_shot = true
+explosiveness = 0.95
+lifetime_randomness = 0.25
+local_coords = true
+mesh = SubResource("QuadMesh_qx8be")
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -5, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.0
+damping_min = 4.0
+damping_max = 4.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_xbfal")
+color_ramp = SubResource("Gradient_82hk6")
+metadata/atraso = 0.0

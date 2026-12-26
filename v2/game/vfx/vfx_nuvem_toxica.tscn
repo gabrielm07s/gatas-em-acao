@@ -1,0 +1,211 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/vfx.gd" id="1_1jgr2"]
+[ext_resource type="Shader" path="res://vfx/shaders/anel.gdshader" id="2_xrl7x"]
+[ext_resource type="Script" path="res://vfx/peca.gd" id="3_pc61a"]
+[ext_resource type="Shader" path="res://vfx/shaders/particula.gdshader" id="4_8t7uu"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_k5i03"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_xrl7x")
+shader_parameter/cor_miolo = Color(0.5, 0.15, 0.65, 0.5)
+shader_parameter/cor_borda = Color(0.62, 1, 0.2, 0.95)
+shader_parameter/brilho = 1.3
+shader_parameter/espessura = 0.13
+shader_parameter/enche = 0.6
+shader_parameter/tracos = 22.0
+shader_parameter/some = 1.0
+shader_parameter/arco_deg = null
+shader_parameter/de_frente = null
+shader_parameter/progresso = null
+shader_parameter/opacidade = null
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_kokxu"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v6j8n"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_xrl7x")
+shader_parameter/cor_miolo = Color(0.6, 0.9, 0.3, 0.5)
+shader_parameter/cor_borda = Color(0.75, 1, 0.35, 1)
+shader_parameter/brilho = 1.4
+shader_parameter/espessura = null
+shader_parameter/enche = 0.4
+shader_parameter/tracos = null
+shader_parameter/some = null
+shader_parameter/arco_deg = null
+shader_parameter/de_frente = null
+shader_parameter/progresso = null
+shader_parameter/opacidade = null
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_nsbgs"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xpaw8"]
+render_priority = 0
+shader = ExtResource("4_8t7uu")
+shader_parameter/forma = 3
+shader_parameter/brilho = 1.0
+shader_parameter/de_frente = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_dq5e2"]
+material = SubResource("ShaderMaterial_xpaw8")
+size = Vector2(0.36, 0.36)
+
+[sub_resource type="Curve" id="Curve_ax35l"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.4, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_4pq40"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.55, 0.85, 0.22, 0, 0.55, 0.85, 0.22, 0.6, 0.45, 0.7, 0.25, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0nk8d"]
+render_priority = 0
+shader = ExtResource("4_8t7uu")
+shader_parameter/forma = 3
+shader_parameter/brilho = 1.0
+shader_parameter/de_frente = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_vbo1g"]
+material = SubResource("ShaderMaterial_0nk8d")
+size = Vector2(0.42, 0.42)
+
+[sub_resource type="Curve" id="Curve_un68k"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.4, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_vteuq"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.55, 0.25, 0.72, 0, 0.55, 0.25, 0.72, 0.55, 0.45, 0.2, 0.6, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ef0or"]
+render_priority = 0
+shader = ExtResource("4_8t7uu")
+shader_parameter/forma = 3
+shader_parameter/brilho = 1.0
+shader_parameter/de_frente = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_bmq5p"]
+material = SubResource("ShaderMaterial_ef0or")
+size = Vector2(0.06, 0.06)
+
+[sub_resource type="Curve" id="Curve_0ibj4"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_7i18n"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.8, 1, 0.35, 0.9, 0.8, 1, 0.35, 0.9, 0.8, 1, 0.35, 0)
+
+[node name="nuvem_toxica" type="Node3D" unique_id=938316894]
+script = ExtResource("1_1jgr2")
+duracao = 4.0
+saida = 0.7
+raio_base = 1.4
+
+[node name="borda" type="MeshInstance3D" parent="." unique_id=1592587657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("ShaderMaterial_k5i03")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_kokxu")
+script = ExtResource("3_pc61a")
+vida = 4.0
+de = 1.4
+ate = 1.4
+
+[node name="sopro" type="MeshInstance3D" parent="." unique_id=1973680145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+material_override = SubResource("ShaderMaterial_v6j8n")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_nsbgs")
+script = ExtResource("3_pc61a")
+vida = 0.35
+de = 0.2
+ate = 1.4
+
+[node name="pufes_verdes" type="CPUParticles3D" parent="." unique_id=1918686283]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.3
+lifetime_randomness = 0.25
+local_coords = true
+mesh = SubResource("QuadMesh_dq5e2")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.12
+emission_ring_radius = 1.1
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 180.0
+flatness = 0.8
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.02
+initial_velocity_max = 0.12
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_ax35l")
+color_ramp = SubResource("Gradient_4pq40")
+metadata/atraso = 0.0
+metadata/segue_raio = true
+
+[node name="pufes_roxos" type="CPUParticles3D" parent="." unique_id=335987424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.3
+lifetime_randomness = 0.25
+local_coords = true
+mesh = SubResource("QuadMesh_vbo1g")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.12
+emission_ring_radius = 0.85
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 180.0
+flatness = 0.8
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.02
+initial_velocity_max = 0.12
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_un68k")
+color_ramp = SubResource("Gradient_vteuq")
+metadata/atraso = 0.0
+metadata/segue_raio = true
+
+[node name="bolhas" type="CPUParticles3D" parent="." unique_id=74168004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+emitting = false
+lifetime = 0.9
+lifetime_randomness = 0.25
+local_coords = true
+mesh = SubResource("QuadMesh_bmq5p")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 1.1
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 15.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.55
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_0ibj4")
+color_ramp = SubResource("Gradient_7i18n")
+metadata/atraso = 0.0
+metadata/segue_raio = true

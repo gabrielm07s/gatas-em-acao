@@ -1,0 +1,188 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/vfx.gd" id="1_ethfs"]
+[ext_resource type="Shader" path="res://vfx/shaders/anel.gdshader" id="2_csc2u"]
+[ext_resource type="Script" path="res://vfx/peca.gd" id="3_cctm5"]
+[ext_resource type="Shader" path="res://vfx/shaders/particula.gdshader" id="4_uunts"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vms08"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_csc2u")
+shader_parameter/cor_miolo = Color(1, 0.88, 0.55, 0.55)
+shader_parameter/cor_borda = Color(1, 0.7, 0.15, 1)
+shader_parameter/brilho = 1.5
+shader_parameter/espessura = 0.3
+shader_parameter/enche = 0.35
+shader_parameter/tracos = null
+shader_parameter/some = null
+shader_parameter/arco_deg = null
+shader_parameter/de_frente = null
+shader_parameter/progresso = null
+shader_parameter/opacidade = null
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_fhav2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wc1t6"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_csc2u")
+shader_parameter/cor_miolo = Color(1, 1, 0.85, 0.8)
+shader_parameter/cor_borda = Color(1, 0.95, 0.7, 1)
+shader_parameter/brilho = 1.6
+shader_parameter/espessura = null
+shader_parameter/enche = 0.9
+shader_parameter/tracos = null
+shader_parameter/some = null
+shader_parameter/arco_deg = null
+shader_parameter/de_frente = null
+shader_parameter/progresso = null
+shader_parameter/opacidade = null
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_82tvl"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_i2bn0"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_csc2u")
+shader_parameter/cor_miolo = Color(1, 0.85, 0.5, 0.1)
+shader_parameter/cor_borda = Color(1, 0.85, 0.5, 0.28)
+shader_parameter/brilho = null
+shader_parameter/espessura = 0.1
+shader_parameter/enche = null
+shader_parameter/tracos = null
+shader_parameter/some = 0.3
+shader_parameter/arco_deg = null
+shader_parameter/de_frente = null
+shader_parameter/progresso = null
+shader_parameter/opacidade = null
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_qo41v"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7t1ta"]
+render_priority = 0
+shader = ExtResource("4_uunts")
+shader_parameter/forma = 0
+shader_parameter/brilho = 1.0
+shader_parameter/de_frente = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_4h6r7"]
+material = SubResource("ShaderMaterial_7t1ta")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="Curve" id="Curve_p05lf"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.8), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_jki4t"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.93, 0.84, 0.68, 0.9, 0.85, 0.75, 0.6, 0.6, 0.82, 0.73, 0.6, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4h8bx"]
+render_priority = 0
+shader = ExtResource("4_uunts")
+shader_parameter/forma = 1
+shader_parameter/brilho = 1.05
+shader_parameter/de_frente = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_6se7h"]
+material = SubResource("ShaderMaterial_4h8bx")
+size = Vector2(0.08, 0.08)
+
+[sub_resource type="Curve" id="Curve_cvt6y"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_2j2ou"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.82, 0.3, 1, 1, 0.82, 0.3, 1, 1, 0.82, 0.3, 0)
+
+[node name="barrigada" type="Node3D" unique_id=506281627]
+script = ExtResource("1_ethfs")
+duracao = 0.9
+
+[node name="choque" type="MeshInstance3D" parent="." unique_id=507736539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("ShaderMaterial_vms08")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_fhav2")
+script = ExtResource("3_cctm5")
+vida = 0.45
+de = 0.15
+ate = 1.08
+
+[node name="centro" type="MeshInstance3D" parent="." unique_id=1246376955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+material_override = SubResource("ShaderMaterial_wc1t6")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_82tvl")
+script = ExtResource("3_cctm5")
+vida = 0.25
+ate = 0.25
+
+[node name="tremor" type="MeshInstance3D" parent="." unique_id=909316747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("ShaderMaterial_i2bn0")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_qo41v")
+script = ExtResource("3_cctm5")
+atraso = 0.08
+vida = 0.6
+de = 1.08
+ate = 2.2
+
+[node name="poeira" type="CPUParticles3D" parent="." unique_id=2008983460]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+cast_shadow = 0
+emitting = false
+amount = 28
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.95
+lifetime_randomness = 0.25
+local_coords = true
+mesh = SubResource("QuadMesh_4h6r7")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 0.3
+emission_ring_inner_radius = 0.15
+emission_ring_cone_angle = 90.0
+spread = 180.0
+flatness = 1.0
+gravity = Vector3(0, 0.25, 0)
+initial_velocity_min = 1.6
+initial_velocity_max = 2.4
+damping_min = 4.0
+damping_max = 4.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_p05lf")
+color_ramp = SubResource("Gradient_jki4t")
+metadata/atraso = 0.0
+metadata/segue_raio = true
+
+[node name="lascas" type="CPUParticles3D" parent="." unique_id=1410801721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+emitting = false
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.95
+lifetime_randomness = 0.25
+local_coords = true
+mesh = SubResource("QuadMesh_6se7h")
+direction = Vector3(0, 1, 0)
+spread = 55.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 2.2
+damping_min = 1.5
+damping_max = 1.5
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_cvt6y")
+color_ramp = SubResource("Gradient_2j2ou")
+metadata/atraso = 0.0

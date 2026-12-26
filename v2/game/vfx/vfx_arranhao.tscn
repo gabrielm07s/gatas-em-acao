@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/vfx.gd" id="1_ui6h7"]
+[ext_resource type="Shader" path="res://vfx/shaders/garra.gdshader" id="2_mft3d"]
+[ext_resource type="Script" path="res://vfx/peca.gd" id="3_ht4co"]
+[ext_resource type="Shader" path="res://vfx/shaders/particula.gdshader" id="4_v6ri1"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qpxle"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_mft3d")
+shader_parameter/cor_miolo = null
+shader_parameter/cor_borda = null
+shader_parameter/brilho = null
+shader_parameter/arco_deg = null
+shader_parameter/espelho = null
+shader_parameter/progresso = null
+shader_parameter/opacidade = null
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_otfd6"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6hqbw"]
+render_priority = 0
+shader = ExtResource("4_v6ri1")
+shader_parameter/forma = 2
+shader_parameter/brilho = 1.6
+shader_parameter/de_frente = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_2anth"]
+material = SubResource("ShaderMaterial_6hqbw")
+size = Vector2(0.035, 0.14)
+
+[sub_resource type="Curve" id="Curve_10m6v"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_vqjp1"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.75, 0.85, 1, 1, 0.75, 0.85, 1, 1, 0.75, 0.85, 0)
+
+[node name="arranhao" type="Node3D" unique_id=26961003]
+script = ExtResource("1_ui6h7")
+duracao = 0.34
+saida = 0.1
+
+[node name="garras" type="MeshInstance3D" parent="." unique_id=260124344]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+material_override = SubResource("ShaderMaterial_qpxle")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_otfd6")
+script = ExtResource("3_ht4co")
+vida = 0.3
+de = 0.74
+ate = 0.74
+
+[node name="riscos" type="CPUParticles3D" parent="." unique_id=1640738022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.45)
+cast_shadow = 0
+emitting = false
+lifetime = 0.18
+one_shot = true
+explosiveness = 0.95
+lifetime_randomness = 0.25
+local_coords = true
+mesh = SubResource("QuadMesh_2anth")
+particle_flag_align_y = true
+direction = Vector3(0, 0, 1)
+spread = 70.0
+flatness = 0.7
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.0
+damping_min = 4.0
+damping_max = 4.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_10m6v")
+color_ramp = SubResource("Gradient_vqjp1")
+metadata/atraso = 0.06
