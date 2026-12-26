@@ -142,6 +142,25 @@ Se faltar um retrato, o jogo usa `neutra` ou, na falta dela, o primeiro da lista
 
 A Fase 1 vai primeiro porque a planta já existe. **O pilar de pedra (a `mureta` da v1) não é modelado.**
 
+**Fase 1 feita por script**, sem interface, em [level1_casa_araxa](../v2/assets_src/levels/level1_casa_araxa/). O kit comum às fases é [kit.py](../v2/assets_src/levels/kit.py), as texturas saem de [texturas.py](../v2/assets_src/levels/texturas.py) e os materiais do Godot de [materiais.py](../v2/assets_src/levels/materiais.py).
+
+```powershell
+blender -b --factory-startup --python v2/assets_src/levels/texturas.py -- v2/game/levels/level1_casa_araxa/texturas
+```
+
+```powershell
+blender -b --factory-startup --python v2/assets_src/levels/level1_casa_araxa/modela.py
+```
+
+```powershell
+python v2/assets_src/levels/level1_casa_araxa/godot_fase1.py importa monta assa valida folha video
+```
+
+- **Malha mudou, lightmap venceu.** Qualquer mudança em `level1_casa.glb` troca as UV2 e exige `assa` de novo.
+- O Godot não gera lightmap por script. O passo `assa` abre o editor, aperta o botão e fecha sozinho.
+- Quatro GLBs por fase: `casa` (com lightmap), `leves` (cortinas, vidros e folhas, iluminados pelas sondas), `exterior` e `colisores`. Cada objeto derrubável tem o seu GLB em `props/`.
+- As sondas de reflexo somam lightmap e lâmpadas e saem claras demais. Na Fase 1 a intensidade é 0,40, e 0,62 no banheiro.
+
 ### 4.2 Kit modular
 
 - Grade de 0,5 m. Paredes de 0,14 m de espessura, no pé-direito de cada piso.
@@ -179,11 +198,12 @@ A Fase 1 vai primeiro porque a planta já existe. **O pilar de pedra (a `mureta`
 - Tampo de móvel: caixa única, plana, na altura `top_m` do JSON, com tolerância de 1 cm.
 - Escada: rampa invisível com os degraus só no visual.
 - Fresta da Passagem Estreita: 0,26 m de largura por 0,22 m de altura. O corpo da Belinha tem 0,30 m e não passa.
-- Objetos derrubáveis: caixa, cilindro ou casco de até 32 vértices, com a massa de `prop_types`.
+- Objetos derrubáveis: caixa, cilindro, esfera ou casco de até 32 vértices, com a massa de `prop_types`. Ficam congelados (`freeze`) até a Etapa D.
+- A porta emperrada é um corpo próprio, com origem na dobradiça e passagem de gato de 0,264 × 0,225 m.
 
 ### 4.5 Luz
 
-- `LightmapGI` para o que não se move, com **UV2** gerado na importação. Densidade inicial de 20 texels por metro.
+- `LightmapGI` para o que não se move, com **UV2** gerado na importação. Densidade de 40 texels por metro: com 20, a sombra borrava as portas dos armários.
 - Gatas, baratas e objetos recebem luz das sondas do próprio lightmap.
 - Uma luz dinâmica com sombra por cena. No Android, sombra de 1024 px.
 - Fase 4: um lightmap com luzes apagadas. As lâmpadas dos interruptores são dinâmicas, sem sombra, até 4 visíveis.

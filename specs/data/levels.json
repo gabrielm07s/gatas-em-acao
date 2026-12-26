@@ -131,7 +131,7 @@
         { "id": "vaso_ceramica", "type": "ceramica_pesada", "room": "quarto_casal", "on": "comoda_quarto", "position": [1.7, 3.72, 6.72] },
         { "id": "controle_remoto", "type": "plastico", "room": "sala", "on": "sofa_assento", "position": [0.91, 0.485, 4.25] },
         { "id": "livro_comoda", "type": "livro", "room": "corredor", "on": "comoda_corredor", "position": [9.31, 3.68, 0.29] },
-        { "id": "cesto_roupa", "type": "movel_empurravel", "room": "banheiro", "on": "chao" }
+        { "id": "cesto_roupa", "type": "movel_empurravel", "room": "banheiro", "on": "chao", "position": [6.17, 2.905, 2.75] }
       ],
       "enemies": [
         { "enemy_id": "barata_comum", "room": "sala", "count": 2, "positions": [[3.6, 0, 5.6], [0.75, 0.49, 4.1]] },
