@@ -156,6 +156,22 @@ blender -b --factory-startup --python v2/assets_src/levels/level1_casa_araxa/mod
 python v2/assets_src/levels/level1_casa_araxa/godot_fase1.py importa monta assa valida folha video
 ```
 
+**Fase 2 no mesmo molde**, em [level2_casa_da_vo](../v2/assets_src/levels/level2_casa_da_vo/). Reaproveita o kit, as paredes, janelas, portas e a cadeira da Fase 1 por `import`, e as texturas comuns pelo caminho `res://` dela. As texturas próprias saem de `texturas_vo.py`.
+
+```powershell
+blender -b --factory-startup --python v2/assets_src/levels/level2_casa_da_vo/texturas_vo.py -- v2/game/levels/level2_casa_da_vo/texturas
+```
+
+```powershell
+blender -b --factory-startup --python v2/assets_src/levels/level2_casa_da_vo/modela.py
+```
+
+```powershell
+python v2/assets_src/levels/level2_casa_da_vo/godot_fase2.py importa monta assa valida folha video mede
+```
+
+- A validação da Fase 2 também pula de verdade cada degrau com as duas cápsulas, anda pelas prateleiras e testa as rotas de voo.
+- O forro é uma face só: sem uma tampa sólida em cima, o sol vaza pelo vão das telhas.
 - **Malha mudou, lightmap venceu.** Qualquer mudança em `level1_casa.glb` troca as UV2 e exige `assa` de novo.
 - O Godot não gera lightmap por script. O passo `assa` abre o editor, aperta o botão e fecha sozinho.
 - Quatro GLBs por fase: `casa` (com lightmap), `leves` (cortinas, vidros e folhas, iluminados pelas sondas), `exterior` e `colisores`. Cada objeto derrubável tem o seu GLB em `props/`.

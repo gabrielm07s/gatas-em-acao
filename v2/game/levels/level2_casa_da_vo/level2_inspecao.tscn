@@ -1,0 +1,23 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://levels/level2_casa_da_vo/inspecao.gd" id="1"]
+[ext_resource type="PackedScene" path="res://levels/level2_casa_da_vo/level2_casa_da_vo.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://characters/ziluzinha/ziluzinha.glb" id="3"]
+[ext_resource type="PackedScene" path="res://characters/bilili/bilili.glb" id="4"]
+
+[node name="level2_inspecao" type="Node3D"]
+script = ExtResource("1")
+
+[node name="fase" parent="." instance=ExtResource("2")]
+
+[node name="ziluzinha" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.95, 6.42)
+
+[node name="bilili" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 5.45)
+
+[node name="camera" type="Camera3D" parent="."]
+current = true
+fov = 68.0
+near = 0.03
+far = 70.0
