@@ -173,6 +173,230 @@
       ],
       "loop": false
     },
+    "pulo": {
+      "category": "movimento",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/movimento/pulo.wav"
+      ],
+      "duration_s": [
+        0.14
+      ],
+      "volume_db": -10,
+      "pitch_scale": [
+        0.94,
+        1.08
+      ],
+      "loop": false
+    },
+    "pouso": {
+      "category": "movimento",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/movimento/pouso.wav"
+      ],
+      "duration_s": [
+        0.14
+      ],
+      "volume_db": -10,
+      "pitch_scale": [
+        0.92,
+        1.08
+      ],
+      "loop": false
+    },
+    "miado_sonico_agudo": {
+      "category": "gatas",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/gatas/miado_sonico_agudo.wav"
+      ],
+      "duration_s": [
+        1.195
+      ],
+      "volume_db": -2,
+      "pitch_scale": [
+        0.98,
+        1.03
+      ],
+      "loop": false
+    },
+    "miado_sonico_grave": {
+      "category": "gatas",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/gatas/miado_sonico_grave.wav"
+      ],
+      "duration_s": [
+        0.912
+      ],
+      "volume_db": -2,
+      "pitch_scale": [
+        0.97,
+        1.03
+      ],
+      "loop": false
+    },
+    "dueto_sonico": {
+      "category": "gatas",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/gatas/dueto_sonico.wav"
+      ],
+      "duration_s": [
+        1.695
+      ],
+      "volume_db": 0,
+      "pitch_scale": [
+        1.0,
+        1.0
+      ],
+      "loop": false
+    },
+    "bote_aereo": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/bote_aereo.wav"
+      ],
+      "duration_s": [
+        0.378
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        0.95,
+        1.06
+      ],
+      "loop": false
+    },
+    "empurrao_pesado": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/empurrao_pesado.wav"
+      ],
+      "duration_s": [
+        0.7
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        0.94,
+        1.06
+      ],
+      "loop": false
+    },
+    "tapa_arremessador": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/tapa_arremessador.wav"
+      ],
+      "duration_s": [
+        0.368
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        0.94,
+        1.08
+      ],
+      "loop": false
+    },
+    "baratona_investida": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_investida.wav"
+      ],
+      "duration_s": [
+        1.9
+      ],
+      "volume_db": -2,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "loop": false
+    },
+    "baratona_pisao": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_pisao.wav"
+      ],
+      "duration_s": [
+        0.8
+      ],
+      "volume_db": -1,
+      "pitch_scale": [
+        0.96,
+        1.03
+      ],
+      "loop": false
+    },
+    "baratona_rasante": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_rasante.wav"
+      ],
+      "duration_s": [
+        1.599
+      ],
+      "volume_db": -3,
+      "pitch_scale": [
+        0.97,
+        1.03
+      ],
+      "loop": false
+    },
+    "baratona_chuva_de_tampinhas": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_chuva_de_tampinhas.wav"
+      ],
+      "duration_s": [
+        1.55
+      ],
+      "volume_db": -3,
+      "pitch_scale": [
+        0.97,
+        1.04
+      ],
+      "loop": false
+    },
+    "baratona_chilique": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_chilique.wav"
+      ],
+      "duration_s": [
+        2.2
+      ],
+      "volume_db": -1,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "loop": false
+    },
+    "baratona_gas_condominial": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_gas_condominial.wav"
+      ],
+      "duration_s": [
+        2.771
+      ],
+      "volume_db": -2,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "loop": false
+    },
     "unhada_arranhao": {
       "category": "combate",
       "bus": "SFX",

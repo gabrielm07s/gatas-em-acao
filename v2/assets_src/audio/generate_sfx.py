@@ -370,6 +370,132 @@ def prop_scrape(rng):
             for i, v in enumerate(out)]
 
 
+# ---------- movimento e habilidades ----------
+
+def pulo(rng):
+    out = buf(0.22)
+    add(out, noise(rng, 0.14, [(0, 500), (0.12, 2600)], 1.2, "bp", 0.07, 0.01), 0, 0.9)
+    add(out, tone(0.14, [(0, 240), (0.12, 520)], 0.06, 0.004), 0, 0.5)
+    return out
+
+
+def pouso(rng):
+    out = buf(0.2)
+    add(out, tone(0.14, [(0, 170), (0.1, 70)], 0.035), 0, 1.0)
+    add(out, noise(rng, 0.12, 800, 0.7, "lp", 0.025), 0, 1.2)
+    add(out, noise(rng, 0.05, 3500, 1.5, "bp", 0.008), 0.035, 0.2)  # segunda dupla de patas
+    return out
+
+
+def sonico(rng, dur, pitch, low, high):
+    """Miado carregado: voz com vibrato forte e eco em cone."""
+    voice = meow(rng, dur, pitch, [(0, low), (dur * 0.3, low * 1.8), (dur, low)],
+                 [(0, high), (dur * 0.3, high * 0.8), (dur, high * 0.6)], (18, 0.05))
+    out = buf(dur + 0.45)
+    for k, g in enumerate([1.0, 0.45, 0.22, 0.1]):
+        add(out, voice, 0.11 * k, g)
+    add(out, noise(rng, dur, [(0, 800), (dur, 5000)], 3, "bp", dur, 0.02), 0, 0.15 * max(map(abs, voice)))
+    return out
+
+
+def miado_sonico_agudo(rng):  # longo e estreito
+    return sonico(rng, 0.9, [(0, 800), (0.25, 1250), (0.9, 1000)], 700, 2800)
+
+
+def miado_sonico_grave(rng):  # curto e largo
+    return sonico(rng, 0.6, [(0, 330), (0.15, 460), (0.6, 300)], 450, 1300)
+
+
+def dueto_sonico(rng):
+    out = buf(2.0)
+    a, b = miado_sonico_agudo(rng), miado_sonico_grave(rng)
+    add(out, a, 0, 1 / max(map(abs, a)))
+    add(out, b, 0, 1 / max(map(abs, b)))
+    add(out, tone(1.6, [(0, 110), (1.6, 55)], 0.8, 0.02, (1, 0.4)), 0.1, 0.6)  # onda que limpa o gás
+    for k, f in enumerate([1047, 1568, 2093]):
+        add(out, tone(0.7, f, 0.25, 0.01), 0.3 + 0.12 * k, 0.18)
+    return out
+
+
+def bote_aereo(rng):
+    out = buf(0.5)
+    add(out, noise(rng, 0.38, [(0, 700), (0.18, 4200), (0.36, 1500)], 1.5, "bp", 0.2, 0.04), 0, 1.0)
+    add(out, tone(0.22, [(0, 420), (0.2, 900)], 0.09, 0.02, (1, 0.5, 0.25)), 0.02, 0.3)
+    return out
+
+
+def empurrao_pesado(rng):
+    out = buf(0.7)
+    add(out, kick(rng, True), 0, 1.0)  # ombrada
+    add(out, prop_scrape(rng), 0.05, 0.6)
+    return out[:int(0.75 * SR)]
+
+
+def tapa_arremessador(rng):
+    out = buf(0.5)
+    add(out, noise(rng, 0.03, 2400, 1.2, "bp", 0.008), 0, 1.4)  # estalo
+    add(out, tone(0.08, [(0, 500), (0.06, 180)], 0.02), 0, 0.7)
+    add(out, noise(rng, 0.35, [(0, 3500), (0.3, 700)], 2.5, "bp", 0.14, 0.03), 0.02, 0.8)  # objeto voando
+    return out
+
+
+# ---------- ataques da Dona Baratona (ids de enemies.json) ----------
+
+def baratona_investida(rng):  # aviso de 0.9 s e disparada
+    out = buf(1.9)
+    add(out, tone(0.9, [(0, 70), (0.9, 190)], 2, 0.01, [1 / k for k in range(1, 10)], (24, 0.08)), 0, 0.35)
+    for k in range(12):
+        add(out, kick(rng), 0.9 + 0.075 * k, 0.4 + 0.05 * k)
+    add(out, noise(rng, 1.0, [(0, 300), (0.9, 1800)], 0.9, "bp", 1.5, 0.1), 0.9, 0.7)
+    return out
+
+
+def baratona_pisao(rng):
+    out = buf(1.0)
+    add(out, barrigada_sismica(rng)[:int(0.8 * SR)], 0, 0.8)
+    add(out, partials(0.5, [330, 790, 1270], 0.1, rng), 0, 0.25)
+    return [v * curve([(0, 1), (0.6, 1), (1.0, 0)], i / SR) for i, v in enumerate(out)]
+
+
+def baratona_rasante(rng):
+    d = 1.6
+    wings = barata_asas(rng)
+    out = []
+    for i in range(int(d * SR)):
+        t = i / SR
+        out.append(wings[int(i * 0.6) % len(wings)] * curve([(0, 0.25), (0.8, 1), (d, 0)], t))
+    add(out, noise(rng, d, [(0, 400), (0.8, 3000), (d, 500)], 1.5, "bp", 3, 0.3), 0, 0.8)
+    return out
+
+
+def baratona_chuva_de_tampinhas(rng):
+    out = buf(1.6)
+    add(out, tone(0.6, [(0, 1800), (0.55, 700)], 0.5, 0.01), 0, 0.3)  # assobio de queda
+    for k in range(24):
+        f = rng.uniform(1800, 4200)
+        add(out, partials(0.16, [f, f * 1.73, f * 2.41], 0.03, rng), 0.35 + k * 0.045 + rng.uniform(0, 0.03), rng.uniform(0.2, 0.6))
+    return out
+
+
+def baratona_chilique(rng):  # clip tantrum: 2.2 s
+    out = buf(2.2)
+    for k, at in enumerate([0.0, 0.35, 0.65, 1.0]):
+        add(out, tone(0.33, [(0, 420 + 60 * k), (0.1, 900 + 80 * k), (0.32, 380)], 0.3, 0.01,
+                      [1 / h for h in range(1, 9)], (22, 0.08)), at, 0.45)
+    for k in range(12):
+        add(out, kick(rng, k % 4 == 3), 0.1 + 0.17 * k, rng.uniform(0.5, 0.9))
+    return out
+
+
+def baratona_gas_condominial(rng):  # aviso de 1.2 s (inflando) e estouro
+    out = buf(2.8)
+    add(out, noise(rng, 1.2, [(0, 200), (1.2, 2400)], 4, "bp", 5, 0.3), 0, 0.5)
+    add(out, tone(1.2, [(0, 60), (1.2, 240)], 5, 0.2, (1, 0.5, 0.3), (9, 0.05)), 0, 0.35)
+    add(out, kick(rng, True), 1.2, 1.2)
+    add(out, barata_nuvem_toxica(rng)[:int(1.6 * SR)], 1.2, 1.3)
+    return [v * curve([(0, 1), (2.3, 1), (2.8, 0)], i / SR) for i, v in enumerate(out)]
+
+
 # ---------- interface e voz de diálogo ----------
 
 def ui_clique(rng):
@@ -428,7 +554,21 @@ EVENTS = [
     ("gatas", cavar_areia, "SFX", -8, 0.96, 1.04, 1, False),
     ("gatas", zoomies, "SFX", -5, 1.0, 1.0, 1, False),
     ("gatas", troca_personagem, "SFX", -6, 0.98, 1.02, 1, False),
-    ("combate", unhada_arranhao, "SFX", -6, 0.9, 1.12, 1, False),
+    ("movimento", pulo, "SFX", -10, 0.94, 1.08, 1, False),
+    ("movimento", pouso, "SFX", -10, 0.92, 1.08, 1, False),
+    ("gatas", miado_sonico_agudo, "Voice", -2, 0.98, 1.03, 1, False),
+    ("gatas", miado_sonico_grave, "Voice", -2, 0.97, 1.03, 1, False),
+    ("gatas", dueto_sonico, "Voice", 0, 1.0, 1.0, 1, False),
+    ("combate", bote_aereo, "SFX", -5, 0.95, 1.06, 1, False),
+    ("combate", empurrao_pesado, "SFX", -5, 0.94, 1.06, 1, False),
+    ("combate", tapa_arremessador, "SFX", -5, 0.94, 1.08, 1, False),
+    ("baratas", baratona_investida, "SFX", -2, 0.98, 1.02, 1, False),
+    ("baratas", baratona_pisao, "SFX", -1, 0.96, 1.03, 1, False),
+    ("baratas", baratona_rasante, "SFX", -3, 0.97, 1.03, 1, False),
+    ("baratas", baratona_chuva_de_tampinhas, "SFX", -3, 0.97, 1.04, 1, False),
+    ("baratas", baratona_chilique, "SFX", -1, 0.98, 1.02, 1, False),
+    ("baratas", baratona_gas_condominial, "SFX", -2, 0.98, 1.02, 1, False),
+    ("combate", unhada_arranhao,"SFX", -6, 0.9, 1.12, 1, False),
     ("combate", barrigada_sismica, "SFX", 0, 0.95, 1.03, 1, False),
     ("combate", coelhinho, "SFX", -3, 0.96, 1.06, 1, False),
     ("combate", dano_gata, "SFX", -4, 0.92, 1.1, 1, False),
