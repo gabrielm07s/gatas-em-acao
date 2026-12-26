@@ -375,6 +375,11 @@ def heat_weights(proxy, arm):
         np.add.at(S, E[:, 1], W[E[:, 0]])
         W = W * (1 - k) + S / np.maximum(deg, 1) * k
     # Crânio rígido do queixo para cima: a cara não derrete e a garganta continua macia.
+    # Orelha não puxa a sobrancelha: o peso dela acaba atrás do olho, senão a órbita abre quando ela deita.
+    atras = np.clip((P[:, 1] - FACE['olho'][1] - FACE['r'] * .85) / .008, 0, 1)
+    for n in ('ear_l', 'ear_r'):
+        W[:, IDX['head']] += W[:, IDX[n]] * (1 - atras)
+        W[:, IDX[n]] *= atras
     ears = W[:, IDX['ear_l']] + W[:, IDX['ear_r']]
     f = (f * (1 - np.clip(ears * 1.5, 0, 1)))[:, None]
     rigid = np.zeros_like(W)

@@ -61,15 +61,23 @@ ok(bili.hp > zilu.hp && bili.mass_kg > zilu.mass_kg, 'Belinha precisa ter mais H
 
 // Diálogos
 const speakers = unique(D.speakers, 'speakers');
+const portraits = new Set();
 const checkLine = (l, where) => {
   ok(speakers.has(l.speaker), `${where}: falante ${l.speaker} não existe`);
   ok(D.emotions.includes(l.emotion), `${where}: emoção ${l.emotion} não existe`);
   ok(l.text?.length > 0 && l.text.length <= D.rules.max_chars_per_line, `${where}: texto vazio ou longo (${l.text?.length})`);
+  portraits.add(`${D.speakers.find((s) => s.id === l.speaker)?.portrait_set}_${l.emotion}`);
 };
 for (const [id, s] of Object.entries(D.scenes)) s.lines.forEach((l, i) => checkLine(l, `${id}.${i}`));
 for (const [id, b] of Object.entries(D.barks)) b.variants.flat().forEach((l, i) => checkLine(l, `${id}.${i}`));
 for (const [id, c] of Object.entries(D.cutscenes))
   c.steps.filter((s) => s.type === 'dialogue').forEach((l, i) => checkLine(l, `${id}.${i}`));
+for (const p of portraits) {
+  const file = new URL(`../v2/game/portraits/${p}.webp`, import.meta.url);
+  if (!existsSync(file)) { errors.push(`falta o retrato ${p}.webp`); continue; }
+  const b = readFileSync(file); // cabeçalho VP8X: bit de transparência e tamanho
+  ok(b.toString('latin1', 12, 16) === 'VP8X' && b[20] & 0x10 && b.readUIntLE(24, 3) === 511 && b.readUIntLE(27, 3) === 511, `${p}.webp: precisa ter 512 x 512 e transparência`);
+}
 const swaps = D.barks.troca_para_ziluzinha.variants.length + D.barks.troca_para_bilili.variants.length;
 ok(swaps >= 10, `só ${swaps} falas de troca`);
 

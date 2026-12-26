@@ -107,7 +107,9 @@ Duração e loop em `animation_clips` de [enemies.json](data/enemies.json). Clip
 
 ### 3.5 Retratos de diálogo
 
-Renderizados no Blender a partir do **modelo com rig**, para bater com o jogo. Imagem de 512 × 512 em WebP com transparência, busto, luz igual para todos. Nome: `retrato_<id>_<emoção>.webp`.
+Renderizados no Blender a partir do **modelo com rig**, para bater com o jogo. Imagem de 512 × 512 em WebP com transparência, busto, luz igual para todos. Nome: `retrato_<id>_<emoção>.webp`, em `v2/game/portraits/`. Feitos por [retratos.py](../v2/assets_src/characters/retratos.py). O validador confere se toda emoção usada numa fala tem retrato.
+
+A Zilu fica à esquerda da caixa e olha para a direita. Belinha e Dona Baratona ficam à direita e olham para a esquerda.
 
 Emoções usadas hoje no roteiro (16 imagens):
 
@@ -121,11 +123,11 @@ Se faltar um retrato, o jogo usa `neutra` ou, na falta dela, o primeiro da lista
 
 ### 3.6 Saída da Etapa B
 
-- [ ] Todos os clips de `characters.json` e `enemies.json` tocam no Godot.
-- [ ] Sem fresta visível nas juntas em `run`, `special_attack` e `victory`.
-- [ ] Patas a até 1 cm do chão em `idle` e `walk`.
-- [ ] 16 retratos exportados.
-- [ ] Triângulos dentro do orçamento da seção 5.
+- [x] Todos os clips de `characters.json` e `enemies.json` tocam no Godot.
+- [x] Sem fresta visível nas juntas em `run`, `special_attack` e `victory`.
+- [x] Patas a até 1 cm do chão em `idle` e `walk`.
+- [x] 16 retratos exportados.
+- [ ] Triângulos dentro do orçamento da seção 5. Acima da meta: gatas (47,8 mil no PC e 27,9 mil no celular) e Barata Voadora (17 mil no PC).
 
 ## 4. Etapa C: cenários
 
