@@ -1,8 +1,8 @@
 """Renderiza quadros reais dos clips a partir do GLB exportado.
 
 Uso:
-  blender --background --factory-startup --python previa_ziluzinha.py -- folha <saida.png>
-  blender --background --factory-startup --python previa_ziluzinha.py -- quadros <pasta> <clip:segundo[:azimute[:altura]]> ...
+  blender --background --factory-startup --python previa.py -- <gata> folha <saida.png>
+  blender --background --factory-startup --python previa.py -- <gata> quadros <pasta> <clip:segundo[:azimute[:altura]]> ...
 """
 import math
 import sys
@@ -12,18 +12,23 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-REPO = Path(__file__).resolve().parents[4]
-GLB = REPO / 'v2/game/characters/ziluzinha/ziluzinha.glb'
+REPO = Path(__file__).resolve().parents[3]
 # clip, segundo, azimute da câmera (0 = de frente, 90 = lado L), elevação, título
-FOLHA = [('idle', 1.19, 48, 10, 'idle  1,19 s'), ('run', .135, 78, 7, 'run  0,14 s (meio do passo)'),
-         ('special_attack', .354, 62, 24, 'special_attack  0,35 s (Coelhinho)'), ('victory', 3.0, 42, 16, 'victory  3,00 s (pãozinho)')]
+FOLHA = {
+    'ziluzinha': [('idle', 1.19, 48, 10, 'idle  1,19 s'), ('run', .135, 78, 7, 'run  0,14 s (meio do passo)'),
+                  ('special_attack', .354, 62, 24, 'special_attack  0,35 s (Coelhinho)'),
+                  ('victory', 3.0, 42, 16, 'victory  3,00 s (pãozinho)')],
+    'bilili': [('idle', .75, 48, 10, 'idle  0,75 s'), ('run', .135, 78, 7, 'run  0,14 s (meio do passo)'),
+               ('special_attack', .583, 62, 16, 'special_attack  0,58 s (Barrigada Sísmica)'),
+               ('victory', 3.0, 62, 24, 'victory  3,00 s (pança para cima)')],
+}
 
 
-def scene(w, h, samples):
+def scene(glb, w, h, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     s.render.fps = 60
-    bpy.ops.import_scene.gltf(filepath=str(GLB))
+    bpy.ops.import_scene.gltf(filepath=str(glb))
     s.render.engine = 'CYCLES'
     s.cycles.samples, s.cycles.use_denoising = samples, True
     s.render.resolution_x, s.render.resolution_y = w, h
@@ -91,10 +96,11 @@ def shoot(s, cam, clip, t, az, el, path, title=None):
 
 
 def main():
-    mode, out, *rest = sys.argv[sys.argv.index('--') + 1:]
+    who, mode, out, *rest = sys.argv[sys.argv.index('--') + 1:]
     out = Path(out).resolve()
+    glb = REPO / f'v2/game/characters/{who}/{who}.glb'
     if mode == 'quadros':
-        s, cam = scene(640, 480, 12)
+        s, cam = scene(glb, 640, 480, 12)
         out.mkdir(parents=True, exist_ok=True)
         for i, spec in enumerate(rest):
             clip, t, *k = spec.split(':')
@@ -102,10 +108,10 @@ def main():
             shoot(s, cam, clip, float(t), az, el, out / f'{i:03d}.png')
         return
     w, h = 1200, 900
-    s, cam = scene(w, h, 32)
+    s, cam = scene(glb, w, h, 32)
     sheet = np.ones((h * 2, w * 2, 4), np.float32)
     tmp = out.with_suffix('.tmp.png')
-    for i, (clip, t, az, el, title) in enumerate(FOLHA):
+    for i, (clip, t, az, el, title) in enumerate(FOLHA[who]):
         shoot(s, cam, clip, t, az, el, tmp, title)
         img = bpy.data.images.load(str(tmp))
         px = np.empty(w * h * 4, np.float32)

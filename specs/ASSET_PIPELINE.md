@@ -57,7 +57,7 @@ v2/game/                  só o que o Godot importa: .glb, .webp, .tscn
 5. Se ainda aparecer costura na corrida ou no Coelhinho, refazer a topologia só daquela junta e transferir a cor da textura.
 6. Fazer as versões reduzidas depois dos pesos, para herdarem o rig.
 
-Piloto da Ziluzinha: [rig_ziluzinha.py](../v2/assets_src/characters/ziluzinha/rig_ziluzinha.py) gera tudo sem interface, com 33 ossos. `jaw`, `lid_l` e `lid_r` entram com `meow` e `dialogue_talk`: a malha atual não tem boca aberta nem pálpebra. O `.blend` sai em `build/`, fora do git, pois o script o recria.
+Os pilotos rodam sem interface. A base comum é [gata.py](../v2/assets_src/characters/gata.py) e cada gata tem só juntas, pesos e clips: [Ziluzinha](../v2/assets_src/characters/ziluzinha/rig_ziluzinha.py) (33 ossos) e [Belinha](../v2/assets_src/characters/bilili/rig_bilili.py) (34, com `belly`, que balança e achata por escala). `jaw`, `lid_l` e `lid_r` entram com `meow` e `dialogue_talk`: as malhas atuais não têm boca aberta nem pálpebra. O `.blend` sai em `build/`, fora do git, pois o script o recria. `previa.py`, `valida_godot.py` e `video_godot.py`, na mesma pasta, geram a folha, conferem a importação e gravam o vídeo.
 
 As duas gatas usam **os mesmos nomes de osso**. As proporções mudam, então cada uma tem seus clips. Compartilhar um clip só vale como rascunho.
 

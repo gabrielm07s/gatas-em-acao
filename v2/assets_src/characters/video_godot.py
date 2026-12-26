@@ -24,8 +24,8 @@ CENAS = [
     ('run  (4x mais lento)', ['run'] * 2, .25, 78, 8, 0),
     ('jump_start + jump_air + jump_land', SALTO, 1, 75, 8, .4),
     ('jump_start + jump_air + jump_land  (4x mais lento)', ['jump_start', 'jump_air', 'jump_land'], .25, 75, 8, .4),
-    ('special_attack  (Coelhinho)', ['special_attack'], 1, 62, 22, .4),
-    ('special_attack  (Coelhinho, 3x mais lento)', ['special_attack'], 1 / 3, 62, 22, .4),
+    ('special_attack  ({especial})', ['special_attack'], 1, 62, None, .4),
+    ('special_attack  ({especial}, 3x mais lento)', ['special_attack'], 1 / 3, 62, None, .4),
     ('victory', ['victory'], 1, 48, 14, 1),
 ]
 GD = '''extends Node3D
@@ -83,8 +83,8 @@ func _process(_d):
 	ap.seek(f[2], true)
 	var a = deg_to_rad(f[3])
 	var e = deg_to_rad(f[4])
-	var c := Vector3(0, .2, -.06)
-	cam.position = c + Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)) * 2.35  # fixa por cena
+	var c := Vector3(0, .215, -.08)
+	cam.position = c + Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)) * 2.75  # fixa por cena
 	cam.look_at(c)
 '''
 MONTA = '''import bpy, sys
@@ -108,12 +108,15 @@ bpy.ops.render.render(animation=True)
 '''
 
 
-def timeline():
+def timeline(who):
     """[título, clip, segundo no clip, azimute, elevação] para cada quadro do vídeo."""
-    dur = {k: v['duration_s'] for k, v in json.loads(
-        (REPO / 'specs/data/characters.json').read_text(encoding='utf8'))['animation_clips'].items()}
+    spec = json.loads((REPO / 'specs/data/characters.json').read_text(encoding='utf8'))
+    dur = {k: v['duration_s'] for k, v in spec['animation_clips'].items()}
+    cat = next(c for c in spec['characters'] if c['id'] == who)
+    especial = next(spec['abilities'][a]['name'] for a in cat['abilities'] if 'special_attack' in spec['abilities'][a]['clips'])
     out = []
     for title, seq, speed, az, el, hold in CENAS:
+        el = {'ziluzinha': 22, 'bilili': 5}[who] if el is None else el  # rolando, de cima. De pança, rente ao chão
         total = sum(dur[c] for c in seq)
         for i in range(round((total / speed + hold) * FPS)):
             t = min(i / FPS * speed, total)
@@ -121,13 +124,13 @@ def timeline():
                 if t < dur[clip] - 1e-6 or j == len(seq) - 1:
                     break
                 t -= dur[clip]
-            out.append([title, clip, min(t, dur[clip]), az, el])
+            out.append([title.format(especial=especial), clip, min(t, dur[clip]), az, el])
     return out
 
 
 def main():
     who, out = sys.argv[1], Path(sys.argv[2]).resolve()
-    frames = timeline()
+    frames = timeline(who)
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         for x in ('perfil', 'quadros'):

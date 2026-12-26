@@ -59,6 +59,7 @@ func _initialize():
 			ap.play(clip)
 			var moved := 0.0
 			var root := 0.0
+			var squash := 1.0
 			var lost := 0
 			for t in a.get_track_count():
 				if sk.find_bone(a.track_get_path(t).get_concatenated_subnames()) < 0: lost += 1
@@ -69,8 +70,9 @@ func _initialize():
 			for k in range(1, 9):
 				ap.seek(a.length * k / 8.0 * .999, true)
 				for b in sk.get_bone_count(): moved = maxf(moved, sk.get_bone_global_pose(b).origin.distance_to(p0[b].origin))
+				if sk.find_bone("belly") >= 0: squash = minf(squash, sk.get_bone_pose_scale(sk.find_bone("belly")).y)
 				root = maxf(root, sk.get_bone_pose_position(sk.find_bone("root")).length())
-			print("  clip ", clip, ": ", snappedf(a.length, .001), " s, ", a.get_track_count(), " trilhas, maior deslocamento de osso ", snappedf(moved * 100, .1), " cm")
+			print("  clip ", clip, ": ", snappedf(a.length, .001), " s, ", a.get_track_count(), " trilhas, maior deslocamento de osso ", snappedf(moved * 100, .1), " cm", "" if squash > .99 else ", pança achata até %d%%" % (squash * 100))
 			if moved < .003: fails.append(clip + " não move o esqueleto")
 			if root > .0001: fails.append(clip + " desloca o root")
 		for x in fails: print("  ERRO ", x)
