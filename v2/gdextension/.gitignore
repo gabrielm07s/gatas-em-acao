@@ -1,0 +1,7 @@
+godot-cpp/
+extension_api.json
+*.o
+*.os
+*.obj
+.sconsign*
+__pycache__/
