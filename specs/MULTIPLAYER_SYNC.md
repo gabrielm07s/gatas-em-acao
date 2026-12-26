@@ -43,7 +43,7 @@ O host envia um anúncio por segundo para `255.255.255.255:24570`, com `set_broa
 ```
 
 - O convidado lista as salas ouvidas nos últimos 3 s e usa o IP de origem do pacote.
-- `data_hash` é o SHA-256 dos 4 JSONs em ordem alfabética. Se for diferente, a tela pede para atualizar o jogo, em vez de deixar entrar.
+- `data_hash` é o SHA-256 dos 4 JSONs em ordem alfabética, com quebras de linha normalizadas para LF (o Git no Windows grava CRLF). Se for diferente, a tela pede para atualizar o jogo, em vez de deixar entrar.
 - O anúncio não leva dado pessoal. O nome do host é editável.
 
 ### 3.2 Código curto de sala
