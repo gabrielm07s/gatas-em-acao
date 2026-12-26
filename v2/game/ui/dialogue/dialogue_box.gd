@@ -12,7 +12,7 @@ const Moldura := preload("res://ui/hud/moldura.gd")
 
 const LETRAS_POR_SEGUNDO := 45.0
 const SEGURAR_PARA_PULAR := 1.0
-const BALAO := Vector2(560, 112)
+const BALAO := Vector2(560, 120)
 const BUSTO := 164.0  # no banter o busto salta por cima da moldura
 const CAIXA_ALTURA := 196.0
 const RETRATO := 330.0
@@ -32,6 +32,7 @@ var _balao: Control
 var _balao_retrato: TextureRect
 var _balao_placa: PanelContainer
 var _balao_nome: Label
+var _area_balao := Rect2()
 var _balao_texto: Label
 var _cena: Control
 var _faixas: Array = []
@@ -200,8 +201,22 @@ func _mostra(i: int) -> void:
 	alvo.text = linha.text
 	alvo.visible_characters = 0
 	_ajusta()
+	if modo == "banter":
+		_acomoda()
 	_entrada()
 	linha_iniciada.emit(_chaves[i], _falante.id, _emocao)
+
+
+## Fala longa encolhe um ponto até caber; curta (1 ou 2 linhas) vai para o meio da área livre.
+func _acomoda() -> void:
+	for corpo: int in [20, 19, 18, 17]:
+		_balao_texto.add_theme_font_size_override("font_size", corpo)
+		_balao_texto.reset_size()
+		_balao_texto.size = _area_balao.size
+		if _balao_texto.get_line_count() <= 3 and _balao_texto.get_minimum_size().y <= _area_balao.size.y:
+			break
+	var curta := _balao_texto.get_line_count() <= 2
+	_balao_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if curta else HORIZONTAL_ALIGNMENT_LEFT
 
 
 func _rotulo_ativo() -> Label:
@@ -272,7 +287,7 @@ func _cria_balao() -> void:
 	_balao = Moldura.new(Kit.CREME, true)
 	_balao.size = BALAO
 	add_child(_balao)
-	_balao_texto = _fala(19)
+	_balao_texto = _fala(20)
 	_balao_texto.add_theme_constant_override("line_spacing", 0)
 	_balao.add_child(_balao_texto)
 	_balao_retrato = _busto(BUSTO)
@@ -328,6 +343,7 @@ func _cria_cena() -> void:
 func _fala(tamanho: int) -> Label:
 	var l := Kit.rotulo("", tamanho)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_override("font", Kit.medio())
 	l.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return l
@@ -342,9 +358,11 @@ func _ajusta() -> void:
 
 	_balao.position = Vector2(margem.x + (largura - BALAO.x) * 0.5, size.y - BALAO.y - 14)
 	_balao_retrato.position = Vector2(10.0 if esquerda else BALAO.x - BUSTO - 10.0, BALAO.y - BUSTO - 10.0)
-	_balao_placa.position = Vector2(BUSTO if esquerda else BALAO.x - BUSTO - _balao_placa.size.x, -22)
-	_balao_texto.position = Vector2(BUSTO - 10.0 if esquerda else 16.0, 13)
-	_balao_texto.size = Vector2(BALAO.x - BUSTO - 6.0, 92)
+	_balao_placa.position = Vector2(BUSTO - 30.0 if esquerda else BALAO.x - BUSTO + 30.0 - _balao_placa.size.x, -30)
+	# área livre ao lado do busto, centrada na altura da caixa
+	_area_balao = Rect2(BUSTO + 8.0 if esquerda else 14.0, 12, BALAO.x - BUSTO - 22.0, BALAO.y - 24.0)
+	_balao_texto.position = _area_balao.position
+	_balao_texto.size = _area_balao.size
 	_balao.queue_redraw()
 
 	_faixas[0].position = Vector2.ZERO
@@ -353,9 +371,9 @@ func _ajusta() -> void:
 	_faixas[1].size = Vector2(size.x, 54)
 	_caixa.position = Vector2(margem.x + 24, size.y - CAIXA_ALTURA - 24)
 	_caixa.size = Vector2(largura - 48, CAIXA_ALTURA)
-	var recuo := RETRATO - 34  # espaço da caixa coberto pelo retrato
-	_texto.position = Vector2(recuo if esquerda else 34.0, 24)
-	_texto.size = Vector2(_caixa.size.x - recuo - 34, 122)
+	var recuo := RETRATO - 6  # espaço da caixa coberto pelo retrato, mais a folga
+	_texto.position = Vector2(recuo if esquerda else 35.0, 40)
+	_texto.size = Vector2(_caixa.size.x - recuo - 35, CAIXA_ALTURA - 80)
 	_dica.position = Vector2(_texto.position.x, CAIXA_ALTURA - 36)
 	_barra_pular.position = Vector2(_texto.position.x + _texto.size.x - 160, CAIXA_ALTURA - 32)
 	_barra_pular.size = Vector2(160, 12)

@@ -14,6 +14,7 @@ const COR := {"ziluzinha": Color("7a55b5"), "bilili": Color("e0507f"), "dona_bar
 
 static var _cache: Dictionary = {}
 static var _negrito: FontVariation
+static var _medio: FontVariation
 static var _retratos: Dictionary = {}
 
 
@@ -50,9 +51,31 @@ static func retrato(id: String, emocao: String) -> Texture2D:
 		var imagem: Image = (load("res://portraits/retrato_%s.webp" % chave) as Texture2D).get_image()
 		if imagem.is_compressed():
 			imagem.decompress()
+		if id == "dona_baratona":
+			_limpa_baratona(imagem, emocao)
 		imagem.generate_mipmaps()
 		_retratos[chave] = ImageTexture.create_from_image(imagem)
 	return _retratos[chave]
+
+
+## A antena sai do enquadramento do retrato: apaga a ponta que volta solta e esfuma o corte.
+static func _limpa_baratona(imagem: Image, emocao: String) -> void:
+	if emocao == "brava":
+		imagem.fill_rect(Rect2i(0, 222, 37, 106), Color(0, 0, 0, 0))
+	for x in 16:
+		for y in imagem.get_height():
+			var c := imagem.get_pixel(x, y)
+			c.a *= x / 16.0
+			imagem.set_pixel(x, y, c)
+
+
+## Meio-negrito das falas: mais corpo sem pesar.
+static func medio() -> FontVariation:
+	if _medio == null:
+		_medio = FontVariation.new()
+		_medio.base_font = ThemeDB.fallback_font
+		_medio.variation_embolden = 0.4
+	return _medio
 
 
 static func negrito() -> FontVariation:

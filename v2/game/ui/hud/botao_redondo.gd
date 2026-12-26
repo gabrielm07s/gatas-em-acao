@@ -1,6 +1,6 @@
 extends Control
 ## Botão tátil com brilho, ícone vetorial e rótulo numa plaquinha. Serve ao toque e ao PC.
-## A recarga escurece o ícone em leque; o rótulo nunca é coberto.
+## A recarga escurece a face em leque; o ícone e o rótulo nunca são cobertos.
 
 const Kit := preload("res://ui/hud/ui_kit.gd")
 const Icone := preload("res://ui/hud/icone.gd")
@@ -63,16 +63,19 @@ func _draw() -> void:
 	for i in 4:  # volume: cada passo mais claro e mais alto
 		draw_circle(c - Vector2(0, r * 0.06 * i), r - 8 - r * 0.13 * i, base.lightened(0.07 * i), true, -1.0, true)
 	draw_arc(c, r - 11, PI * 1.15, PI * 1.62, 20, Color(1, 1, 1, 0.55), 4.0, true)
+	# a recarga escurece a face em leque por baixo do ícone, que fica sempre inteiro
+	var carregando := recarga > 0.0 and recarga_total > 0.0
+	var fim := recarga / recarga_total if carregando else 0.0
+	if fim > 0.005:
+		var fatia := PackedVector2Array([c])
+		for i in 49:
+			fatia.append(c + Vector2.from_angle(-PI / 2 - TAU * fim * (1.0 - i / 48.0)) * (r - 6))
+		draw_colored_polygon(fatia, Color(0.1, 0.05, 0.03, 0.45))
+	if carregando:
+		draw_arc(c, r - 4, -PI / 2, -PI / 2 + TAU * (1.0 - fim), 64, Color.WHITE, 5.0, true)
 	var lado := size.x * 0.56
-	Icone.pinta(self, icone, c - Vector2(lado * 0.5, lado * 0.5 + r * 0.17), lado)
-	if recarga > 0.0 and recarga_total > 0.0:
-		var fim := recarga / recarga_total
-		if fim > 0.005:
-			var fatia := PackedVector2Array([c])
-			for i in 33:
-				fatia.append(c + Vector2.from_angle(-PI / 2 - TAU * fim * (1.0 - i / 32.0)) * (r - 6))
-			draw_colored_polygon(fatia, Color(0.1, 0.05, 0.03, 0.62))
-		draw_arc(c, r - 4, -PI / 2, -PI / 2 + TAU * (1.0 - fim), 48, Color.WHITE, 5.0, true)
+	var tinta := base.lerp(Color.WHITE, 0.62) if carregando or not disponivel else Color.WHITE
+	Icone.pinta(self, icone, c - Vector2(lado * 0.5, lado * 0.5 + r * 0.17), lado, false, tinta, base.darkened(0.45))
 	_plaquinha(c)
 
 

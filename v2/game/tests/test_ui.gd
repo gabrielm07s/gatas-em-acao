@@ -128,9 +128,19 @@ func _testa_dialogo() -> void:
 			l.visible_characters = -1
 			if not ResourceLoader.exists("res://portraits/retrato_%s_%s.webp" % [linha.speaker, linha.emotion]):
 				sem_retrato.append(linha.text)
-			if l.get_visible_line_count() < l.get_line_count() or l.size.y > (92 if modo == "banter" else 122) + 0.5:
+			if l.get_visible_line_count() < l.get_line_count() or l.size.y > (96 if modo == "banter" else 116) + 0.5:
 				cortadas.append("%s: %s" % [modo, linha.text])
 			caixa.pular()
+	for modo: String in ["banter", "cutscene"]:  # fala centrada na altura da caixa
+		caixa._toca("teste", [todas[0]], ["teste.0"], modo)
+		var l: Label = caixa.rotulo_da_fala()
+		var moldura := l.get_parent() as Control
+		_ok(is_equal_approx(l.position.y + l.size.y * 0.5, moldura.size.y * 0.5), "%s: texto centrado na vertical" % modo)
+		if modo == "banter":
+			_ok(l.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER, "banter curto centrado na horizontal")
+		caixa.pular()
+	var ponta: Image = load("res://ui/hud/ui_kit.gd").retrato("dona_baratona", "brava").get_image()
+	_ok(ponta.get_region(Rect2i(0, 222, 37, 106)).is_invisible(), "ponta solta da antena apagada")
 	_ok(sem_retrato.is_empty(), "%d falas com retrato: %s" % [todas.size(), sem_retrato])
 	_ok(cortadas.is_empty(), "nenhuma fala cortada: %s" % [cortadas])
 	tela.queue_free()
@@ -146,16 +156,15 @@ func _testa_chefao() -> void:
 	chefe.estagio_quebrado.connect(func(n: int) -> void: quebras.append(n))
 	chefe.derrotada.connect(func() -> void: fim.append(true))
 	_ok(chefe.areas().is_empty(), "barra escondida antes da cutscene")
-	_ok(chefe._nome_estagio.position.y + chefe._nome_estagio.size.y <= chefe._selo.position.y, "nome do estágio livre da borda e do selo")
 	var kit: GDScript = load("res://ui/hud/ui_kit.gd")
 	var solta: WeakRef = weakref(kit.retrato("ziluzinha", "neutra"))
 	_ok(solta.get_ref() != null, "retrato fica em cache (sem isso o medalhão sai branco)")
 	chefe.mostra_barra(0.0)
-	_ok(chefe.estagio == 1 and chefe.estado_defesa == "carapaca" and chefe._carapaca.visible, "estágio 1 com carapaça")
+	_ok(chefe.estagio == 1 and chefe.estado_defesa == "carapaca" and chefe._texto_selo.text == "Carapaça 0/2", "estágio 1 com carapaça")
 	chefe.define_golpes("slam", 1)
-	_ok(chefe._texto_selo.text == "Carapaça · Barrigada 1/2", "progresso da carapaça: " + chefe._texto_selo.text)
+	_ok(chefe._texto_selo.text == "Carapaça 1/2", "progresso da carapaça: " + chefe._texto_selo.text)
 	chefe.define_defesa("rachada")
-	_ok(chefe._texto_selo.text == "Rachada! Ataque! 6s" and not chefe._carapaca.visible, "janela aberta")
+	_ok(chefe._texto_selo.text == "Aberta! 6s", "janela aberta")
 	_cabem(chefe)
 	chefe.define_vida(1651)
 	_ok(chefe.estagio == 1 and quebras.is_empty(), "1651 ainda é estágio 1")

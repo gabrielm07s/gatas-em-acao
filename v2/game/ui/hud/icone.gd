@@ -31,7 +31,12 @@ func _draw() -> void:
 
 
 ## Desenha o ícone em qualquer nó, num quadrado de lado s a partir de o.
-static func pinta(no: CanvasItem, t: Tipo, o: Vector2, s: float, esta_cheio := false) -> void:
+## Com mono (botões): uma cor só com sombra, sem contorno.
+static func pinta(no: CanvasItem, t: Tipo, o: Vector2, s: float, esta_cheio := false, mono := Color.TRANSPARENT, sombra := Color.TRANSPARENT) -> void:
+	if mono.a > 0.0:
+		_glifo(no, t, o + Vector2(0, s * 0.045), s, sombra, 0.0)
+		_glifo(no, t, o, s, mono, 0.0)
+		return
 	var p := func(x: float, y: float) -> Vector2: return o + Vector2(x, y) * s
 	match t:
 		Tipo.PETISCO:
@@ -53,10 +58,10 @@ static func pinta(no: CanvasItem, t: Tipo, o: Vector2, s: float, esta_cheio := f
 					var r := 0.17 if i % 2 == 0 else 0.05
 					brilho.append(p.call(0.52, 0.34) + Vector2.from_angle(TAU * i / 8.0 - PI / 2) * r * s)
 				no.draw_colored_polygon(brilho, Color.WHITE)
-			else:
-				no.draw_colored_polygon(corpo, Color(0.35, 0.27, 0.22, 0.12))
-				for i in fechado.size() - 1:
-					no.draw_dashed_line(fechado[i], fechado[i + 1], Color("8d7b6c"), s * 0.035, s * 0.09)
+			else:  # mesma silhueta, fosca e sem brilho
+				no.draw_colored_polygon(corpo, Color(0.62, 0.55, 0.47, 0.55))
+				no.draw_polyline(fechado, Color(0.52, 0.45, 0.38, 0.9), s * 0.07, true)
+				no.draw_circle(p.call(0.23, 0.43), s * 0.055, Color(0.45, 0.38, 0.32, 0.8))
 		Tipo.BARATA:
 			var tinta := Color("5b2f08")
 			for lado: float in [-1.0, 1.0]:
@@ -122,13 +127,12 @@ static func _glifo(no: CanvasItem, t: Tipo, o: Vector2, s: float, cor: Color, fo
 		for q: Vector2 in pontos:
 			poli.append(o + q * s)
 		no.draw_colored_polygon(poli, cor)
-		if folga > 0.0:
-			poli.append(poli[0])
-			no.draw_polyline(poli, cor, folga * 2.0, true)
+		poli.append(poli[0])
+		no.draw_polyline(poli, cor, maxf(folga * 2.0, 1.2), true)
 	var pata := func(cx: float, cy: float, e: float) -> void:
-		forma.call([Vector2(cx, cy - 0.04 * e), Vector2(cx + 0.17 * e, cy + 0.04 * e), Vector2(cx + 0.27 * e, cy + 0.24 * e),
-			Vector2(cx + 0.16 * e, cy + 0.33 * e), Vector2(cx, cy + 0.27 * e), Vector2(cx - 0.16 * e, cy + 0.33 * e),
-			Vector2(cx - 0.27 * e, cy + 0.24 * e), Vector2(cx - 0.17 * e, cy + 0.04 * e)])
+		forma.call(_suave([Vector2(cx, cy - 0.04 * e), Vector2(cx + 0.17 * e, cy + 0.04 * e), Vector2(cx + 0.27 * e, cy + 0.23 * e),
+			Vector2(cx + 0.15 * e, cy + 0.33 * e), Vector2(cx, cy + 0.28 * e), Vector2(cx - 0.15 * e, cy + 0.33 * e),
+			Vector2(cx - 0.27 * e, cy + 0.23 * e), Vector2(cx - 0.17 * e, cy + 0.04 * e)], []))
 		for d: Array in [[-0.31, -0.06], [-0.12, -0.24], [0.12, -0.24], [0.31, -0.06]]:
 			bola.call(cx + d[0] * e, cy + d[1] * e, 0.095 * e)
 
@@ -147,58 +151,65 @@ static func _glifo(no: CanvasItem, t: Tipo, o: Vector2, s: float, cor: Color, fo
 			pata.call(0.66, 0.5, 0.82)
 			for linha: Array in [[0.04, 0.26, 0.3], [0.02, 0.52, 0.26], [0.1, 0.78, 0.36]]:
 				traco.call([Vector2(linha[0], linha[1]), Vector2(linha[2], linha[1])], 0.085)
-		Tipo.PULO:  # gato no ar, subindo para a direita
-			traco.call([Vector2(0.3, 0.66), Vector2(0.4, 0.5), Vector2(0.54, 0.43), Vector2(0.66, 0.4)], 0.23)
-			bola.call(0.74, 0.29, 0.155)
-			forma.call([Vector2(0.6, 0.24), Vector2(0.61, 0.03), Vector2(0.73, 0.16)])
-			forma.call([Vector2(0.77, 0.15), Vector2(0.91, 0.05), Vector2(0.89, 0.26)])
-			traco.call([Vector2(0.64, 0.46), Vector2(0.8, 0.53), Vector2(0.93, 0.49)], 0.085)
-			traco.call([Vector2(0.31, 0.68), Vector2(0.3, 0.83), Vector2(0.17, 0.92)], 0.095)
-			traco.call([Vector2(0.29, 0.63), Vector2(0.11, 0.6), Vector2(0.06, 0.44), Vector2(0.14, 0.3)], 0.08)
-			for x: float in [0.5, 0.66]:
-				traco.call([Vector2(x + 0.04, 0.72), Vector2(x - 0.04, 0.9)], 0.06)
+		Tipo.PULO:  # silhueta de gato no salto, subindo para a direita
+			forma.call(_suave([Vector2(0.07, 0.31), Vector2(0.14, 0.28), Vector2(0.18, 0.42), Vector2(0.27, 0.49), Vector2(0.42, 0.38),
+				Vector2(0.58, 0.31), Vector2(0.62, 0.09), Vector2(0.73, 0.2), Vector2(0.87, 0.09), Vector2(0.88, 0.31), Vector2(0.81, 0.43),
+				Vector2(0.95, 0.47), Vector2(0.94, 0.56), Vector2(0.82, 0.57), Vector2(0.66, 0.54), Vector2(0.5, 0.62), Vector2(0.43, 0.77),
+				Vector2(0.3, 0.91), Vector2(0.21, 0.87), Vector2(0.28, 0.73), Vector2(0.23, 0.62), Vector2(0.11, 0.52), Vector2(0.05, 0.4)],
+				[6, 7, 8]))
 		Tipo.GARRAS:
 			for i in 3:
-				var dx := (i - 1) * 0.27
+				var dx := (i - 1) * 0.26
 				var meio: Array = []
 				var volta: Array = []
-				for k in 9:
-					var u := k / 8.0
-					var centro := Vector2(0.66 + dx - 0.34 * u + 0.14 * sin(PI * u), 0.08 + 0.84 * u)
-					var meia := 0.085 * sin(PI * clampf(u * 0.92 + 0.04, 0.0, 1.0))
+				for k in 1 + 10:
+					var u := k / 10.0
+					var centro := Vector2(0.66 + dx - 0.32 * u + 0.12 * sin(PI * u), 0.12 + 0.76 * u)
+					var meia := 0.062 * sin(PI * u)
+					if k > 0 and k < 10:
+						volta.append(centro - Vector2(meia, meia * 0.35))
 					meio.append(centro + Vector2(meia, meia * 0.35))
-					volta.append(centro - Vector2(meia, meia * 0.35))
 				volta.reverse()
 				forma.call(meio + volta)
 		Tipo.PATA_BRILHO:
-			pata.call(0.43, 0.58, 1.0)
-			for estrela: Array in [[0.82, 0.19, 0.19], [0.9, 0.62, 0.09]]:
+			pata.call(0.43, 0.6, 0.98)
+			for estrela: Array in [[0.82, 0.2, 0.17], [0.9, 0.55, 0.085]]:
 				var pontas: Array = []
 				for i in 8:
-					var r: float = estrela[2] * (1.0 if i % 2 == 0 else 0.3)
+					var r: float = estrela[2] * (1.0 if i % 2 == 0 else 0.24)
 					pontas.append(Vector2(estrela[0], estrela[1]) + Vector2.from_angle(TAU * i / 8.0 - PI / 2) * r)
 				forma.call(pontas)
-		Tipo.MIADO:
-			bola.call(0.36, 0.56, 0.27)
-			forma.call([Vector2(0.11, 0.46), Vector2(0.12, 0.14), Vector2(0.34, 0.32)])
-			forma.call([Vector2(0.4, 0.32), Vector2(0.62, 0.15), Vector2(0.61, 0.47)])
-			for raio: float in [0.17, 0.3]:
+		Tipo.MIADO:  # ondas sonoras saindo de um ponto com orelhinhas
+			bola.call(0.24, 0.57, 0.165)
+			forma.call([Vector2(0.078, 0.54), Vector2(0.085, 0.29), Vector2(0.23, 0.42)])
+			forma.call([Vector2(0.25, 0.42), Vector2(0.395, 0.29), Vector2(0.402, 0.54)])
+			for raio: float in [0.31, 0.46, 0.61]:
 				var arco: Array = []
-				for i in 9:
-					arco.append(Vector2(0.62, 0.56) + Vector2.from_angle(-0.75 + 1.5 * i / 8.0) * raio)
-				traco.call(arco, 0.075)
-			if folga == 0.0:  # olhos e boca aberta
-				for olho: float in [0.27, 0.46]:
-					no.draw_circle(p.call(olho, 0.5), s * 0.042, Kit.TINTA, true, -1.0, true)
-				no.draw_circle(p.call(0.365, 0.68), s * 0.075, Color("8a1f2b"), true, -1.0, true)
+				for i in 11:
+					arco.append(Vector2(0.24, 0.57) + Vector2.from_angle(-0.6 + 1.2 * i / 10.0) * raio)
+				traco.call(arco, 0.062)
 		Tipo.TROCA:
 			for giro: float in [0.0, PI]:
 				var arco: Array = []
-				for i in 13:
-					arco.append(Vector2(0.5, 0.5) + Vector2.from_angle(giro + PI * 1.08 + 2.2 * i / 12.0) * 0.33)
-				traco.call(arco, 0.13)
-				var fim: float = giro + PI * 1.08 + 2.2
-				var base := Vector2(0.5, 0.5) + Vector2.from_angle(fim) * 0.33
-				var fora := Vector2.from_angle(fim) * 0.18
-				var frente := Vector2.from_angle(fim + PI / 2) * 0.24
+				for i in 17:
+					arco.append(Vector2(0.5, 0.5) + Vector2.from_angle(giro + PI * 1.1 + 2.25 * i / 16.0) * 0.32)
+				traco.call(arco, 0.075)
+				var fim: float = giro + PI * 1.1 + 2.25
+				var base := Vector2(0.5, 0.5) + Vector2.from_angle(fim) * 0.32
+				var fora := Vector2.from_angle(fim) * 0.12
+				var frente := Vector2.from_angle(fim + PI / 2) * 0.17
 				forma.call([base + fora, base + frente, base - fora])
+
+
+## Curva suave pelos pontos; os índices em quinas ficam pontudos.
+static func _suave(pontos: Array, quinas: Array) -> Array:
+	var saida: Array = []
+	var n := pontos.size()
+	for i in n:
+		var b: Vector2 = pontos[i]
+		var c: Vector2 = pontos[(i + 1) % n]
+		var a: Vector2 = b if i in quinas else pontos[(i - 1 + n) % n]
+		var d: Vector2 = c if (i + 1) % n in quinas else pontos[(i + 2) % n]
+		for k in 5:
+			saida.append(b.cubic_interpolate(c, a, d, k / 5.0))
+	return saida

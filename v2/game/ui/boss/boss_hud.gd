@@ -11,16 +11,13 @@ const Moldura := preload("res://ui/hud/moldura.gd")
 const Busto := preload("res://ui/hud/busto.gd")
 const Icone := preload("res://ui/hud/icone.gd")
 
-const BARRA := Vector2(556, 168)
+const BARRA := Vector2(556, 126)
 const TOPO := 8.0
-const SEGMENTOS := 374.0
+const SEGMENTOS := 266.0
 const FAIXA := 236.0
-const NOMES_ESTADO := {
-	"carapaca": "Carapaça", "rachada": "Rachada! Ataque!",
-	"voando": "Voando", "caida": "Caída! Ataque!",
-	"furiosa": "Furiosa", "sem_folego": "Sem fôlego! Ataque!",
-}
-const NOMES_GOLPE := {"slam": "Barrigada", "prop_impact": "Objetos", "pounce": "Bote Aéreo", "sonic": "Miado Sônico"}
+const RETRATO := 344.0
+const COR_VIDA := Color("c94fd8")
+const NOMES_GOLPE := {"slam": "Barrigada", "prop_impact": "Objetos", "pounce": "Bote", "sonic": "Miado"}
 
 var estagio := 1
 var vida := 0.0
@@ -31,11 +28,9 @@ var _janela := 0.0
 
 var _barra: Control
 var _segmentos: Array = []  # {frente, rastro, base, hp}
-var _carapaca: Control
 var _nome_estagio: Label
-var _selo: Panel
 var _veu: ColorRect
-var _retrato_faixa: Busto
+var _retrato_faixa: TextureRect
 var _escudo: Icone
 var _texto_selo: Label
 var _faixa: Control
@@ -141,9 +136,8 @@ func define_vida(restante: float) -> void:
 		if estagio <= _chefe.stages.size():
 			define_defesa(_chefe.stages[estagio - 1].initial_defense_state)
 	if estagio > _chefe.stages.size():
-		_selo.visible = false
 		_escudo.visible = false
-		_carapaca.visible = false
+		_texto_selo.visible = false
 		derrotada.emit()
 	_atualiza_nome_estagio()
 
@@ -157,28 +151,23 @@ func define_defesa(estado: String) -> void:
 	estado_defesa = estado
 	var aberta: bool = fichas[estado].duration_s != null
 	_janela = float(fichas[estado].duration_s) if aberta else 0.0
-	_selo.visible = true
 	_escudo.visible = true
 	_escudo.troca(Icone.Tipo.ESCUDO_ABERTO if aberta else Icone.Tipo.ESCUDO)
-	_selo.add_theme_stylebox_override("panel", Kit.caixa(Kit.BRASA if aberta else Color("5a3a7e"), Kit.OURO, 3, 17, 0))
-	_carapaca.visible = estado == "carapaca"
-	_atualiza_carapaca()
+	_texto_selo.visible = true
+	_texto_selo.add_theme_color_override("font_color", Kit.OURO_CLARO if aberta else Kit.CREME)
 	if aberta:
-		_texto_selo.text = "%s %ds" % [NOMES_ESTADO[estado], ceili(_janela)]
+		_texto_selo.text = "Aberta! %ds" % ceili(_janela)
 	else:
-		var golpes := _golpes(fichas[estado])
-		if golpes.is_empty():
-			_texto_selo.text = NOMES_ESTADO[estado]
-		else:
-			define_golpes(golpes[0].on_hit, 0)
+		define_golpes(_golpes(fichas[estado])[0].on_hit, 0)
 
 
-## Progresso para abrir a defesa, ex.: ("slam", 1) mostra "Barrigada 1/2".
+## Progresso para abrir a defesa, ex.: ("slam", 1) mostra "Carapaça 1/2".
 func define_golpes(tipo: String, feitos: int) -> void:
 	var fichas: Dictionary = _chefe.stages[mini(estagio, 3) - 1].defense_states
 	for g: Dictionary in _golpes(fichas[estado_defesa]):
 		if g.on_hit == tipo:
-			_texto_selo.text = "%s · %s %d/%d" % [NOMES_ESTADO[estado_defesa], NOMES_GOLPE[tipo], feitos, int(g.hits_needed)]
+			var nome: String = "Carapaça" if estado_defesa == "carapaca" else NOMES_GOLPE[tipo]
+			_texto_selo.text = "%s %d/%d" % [nome, feitos, int(g.hits_needed)]
 
 
 ## Áreas ocupadas (globais), para conferir sobreposição.
@@ -199,7 +188,7 @@ func _atualiza_nome_estagio() -> void:
 	if estagio > _chefe.stages.size():
 		_nome_estagio.text = "Derrotada!"
 	else:
-		_nome_estagio.text = "Estágio %d de 3 · %s" % [estagio, _chefe.stages[estagio - 1].name]
+		_nome_estagio.text = "Estágio %d/3" % estagio
 
 
 ## Pecinhas saltam do fim do segmento quebrado e a barra treme.
@@ -234,85 +223,75 @@ func _cria_barra() -> void:
 	_barra.size = BARRA
 	add_child(_barra)
 	var fundo := Moldura.new(Kit.ROXO_REAL, true)
-	fundo.position = Vector2(36, 22)
-	fundo.size = Vector2(520, 122)
+	fundo.position = Vector2(36, 44)
+	fundo.size = Vector2(520, 80)
 	_barra.add_child(fundo)
-	var coroa := Icone.new(Icone.Tipo.COROA, 42)
-	coroa.position = Vector2(275, 0)
+	var coroa := Icone.new(Icone.Tipo.COROA, 58)
+	coroa.position = Vector2(267, 4)  # a base assenta na borda dourada
 	_barra.add_child(coroa)
-	var nome := Kit.rotulo_solto(_chefe.name, 22, Kit.OURO_CLARO)
-	nome.position = Vector2(118, 42)
+	var nome := Kit.rotulo_solto(_chefe.name, 21, Kit.OURO_CLARO)
+	nome.position = Vector2(118, 51)
 	_barra.add_child(nome)
-	var titulo := Kit.rotulo(_chefe.title, 15, Kit.CREME)
-	titulo.position = Vector2(342, 49)
-	_barra.add_child(titulo)
+	_nome_estagio = Kit.rotulo_solto("", 15)
+	_nome_estagio.position = Vector2(292, 54)
+	_nome_estagio.size = Vector2(96, 24)
+	_nome_estagio.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_barra.add_child(_nome_estagio)
 
-	_selo = Panel.new()
-	_selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_selo.position = Vector2(156, 134)
-	_selo.size = Vector2(292, 34)
-	_barra.add_child(_selo)
-	_texto_selo = Kit.rotulo_solto("", 15)
-	_texto_selo.position = Vector2(6, 1)
-	_texto_selo.size = Vector2(280, 28)
-	_texto_selo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_texto_selo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_selo.add_child(_texto_selo)
-	_escudo = Icone.new(Icone.Tipo.ESCUDO, 42)
-	_escudo.position = Vector2(500, 63)
-	_barra.add_child(_escudo)
-
+	var trilho := Panel.new()
+	trilho.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sulco := Kit.liso(Color("241031"), 11)
+	sulco.border_color = Kit.OURO
+	sulco.set_border_width_all(3)
+	trilho.add_theme_stylebox_override("panel", sulco)
+	trilho.position = Vector2(114, 82)
+	trilho.size = Vector2(SEGMENTOS + 8, 28)
+	_barra.add_child(trilho)
 	# vida esvazia da direita para a esquerda: o estágio 1 é o segmento da direita
 	var total := float(_chefe.hp_total)
 	var x := 118.0
 	var base := 0.0
+	var divisorias: Array[float] = []
 	_segmentos.resize(_chefe.stages.size())
 	for i in range(_chefe.stages.size() - 1, -1, -1):
 		var hp := float(_chefe.stages[i].hp)
-		var largura := SEGMENTOS * hp / total - 4.0
-		var rastro := Kit.barra(Color("fff0b0"), 8)
-		var frente := Kit.barra([Color("ff5d5d"), Color("f0589c"), Color("b96bff")][i], 8)
-		frente.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+		var largura := SEGMENTOS * hp / total
+		var rastro := Kit.barra(Color("fff0b0"), 5)
+		var frente := Kit.barra(COR_VIDA, 5)
 		for b: ProgressBar in [rastro, frente]:
+			b.add_theme_stylebox_override("background", StyleBoxEmpty.new())
 			b.max_value = hp
 			b.step = 0.0
 			b.value = hp
-			b.position = Vector2(x, 72)
-			b.size = Vector2(largura, 24)
+			b.position = Vector2(x, 86)
+			b.size = Vector2(largura, 20)
 			_barra.add_child(b)
 		_segmentos[i] = {"frente": frente, "rastro": rastro, "base": base, "hp": hp}
 		base += hp
-		x += largura + 4.0
+		x += largura
+		if i > 0:
+			divisorias.append(x)
+	for onde: float in divisorias:
+		var traco := ColorRect.new()
+		traco.color = Kit.OURO_CLARO
+		traco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		traco.position = Vector2(onde - 2, 83)
+		traco.size = Vector2(4, 26)
+		_barra.add_child(traco)
 
-	_carapaca = Control.new()
-	_carapaca.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_barra.add_child(_carapaca)
-	_carapaca.draw.connect(func() -> void:
-		var n := int(_carapaca.size.x / 20.0)
-		for i in n:
-			var c := Vector2((i + 0.5) * _carapaca.size.x / n, _carapaca.size.y * 0.5)
-			var placa := PackedVector2Array([c + Vector2(-9, -8), c + Vector2(9, -8), c + Vector2(9, 2), c + Vector2(0, 9), c + Vector2(-9, 2)])
-			_carapaca.draw_colored_polygon(placa, Color(0.83, 0.86, 0.93, 0.7))
-			placa.append(placa[0])
-			_carapaca.draw_polyline(placa, Kit.OURO_CLARO, 1.5, true))
+	_escudo = Icone.new(Icone.Tipo.ESCUDO, 38)
+	_escudo.position = Vector2(394, 77)
+	_barra.add_child(_escudo)
+	_texto_selo = Kit.rotulo_solto("", 15)
+	_texto_selo.position = Vector2(436, 83)
+	_texto_selo.size = Vector2(108, 26)
+	_texto_selo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_barra.add_child(_texto_selo)
 
 	# o busto entra por cima de tudo, na ponta esquerda
-	var busto := Busto.new(104, "dona_baratona")
-	busto.position = Vector2(0, 40)
+	var busto := Busto.new(100, "dona_baratona")
+	busto.position = Vector2(0, 28)
 	_barra.add_child(busto)
-
-	_nome_estagio = Kit.rotulo_solto("", 15)
-	_nome_estagio.position = Vector2(118, 101)
-	_nome_estagio.size = Vector2(420, 22)
-	_nome_estagio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_barra.add_child(_nome_estagio)
-
-
-func _atualiza_carapaca() -> void:
-	var seg: ProgressBar = _segmentos[0].frente
-	_carapaca.position = seg.position
-	_carapaca.size = seg.size
-	_carapaca.queue_redraw()
 
 
 func _cria_faixa() -> void:
@@ -329,10 +308,10 @@ func _cria_faixa() -> void:
 		var w := _faixa.size.x
 		var h := _faixa.size.y
 		_faixa.draw_rect(Rect2(0, 0, w, h), Kit.ROXO_REAL)
-		var foco := _retrato_faixa.position + _retrato_faixa.size * 0.5
+		var foco := _retrato_faixa.position + _retrato_faixa.size * Vector2(0.45, 0.66)
 		for i in 9:  # raios atrás da chefona, sem sair da faixa
 			var y0 := h * i / 4.5 - h * 0.5
-			var raio := PackedVector2Array([foco, Vector2(w, foco.y + y0 * 3.0), Vector2(w, foco.y + (y0 + h * 0.1) * 3.0)])
+			var raio := PackedVector2Array([foco, Vector2(0, foco.y + y0 * 3.0), Vector2(0, foco.y + (y0 + h * 0.1) * 3.0)])
 			for parte: PackedVector2Array in Geometry2D.intersect_polygons(raio, PackedVector2Array([Vector2.ZERO, Vector2(w, 0), Vector2(w, h), Vector2(0, h)])):
 				_faixa.draw_colored_polygon(parte, Color(0.75, 0.45, 1.0, 0.10))
 		for y: float in [0.0, h - 14.0]:
@@ -347,7 +326,13 @@ func _cria_faixa() -> void:
 	for l: Label in [_titulo, _subtitulo]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_faixa.add_child(l)
-	_retrato_faixa = Busto.new(236, "dona_baratona")
+	# encostado na borda direita da tela: o corte do casco no retrato fica fora dela
+	_retrato_faixa = TextureRect.new()
+	_retrato_faixa.texture = Kit.retrato("dona_baratona", "brava")
+	_retrato_faixa.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_retrato_faixa.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_retrato_faixa.size = Vector2(RETRATO, RETRATO)
+	_retrato_faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_faixa.add_child(_retrato_faixa)
 
 
@@ -355,10 +340,9 @@ func _ajusta() -> void:
 	_barra.position = Vector2((size.x - BARRA.x) * 0.5, TOPO)
 	_faixa.size = Vector2(size.x, FAIXA)
 	_faixa.position = Vector2(0, (size.y - FAIXA) * 0.5 + 20)
-	var x := (size.x - 1280.0) * 0.25 + 10.0  # o busto acompanha telas mais largas
-	_retrato_faixa.position = Vector2(x + 70.0, (FAIXA - 236.0) * 0.5)
-	var inicio := x + 350.0
-	var largura := size.x - inicio - 20.0
+	_retrato_faixa.position = Vector2(size.x - RETRATO, FAIXA - RETRATO - 12.0)
+	var inicio := 40.0
+	var largura := size.x - RETRATO - inicio + 30.0
 	(_faixa.get_node("Coroa") as Control).position = Vector2(inicio + largura * 0.5 - 32, 16)
 	_titulo.position = Vector2(inicio, 76)
 	_titulo.size = Vector2(largura, 96)
@@ -371,6 +355,6 @@ func _process(delta: float) -> void:
 	if _janela <= 0.0 or not _barra.visible or estagio > _chefe.stages.size():
 		return
 	_janela = maxf(0.0, _janela - delta)
-	_texto_selo.text = "%s %ds" % [NOMES_ESTADO[estado_defesa], ceili(_janela)]
+	_texto_selo.text = "Aberta! %ds" % ceili(_janela)
 	if _janela == 0.0:
 		define_defesa(_chefe.stages[estagio - 1].defense_states[estado_defesa].next)
