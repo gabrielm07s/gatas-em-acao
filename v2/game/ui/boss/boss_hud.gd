@@ -7,11 +7,14 @@ signal estagio_quebrado(estagio: int)
 signal derrotada
 
 const Kit := preload("res://ui/hud/ui_kit.gd")
-const Peca := preload("res://ui/hud/peca.gd")
+const Moldura := preload("res://ui/hud/moldura.gd")
+const Busto := preload("res://ui/hud/busto.gd")
 const Icone := preload("res://ui/hud/icone.gd")
 
-const BARRA := Vector2(592, 120)
-const SEGMENTOS := 552.0
+const BARRA := Vector2(556, 168)
+const TOPO := 8.0
+const SEGMENTOS := 374.0
+const FAIXA := 236.0
 const NOMES_ESTADO := {
 	"carapaca": "Carapaça", "rachada": "Rachada! Ataque!",
 	"voando": "Voando", "caida": "Caída! Ataque!",
@@ -31,6 +34,8 @@ var _segmentos: Array = []  # {frente, rastro, base, hp}
 var _carapaca: Control
 var _nome_estagio: Label
 var _selo: Panel
+var _veu: ColorRect
+var _retrato_faixa: Busto
 var _escudo: Icone
 var _texto_selo: Label
 var _faixa: Control
@@ -63,6 +68,8 @@ func mostra_banner(duracao := -1.0) -> void:
 	_subtitulo.text = banner.subtitle
 	if duracao < 0.0:
 		duracao = banner.duration_s
+	get_tree().call_group(&"hud_gatas", &"modo_cinema", true)  # nada de HUD cortado sob a faixa
+	_veu.visible = true
 	_faixa.visible = true
 	_faixa.modulate.a = 0.0
 	_faixa.position.x = -size.x * 0.35
@@ -72,8 +79,19 @@ func mostra_banner(duracao := -1.0) -> void:
 	t.tween_interval(duracao)
 	t.tween_property(_faixa, "modulate:a", 0.0, 0.25)
 	t.tween_callback(func() -> void:
-		_faixa.visible = false
+		_encerra_banner()
 		apresentacao_terminada.emit())
+
+
+func _encerra_banner() -> void:
+	_faixa.visible = false
+	_veu.visible = false
+	get_tree().call_group(&"hud_gatas", &"modo_cinema", false)
+
+
+func _exit_tree() -> void:
+	if _faixa.visible:
+		_encerra_banner()
 
 
 ## A barra só aparece depois da cutscene; os segmentos enchem em sequência.
@@ -124,6 +142,7 @@ func define_vida(restante: float) -> void:
 			define_defesa(_chefe.stages[estagio - 1].initial_defense_state)
 	if estagio > _chefe.stages.size():
 		_selo.visible = false
+		_escudo.visible = false
 		_carapaca.visible = false
 		derrotada.emit()
 	_atualiza_nome_estagio()
@@ -139,8 +158,9 @@ func define_defesa(estado: String) -> void:
 	var aberta: bool = fichas[estado].duration_s != null
 	_janela = float(fichas[estado].duration_s) if aberta else 0.0
 	_selo.visible = true
+	_escudo.visible = true
 	_escudo.troca(Icone.Tipo.ESCUDO_ABERTO if aberta else Icone.Tipo.ESCUDO)
-	_selo.add_theme_stylebox_override("panel", Kit.caixa(Kit.BRASA if aberta else Color("4a4f63"), Kit.TINTA, 3, 12, 0))
+	_selo.add_theme_stylebox_override("panel", Kit.caixa(Kit.BRASA if aberta else Color("5a3a7e"), Kit.OURO, 3, 17, 0))
 	_carapaca.visible = estado == "carapaca"
 	_atualiza_carapaca()
 	if aberta:
@@ -201,7 +221,7 @@ func _quebra(qual: int) -> void:
 		t.chain().tween_callback(caco.queue_free)
 	_barra.modulate = Color(2.2, 2.0, 1.6)
 	create_tween().tween_property(_barra, "modulate", Color.WHITE, 0.35)
-	var base := Vector2((size.x - BARRA.x) * 0.5, 16)
+	var base := Vector2((size.x - BARRA.x) * 0.5, TOPO)
 	var tremor := create_tween()
 	for dx: float in [12.0, -10.0, 7.0, -4.0, 0.0]:
 		tremor.tween_property(_barra, "position", base + Vector2(dx, 0), 0.05)
@@ -209,51 +229,56 @@ func _quebra(qual: int) -> void:
 
 
 func _cria_barra() -> void:
-	_barra = Peca.new(Kit.CREME, Color("8a1f6b"))
+	_barra = Control.new()
+	_barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_barra.size = BARRA
 	add_child(_barra)
-	var coroa := Icone.new(Icone.Tipo.COROA, 40)
-	coroa.position = Vector2(18, 8)
+	var fundo := Moldura.new(Kit.ROXO_REAL, true)
+	fundo.position = Vector2(36, 22)
+	fundo.size = Vector2(520, 122)
+	_barra.add_child(fundo)
+	var coroa := Icone.new(Icone.Tipo.COROA, 42)
+	coroa.position = Vector2(275, 0)
 	_barra.add_child(coroa)
-	var nome := Kit.rotulo(_chefe.name, 23, Kit.TINTA, true)
-	nome.position = Vector2(68, 2)
+	var nome := Kit.rotulo_solto(_chefe.name, 22, Kit.OURO_CLARO)
+	nome.position = Vector2(118, 42)
 	_barra.add_child(nome)
-	var titulo := Kit.rotulo(_chefe.title, 15, Kit.SUAVE)
-	titulo.position = Vector2(68, 31)
+	var titulo := Kit.rotulo(_chefe.title, 15, Kit.CREME)
+	titulo.position = Vector2(342, 49)
 	_barra.add_child(titulo)
 
 	_selo = Panel.new()
 	_selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_selo.position = Vector2(280, 9)
-	_selo.size = Vector2(292, 42)
+	_selo.position = Vector2(156, 134)
+	_selo.size = Vector2(292, 34)
 	_barra.add_child(_selo)
-	_escudo = Icone.new(Icone.Tipo.ESCUDO, 30)
-	_escudo.position = Vector2(8, 5)
-	_selo.add_child(_escudo)
-	_texto_selo = Kit.rotulo("", 16, Color.WHITE, true)
-	_texto_selo.position = Vector2(42, 0)
-	_texto_selo.size = Vector2(244, 38)
+	_texto_selo = Kit.rotulo_solto("", 15)
+	_texto_selo.position = Vector2(6, 1)
+	_texto_selo.size = Vector2(280, 28)
 	_texto_selo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_texto_selo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_selo.add_child(_texto_selo)
+	_escudo = Icone.new(Icone.Tipo.ESCUDO, 42)
+	_escudo.position = Vector2(500, 63)
+	_barra.add_child(_escudo)
 
 	# vida esvazia da direita para a esquerda: o estágio 1 é o segmento da direita
 	var total := float(_chefe.hp_total)
-	var x := 20.0
+	var x := 118.0
 	var base := 0.0
 	_segmentos.resize(_chefe.stages.size())
 	for i in range(_chefe.stages.size() - 1, -1, -1):
 		var hp := float(_chefe.stages[i].hp)
 		var largura := SEGMENTOS * hp / total - 4.0
-		var rastro := Kit.barra(Color("fff0b0"), 7)
-		var frente := Kit.barra(Kit.BRASA if i == 0 else (Color("c4305f") if i == 1 else Color("8a1f6b")), 7)
+		var rastro := Kit.barra(Color("fff0b0"), 8)
+		var frente := Kit.barra([Color("ff5d5d"), Color("f0589c"), Color("b96bff")][i], 8)
 		frente.add_theme_stylebox_override("background", StyleBoxEmpty.new())
 		for b: ProgressBar in [rastro, frente]:
 			b.max_value = hp
 			b.step = 0.0
 			b.value = hp
-			b.position = Vector2(x, 56)
-			b.size = Vector2(largura, 26)
+			b.position = Vector2(x, 72)
+			b.size = Vector2(largura, 24)
 			_barra.add_child(b)
 		_segmentos[i] = {"frente": frente, "rastro": rastro, "base": base, "hp": hp}
 		base += hp
@@ -263,16 +288,22 @@ func _cria_barra() -> void:
 	_carapaca.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_barra.add_child(_carapaca)
 	_carapaca.draw.connect(func() -> void:
-		var n := int(_carapaca.size.x / 22.0)
+		var n := int(_carapaca.size.x / 20.0)
 		for i in n:
 			var c := Vector2((i + 0.5) * _carapaca.size.x / n, _carapaca.size.y * 0.5)
-			_carapaca.draw_circle(c, 10, Color(0.79, 0.82, 0.88, 0.85), true, -1.0, true)
-			_carapaca.draw_arc(c, 10, 0, TAU, 20, Kit.TINTA, 2.5, true)
-			_carapaca.draw_circle(c + Vector2(-3, -3), 2.5, Color.WHITE))
+			var placa := PackedVector2Array([c + Vector2(-9, -8), c + Vector2(9, -8), c + Vector2(9, 2), c + Vector2(0, 9), c + Vector2(-9, 2)])
+			_carapaca.draw_colored_polygon(placa, Color(0.83, 0.86, 0.93, 0.7))
+			placa.append(placa[0])
+			_carapaca.draw_polyline(placa, Kit.OURO_CLARO, 1.5, true))
 
-	_nome_estagio = Kit.rotulo("", 17, Kit.TINTA, true)
-	_nome_estagio.position = Vector2(0, 84)
-	_nome_estagio.size = Vector2(BARRA.x, 22)
+	# o busto entra por cima de tudo, na ponta esquerda
+	var busto := Busto.new(104, "dona_baratona")
+	busto.position = Vector2(0, 40)
+	_barra.add_child(busto)
+
+	_nome_estagio = Kit.rotulo_solto("", 15)
+	_nome_estagio.position = Vector2(118, 101)
+	_nome_estagio.size = Vector2(420, 22)
 	_nome_estagio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_barra.add_child(_nome_estagio)
 
@@ -285,34 +316,54 @@ func _atualiza_carapaca() -> void:
 
 
 func _cria_faixa() -> void:
+	_veu = ColorRect.new()
+	_veu.color = Color(0.09, 0.03, 0.12, 0.55)
+	_veu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_veu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veu.visible = false
+	add_child(_veu)
 	_faixa = Control.new()
 	_faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_faixa)
 	_faixa.draw.connect(func() -> void:
 		var w := _faixa.size.x
 		var h := _faixa.size.y
-		_faixa.draw_rect(Rect2(0, 0, w, h), Color(0.11, 0.04, 0.12, 0.94))
-		for y: float in [8.0, h - 18.0]:
-			_faixa.draw_rect(Rect2(0, y, w, 10), Kit.OURO))
-	var coroa := Icone.new(Icone.Tipo.COROA, 60)
+		_faixa.draw_rect(Rect2(0, 0, w, h), Kit.ROXO_REAL)
+		var foco := _retrato_faixa.position + _retrato_faixa.size * 0.5
+		for i in 9:  # raios atrás da chefona, sem sair da faixa
+			var y0 := h * i / 4.5 - h * 0.5
+			var raio := PackedVector2Array([foco, Vector2(w, foco.y + y0 * 3.0), Vector2(w, foco.y + (y0 + h * 0.1) * 3.0)])
+			for parte: PackedVector2Array in Geometry2D.intersect_polygons(raio, PackedVector2Array([Vector2.ZERO, Vector2(w, 0), Vector2(w, h), Vector2(0, h)])):
+				_faixa.draw_colored_polygon(parte, Color(0.75, 0.45, 1.0, 0.10))
+		for y: float in [0.0, h - 14.0]:
+			_faixa.draw_rect(Rect2(0, y, w, 14), Kit.OURO_ESCURO)
+			_faixa.draw_rect(Rect2(0, y + 2, w, 10), Kit.OURO)
+			_faixa.draw_rect(Rect2(0, y + 3, w, 3), Kit.OURO_CLARO))
+	var coroa := Icone.new(Icone.Tipo.COROA, 64)
 	coroa.name = "Coroa"
 	_faixa.add_child(coroa)
-	_titulo = Kit.rotulo("", 70, Kit.OURO, true)
-	_subtitulo = Kit.rotulo("", 32, Kit.CREME)
+	_titulo = Kit.rotulo_solto("", 72, Kit.OURO_CLARO)
+	_subtitulo = Kit.rotulo_solto("", 30)
 	for l: Label in [_titulo, _subtitulo]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_faixa.add_child(l)
+	_retrato_faixa = Busto.new(236, "dona_baratona")
+	_faixa.add_child(_retrato_faixa)
 
 
 func _ajusta() -> void:
-	_barra.position = Vector2((size.x - BARRA.x) * 0.5, 16)
-	_faixa.size = Vector2(size.x, 226)
-	_faixa.position = Vector2(0, (size.y - 226) * 0.5)
-	(_faixa.get_node("Coroa") as Control).position = Vector2((size.x - 60) * 0.5, 22)
-	_titulo.position = Vector2(0, 76)
-	_titulo.size = Vector2(size.x, 96)
-	_subtitulo.position = Vector2(0, 168)
-	_subtitulo.size = Vector2(size.x, 40)
+	_barra.position = Vector2((size.x - BARRA.x) * 0.5, TOPO)
+	_faixa.size = Vector2(size.x, FAIXA)
+	_faixa.position = Vector2(0, (size.y - FAIXA) * 0.5 + 20)
+	var x := (size.x - 1280.0) * 0.25 + 10.0  # o busto acompanha telas mais largas
+	_retrato_faixa.position = Vector2(x + 70.0, (FAIXA - 236.0) * 0.5)
+	var inicio := x + 350.0
+	var largura := size.x - inicio - 20.0
+	(_faixa.get_node("Coroa") as Control).position = Vector2(inicio + largura * 0.5 - 32, 16)
+	_titulo.position = Vector2(inicio, 76)
+	_titulo.size = Vector2(largura, 96)
+	_subtitulo.position = Vector2(inicio, 170)
+	_subtitulo.size = Vector2(largura, 40)
 	_faixa.queue_redraw()
 
 

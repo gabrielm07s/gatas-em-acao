@@ -128,7 +128,7 @@ func _testa_dialogo() -> void:
 			l.visible_characters = -1
 			if not ResourceLoader.exists("res://portraits/retrato_%s_%s.webp" % [linha.speaker, linha.emotion]):
 				sem_retrato.append(linha.text)
-			if l.get_visible_line_count() < l.get_line_count() or l.size.y > (88 if modo == "banter" else 122) + 0.5:
+			if l.get_visible_line_count() < l.get_line_count() or l.size.y > (92 if modo == "banter" else 122) + 0.5:
 				cortadas.append("%s: %s" % [modo, linha.text])
 			caixa.pular()
 	_ok(sem_retrato.is_empty(), "%d falas com retrato: %s" % [todas.size(), sem_retrato])
@@ -146,10 +146,10 @@ func _testa_chefao() -> void:
 	chefe.estagio_quebrado.connect(func(n: int) -> void: quebras.append(n))
 	chefe.derrotada.connect(func() -> void: fim.append(true))
 	_ok(chefe.areas().is_empty(), "barra escondida antes da cutscene")
-	_ok(chefe._nome_estagio.position.y + chefe._nome_estagio.size.y <= chefe.BARRA.y - 8, "nome do estágio acima da borda")
+	_ok(chefe._nome_estagio.position.y + chefe._nome_estagio.size.y <= chefe._selo.position.y, "nome do estágio livre da borda e do selo")
 	var kit: GDScript = load("res://ui/hud/ui_kit.gd")
 	var solta: WeakRef = weakref(kit.retrato("ziluzinha", "neutra"))
-	_ok(solta.get_ref() != null, "retrato desenhado por draw_* fica em cache")
+	_ok(solta.get_ref() != null, "retrato fica em cache (sem isso o medalhão sai branco)")
 	chefe.mostra_barra(0.0)
 	_ok(chefe.estagio == 1 and chefe.estado_defesa == "carapaca" and chefe._carapaca.visible, "estágio 1 com carapaça")
 	chefe.define_golpes("slam", 1)
@@ -262,7 +262,6 @@ func _confere_layout(tamanho: Vector2i, toque: bool, chefao: bool) -> void:
 	var caixa: Control = _cenas.dialogue_box.instantiate()
 	var chefe: Control = _cenas.boss_hud.instantiate()
 	hud.toque_ativo = toque
-	caixa.falas_no_topo = toque
 	for c: Control in [hud, chefe, caixa]:
 		tela.add_child(c)
 	await process_frame
@@ -273,43 +272,64 @@ func _confere_layout(tamanho: Vector2i, toque: bool, chefao: bool) -> void:
 		hud.toque.mostra_interagir(true)
 	if chefao:
 		chefe.mostra_barra(0.0)
-	caixa.toca_bark("dica_barata_cascuda")
-	await create_timer(0.5).timeout
 
-	var areas: Array = hud.areas() + chefe.areas() + caixa.areas()
-	if chefao:
-		chefe.mostra_banner(60.0)
-		var faixa: Rect2 = chefe._faixa.get_global_rect()
-		var topo: Array = [hud._cartao, hud._chip_parceira, hud._chip_tempo, chefe._barra]
-		_ok(topo.all(func(c: Control) -> bool: return c.get_global_rect().end.y <= faixa.position.y), "banner abaixo do topo (%s)" % tamanho)
 	var onde := "%s toque=%s chefao=%s" % [tamanho, toque, chefao]
-	var batidas: Array = []
-	for i in areas.size():
-		if not Rect2(Vector2.ZERO, tamanho).encloses(areas[i]):
-			batidas.append(["fora", areas[i]])
-		for j in range(i + 1, areas.size()):
-			if _colidem(areas[i], areas[j]):
-				batidas.append([areas[i], areas[j]])
-	_ok(batidas.is_empty(), "sem sobreposição (%s): %s" % [onde, batidas])
+	var botoes: Array = hud.toque.visuais.values() if toque else [hud._especial, hud._miado]
+	var redondos: Array = hud.toque.areas() if toque else botoes.map(func(b: Control) -> Rect2: return b.get_global_rect())
+	for gata: String in ["ziluzinha", "bilili"]:
+		hud.define_gata_ativa(gata)
+		for falante in ["dica_barata_cascuda", "dica_barata_comum"]:  # retrato à esquerda e à direita
+			caixa.pular()
+			caixa.toca_bark(falante)
+			await create_timer(0.5).timeout
+			# cada item é [área, dono]; partes do mesmo dono podem se encostar
+			var itens: Array = []
+			for r: Rect2 in hud.areas():
+				itens.append([r, itens.size()])
+			for r: Rect2 in chefe.areas():
+				itens.append([r, -1])
+			for r: Rect2 in caixa.areas():
+				itens.append([r, -2])
+			var batidas: Array = []
+			for i in itens.size():
+				var a: Rect2 = itens[i][0]
+				if not Rect2(Vector2.ZERO, tamanho).encloses(a):
+					batidas.append(["fora", a])
+				for j in range(i + 1, itens.size()):
+					var b: Rect2 = itens[j][0]
+					if itens[i][1] != itens[j][1] and _colidem(a, b, a in redondos, b in redondos):
+						batidas.append([a, b])
+			_ok(batidas.is_empty(), "sem sobreposição (%s %s %s): %s" % [onde, gata, falante, batidas])
+		var cobertos: Array = []  # nenhum botão tapa o rótulo do vizinho
+		for dono: Control in botoes:
+			var placa: Rect2 = dono.area_da_plaquinha()
+			placa.position += dono.global_position
+			for outro: Control in botoes:
+				if outro != dono and outro.is_visible_in_tree() and dono.is_visible_in_tree():
+					if _colidem(outro.get_global_rect(), placa, true, false):
+						cobertos.append([dono.texto, outro.texto])
+		_ok(cobertos.is_empty(), "rótulos dos botões livres (%s %s): %s" % [onde, gata, cobertos])
 	if toque:
 		var meio := Rect2(Vector2(tamanho) * Vector2(0.34, 0.34), Vector2(tamanho) * Vector2(0.32, 0.4))
 		_ok(hud.toque.areas().all(func(r: Rect2) -> bool: return not r.intersects(meio)), "centro livre (%s)" % onde)
-		_ok(hud.toque.visuais.values().all(func(b: Control) -> bool: return b.size.x >= 96), "alvos de toque >= 96 px")
+		_ok(botoes.all(func(b: Control) -> bool: return b.size.x >= 96), "alvos de toque >= 96 px")
 	_cabem(hud)
 	_cabem(caixa)
+	if chefao:
+		chefe.mostra_banner(60.0)
+		_ok(not hud._area.visible, "banner esconde o HUD inteiro (%s)" % onde)
+		chefe.free()
+		_ok(hud._area.visible, "HUD volta quando o banner sai")
 	tela.queue_free()
 	await process_frame
 
 
-## Quadrados são botões redondos; o resto é retângulo.
-func _colidem(a: Rect2, b: Rect2) -> bool:
-	var ra := is_equal_approx(a.size.x, a.size.y)
-	var rb := is_equal_approx(b.size.x, b.size.y)
-	if ra and rb:
+func _colidem(a: Rect2, b: Rect2, a_redondo: bool, b_redondo: bool) -> bool:
+	if a_redondo and b_redondo:
 		return a.get_center().distance_to(b.get_center()) < (a.size.x + b.size.x) * 0.5
-	if ra or rb:
-		var circulo := a if ra else b
-		var ret := b if ra else a
+	if a_redondo or b_redondo:
+		var circulo := a if a_redondo else b
+		var ret := b if a_redondo else a
 		var c := circulo.get_center()
 		return c.distance_to(c.clamp(ret.position, ret.end)) < circulo.size.x * 0.5
 	return a.intersects(b)
@@ -362,76 +382,46 @@ func _ok(condicao: bool, texto: String) -> void:
 
 func _capturas(pasta: String) -> void:
 	DirAccess.make_dir_recursive_absolute(pasta)
-	var fotos: Array = []
-	fotos.append(await _foto(pasta, "1_hud_pc_dialogo", PC, Vector2i(1920, 1080), func(tela: SubViewport) -> void:
-		var hud := _monta_hud(tela, false)
-		hud.define_vida("ziluzinha", 64)
+	await _foto(pasta, "1_celular_chefao_banter_toque", CELULAR, Vector2i(2400, 1080), func(tela: SubViewport) -> void:
+		var hud := _monta_hud(tela, true)
+		hud.modo_chefao(true)
+		hud.define_vida("ziluzinha", 68)
 		hud.define_vida("bilili", 96)
+		hud.define_tempo(158)
+		hud.inicia_recarga(&"meow")
+		var chefe := _poe(tela, "boss_hud")
+		chefe.mostra_barra(0.0)
+		chefe.define_vida(2040)
+		chefe.define_golpes("slam", 1)
+		var caixa := _poe(tela, "dialogue_box")
+		caixa.toca_bark("troca_para_ziluzinha", 1)
+		caixa.avancar())
+	await _foto(pasta, "2_pc_belinha_zoomies_p2", PC, Vector2i(1920, 1080), func(tela: SubViewport) -> void:
+		var hud := _monta_hud(tela, false)
+		hud.define_gata_ativa("bilili")
+		hud.define_modo_parceira("P2")
+		hud.define_vida("bilili", 84)
+		hud.define_vida("ziluzinha", 55)
 		hud.define_baratas(11)
 		hud.define_tempo(134)
 		hud.inicia_zoomies()
 		hud.inicia_recarga(&"special")
-		hud.ativa_faro()
 		var caixa := _poe(tela, "dialogue_box")
-		caixa.toca_cena("fase1_porta_banheiro")
-		caixa.avancar()
-		caixa.avancar()
-		caixa.avancar()))
-	fotos.append(await _foto(pasta, "2_hud_celular_toque", CELULAR, Vector2i(2400, 1080), func(tela: SubViewport) -> void:
-		var hud := _monta_hud(tela, true)
-		hud.define_gata_ativa("bilili")
-		hud.define_modo_parceira("P2")
-		hud.define_vida("bilili", 72)
-		hud.define_baratas(3)
-		hud.define_tempo(247)
-		hud.inicia_zoomies()
-		hud.inicia_recarga(&"meow")
-		hud.toque.mostra_interagir(true)
-		var caixa := _poe(tela, "dialogue_box")
-		caixa.falas_no_topo = true
-		caixa.toca_bark("troca_para_bilili", 0)
-		caixa.avancar()))
-	fotos.append(await _foto(pasta, "3_chefao_banner_barra", PC, Vector2i(1920, 1080), func(tela: SubViewport) -> void:
-		var hud := _monta_hud(tela, false)
-		hud.modo_chefao(true)
-		hud.define_tempo(12)
+		caixa.toca_bark("caixa_de_areia_bilili", 0)
+		caixa.avancar())
+	await _foto(pasta, "3_banner_dona_baratona", CELULAR, Vector2i(2400, 1080), func(tela: SubViewport) -> void:
+		_monta_hud(tela, true)
 		var chefe := _poe(tela, "boss_hud")
-		chefe.mostra_barra(0.0)
-		chefe.define_golpes("slam", 1)
-		chefe.define_vida(2040)
-		chefe.mostra_banner(60.0)))
-	fotos.append(await _foto(pasta, "4_resultados", PC, Vector2i(1920, 1080), func(tela: SubViewport) -> void:
+		chefe.mostra_banner(60.0))
+	await _foto(pasta, "4_resultados_3_petiscos", PC, Vector2i(1920, 1080), func(tela: SubViewport) -> void:
 		var fim := _poe(tela, "stage_results")
 		fim.mostra("fase1_casa_araxa", {"tempo_s": 272, "dano": 74, "baratas": 15}, [true, true, false])
-		fim.pula_animacao()))
-	fotos.append(await _foto(pasta, "5_cutscene_chefao", PC, Vector2i(1920, 1080), func(tela: SubViewport) -> void:
+		fim.pula_animacao())
+	await _foto(pasta, "5_cutscene_dona_baratona", CELULAR, Vector2i(2400, 1080), func(tela: SubViewport) -> void:
 		var caixa := _poe(tela, "dialogue_box")
 		caixa.toca_cena("chefao_apresentacao")
 		for i in 7:
-			caixa.avancar()))
-	fotos.append(await _foto(pasta, "6_celular_chefao_estagio2", CELULAR, Vector2i(2400, 1080), func(tela: SubViewport) -> void:
-		var hud := _monta_hud(tela, true)
-		hud.modo_chefao(true)
-		hud.define_tempo(158)
-		var chefe := _poe(tela, "boss_hud")
-		chefe.mostra_barra(0.0)
-		chefe.define_vida(1310)
-		chefe.define_defesa("caida")
-		var caixa := _poe(tela, "dialogue_box")
-		caixa.falas_no_topo = true
-		caixa.toca_cena("chefao_estagio_2", "banter")
-		caixa.avancar()))
-	fotos.append(await _foto(pasta, "7_cutscene_zilu_celular", CELULAR, Vector2i(2400, 1080), func(tela: SubViewport) -> void:
-		var caixa := _poe(tela, "dialogue_box")
-		caixa.toca_cena("fase1_abertura")
-		caixa.avancar()))
-	fotos.append(await _foto(pasta, "8_resultados_celular", CELULAR, Vector2i(2400, 1080), func(tela: SubViewport) -> void:
-		var fim := _poe(tela, "stage_results")
-		fim.mostra("fase5_covil_da_rainha", {"tempo_s": 318, "dano": 96, "baratas": 1}, [true, true, true])
-		fim.pula_animacao()))
-	# na folha, PC à esquerda e celular à direita
-	var ordem: Array = [0, 1, 2, 5, 3, 6, 4, 7]
-	_folha(pasta, ordem.map(func(i: int) -> Image: return fotos[i]))
+			caixa.avancar())
 
 
 func _poe(tela: SubViewport, cena: String) -> Control:
@@ -447,39 +437,52 @@ func _monta_hud(tela: SubViewport, toque: bool) -> Control:
 	return hud
 
 
-func _foto(pasta: String, nome: String, logico: Vector2i, pixels: Vector2i, monta: Callable) -> Image:
+func _foto(pasta: String, nome: String, logico: Vector2i, pixels: Vector2i, monta: Callable) -> void:
 	var tela := _tela(logico, pixels)
-	_cenario(tela, logico)
+	_cenario(tela)
 	monta.call(tela)
-	await create_timer(0.9).timeout
+	await create_timer(2.0).timeout  # as sondas de reflexo da sala levam alguns quadros
 	await RenderingServer.frame_post_draw
 	var imagem := tela.get_texture().get_image()
 	_ok(imagem.save_png(pasta.path_join(nome + ".png")) == OK, "captura " + nome)
+	_confere_bustos(tela, imagem, float(pixels.x) / logico.x, nome)
 	tela.queue_free()
-	return imagem
 
 
-## Fundo neutro só para a captura: parede, rodapé e piso.
-func _cenario(tela: SubViewport, tam: Vector2i) -> void:
-	for faixa: Array in [[0.0, 0.62, Color("8fa9a3")], [0.62, 0.03, Color("e9dcc3")], [0.65, 0.35, Color("a8754c")]]:
-		var r := ColorRect.new()
-		r.color = faixa[2]
-		r.position = Vector2(0, tam.y * faixa[0])
-		r.size = Vector2(tam.x, tam.y * faixa[1])
-		tela.add_child(r)
+## Fundo das capturas: a sala da Fase 1 com as duas gatas, para julgar o contraste de verdade.
+func _cenario(tela: SubViewport) -> void:
+	tela.own_world_3d = true
+	tela.msaa_3d = Viewport.MSAA_4X
+	var mundo := Node3D.new()
+	tela.add_child(mundo)
+	mundo.add_child(load("res://levels/level1_casa_araxa/level1_casa_araxa.tscn").instantiate())
+	for gata: Array in [["ziluzinha", Vector3(3.3, 0.013, 4.75), 1.2], ["bilili", Vector3(3.15, 0.013, 3.85), 0.9]]:
+		var no: Node3D = load("res://characters/%s/%s.glb" % [gata[0], gata[0]]).instantiate()
+		no.position = gata[1]
+		no.rotation.y = gata[2]
+		mundo.add_child(no)
+		var anim: AnimationPlayer = no.find_children("*", "AnimationPlayer", true, false).front()
+		anim.play("idle")
+	var camera := Camera3D.new()
+	camera.fov = 68.0
+	camera.near = 0.03
+	mundo.add_child(camera)
+	camera.look_at_from_position(Vector3(5.75, 1.05, 5.9), Vector3(2.2, 0.75, 4.2))
+	camera.current = true
 
 
-## Junta as capturas em duas colunas, todas com 540 px de altura.
-func _folha(pasta: String, fotos: Array) -> void:
-	var colunas := [0, 0]
-	for i in fotos.size():
-		var f: Image = fotos[i]
-		f.convert(Image.FORMAT_RGBA8)
-		f.resize(int(f.get_width() * 540.0 / f.get_height()), 540, Image.INTERPOLATE_LANCZOS)
-		colunas[i % 2] = maxi(colunas[i % 2], f.get_width())
-	var folha := Image.create_empty(colunas[0] + colunas[1] + 36, ceili(fotos.size() / 2.0) * 552 + 12, false, Image.FORMAT_RGBA8)
-	folha.fill(Color("1d1519"))
-	for i in fotos.size():
-		var x: int = 12 + (i % 2) * (colunas[0] + 12)
-		folha.blit_rect(fotos[i], Rect2i(Vector2i.ZERO, fotos[i].get_size()), Vector2i(x, 12 + floori(i / 2.0) * 552))
-	_ok(folha.save_png(pasta.path_join("folha_ui.png")) == OK, "folha de capturas")
+## Medalhão visível nunca pode sair branco.
+func _confere_bustos(tela: SubViewport, imagem: Image, escala: float, nome: String) -> void:
+	var busto: GDScript = load("res://ui/hud/busto.gd")
+	for no: Node in tela.find_children("*", "Control", true, false):
+		if no.get_script() != busto or not (no as Control).is_visible_in_tree():
+			continue
+		var r: Rect2 = (no as Control).get_global_rect()
+		var meio := Rect2i((r.get_center() - r.size * 0.25) * escala, r.size * 0.5 * escala)
+		var brancos := 0
+		for y in range(meio.position.y, meio.end.y):
+			for x in range(meio.position.x, meio.end.x):
+				var c := imagem.get_pixel(x, y)
+				if c.r > 0.98 and c.g > 0.98 and c.b > 0.98:
+					brancos += 1
+		_ok(brancos < meio.get_area() * 0.25, "retrato de %s visível em %s" % [no.id, nome])

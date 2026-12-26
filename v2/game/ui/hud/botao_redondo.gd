@@ -1,7 +1,9 @@
 extends Control
-## Visual de botão redondo com recarga. Serve ao toque e aos indicadores do PC.
+## Botão tátil com brilho, ícone vetorial e rótulo numa plaquinha. Serve ao toque e ao PC.
+## A recarga escurece o ícone em leque; o rótulo nunca é coberto.
 
 const Kit := preload("res://ui/hud/ui_kit.gd")
+const Icone := preload("res://ui/hud/icone.gd")
 
 var texto := "":
 	set(v):
@@ -11,6 +13,7 @@ var cor := Kit.OURO:
 	set(v):
 		cor = v
 		queue_redraw()
+var icone := Icone.Tipo.PATA
 var apertado := false:
 	set(v):
 		apertado = v
@@ -23,9 +26,10 @@ var recarga := 0.0
 var recarga_total := 0.0
 
 
-func _init(rotulo_texto := "", diametro := 100.0, cor_base := Kit.OURO) -> void:
+func _init(rotulo_texto := "", diametro := 100.0, cor_base := Kit.OURO, desenho := Icone.Tipo.PATA) -> void:
 	texto = rotulo_texto
 	cor = cor_base
+	icone = desenho
 	size = Vector2(diametro, diametro)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_process(false)
@@ -47,34 +51,48 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var r := size.x * 0.5
 	var c := Vector2(r, r + (3.0 if apertado else 0.0))
-	draw_circle(Vector2(r, r + 6), r, Color(0, 0, 0, 0.3), true, -1.0, true)
-	draw_circle(c, r, Kit.TINTA, true, -1.0, true)
-	var base := cor if disponivel else cor.lerp(Color(0.5, 0.5, 0.5), 0.75)
-	draw_circle(c, r - 5, base.darkened(0.25) if apertado else base, true, -1.0, true)
-	draw_arc(c, r - 12, PI * 1.1, PI * 1.6, 20, Color(1, 1, 1, 0.45), 6.0, true)
-	var fonte := Kit.negrito()
+	var base := cor if disponivel else cor.lerp(Color(0.5, 0.47, 0.45), 0.75)
+	if apertado:
+		base = base.darkened(0.18)
+	for i in 4:  # halo
+		draw_circle(c, r + 12 - i * 3, Color(base.lightened(0.45), 0.08), true, -1.0, true)
+	draw_circle(Vector2(r, r + 6), r, Color(0.2, 0.08, 0.02, 0.35), true, -1.0, true)
+	draw_circle(c, r, Kit.OURO_ESCURO, true, -1.0, true)
+	draw_circle(c, r - 2, Kit.OURO_CLARO, true, -1.0, true)
+	draw_circle(c, r - 6, base.darkened(0.22), true, -1.0, true)
+	for i in 4:  # volume: cada passo mais claro e mais alto
+		draw_circle(c - Vector2(0, r * 0.06 * i), r - 8 - r * 0.13 * i, base.lightened(0.07 * i), true, -1.0, true)
+	draw_arc(c, r - 11, PI * 1.15, PI * 1.62, 20, Color(1, 1, 1, 0.55), 4.0, true)
+	var lado := size.x * 0.56
+	Icone.pinta(self, icone, c - Vector2(lado * 0.5, lado * 0.5 + r * 0.17), lado)
 	if recarga > 0.0 and recarga_total > 0.0:
-		var fatia := PackedVector2Array([c])
 		var fim := recarga / recarga_total
-		for i in 33:
-			fatia.append(c + Vector2.from_angle(-PI / 2 - TAU * fim * (1.0 - i / 32.0)) * (r - 5))
 		if fim > 0.005:
-			draw_colored_polygon(fatia, Color(0.1, 0.07, 0.06, 0.66))
-		var n := "%d" % ceili(recarga)
-		var tam := int(size.x * 0.34)
-		var p := Vector2(c.x - r, c.y + tam * 0.6)
-		draw_string_outline(fonte, p, n, HORIZONTAL_ALIGNMENT_CENTER, size.x, tam, 8, Kit.TINTA)
-		draw_string(fonte, p, n, HORIZONTAL_ALIGNMENT_CENTER, size.x, tam, Color.WHITE)
-		_escreve(fonte, texto, Vector2(c.x, c.y - r * 0.45), 14)
-	else:
-		_escreve(fonte, texto, c, maxi(15, int(size.x * 0.17)))
+			var fatia := PackedVector2Array([c])
+			for i in 33:
+				fatia.append(c + Vector2.from_angle(-PI / 2 - TAU * fim * (1.0 - i / 32.0)) * (r - 6))
+			draw_colored_polygon(fatia, Color(0.1, 0.05, 0.03, 0.62))
+		draw_arc(c, r - 4, -PI / 2, -PI / 2 + TAU * (1.0 - fim), 48, Color.WHITE, 5.0, true)
+	_plaquinha(c)
 
 
-## Texto centrado no ponto, quebrando em linhas se for preciso.
-func _escreve(fonte: Font, frase: String, centro: Vector2, corpo: int) -> void:
-	var largura := size.x - 12
-	var quebra := TextServer.BREAK_WORD_BOUND
-	var bloco := fonte.get_multiline_string_size(frase, HORIZONTAL_ALIGNMENT_CENTER, largura, corpo, -1, quebra)
-	var pos := Vector2(centro.x - largura * 0.5, centro.y - bloco.y * 0.5 + fonte.get_ascent(corpo))
-	draw_multiline_string_outline(fonte, pos, frase, HORIZONTAL_ALIGNMENT_CENTER, largura, corpo, -1, 6, Kit.TINTA, quebra)
-	draw_multiline_string(fonte, pos, frase, HORIZONTAL_ALIGNMENT_CENTER, largura, corpo, -1, Color.WHITE, quebra)
+## Onde o rótulo fica, em coordenadas do botão.
+func area_da_plaquinha() -> Rect2:
+	var corpo := _corpo()
+	var largura := Kit.negrito().get_string_size(texto, HORIZONTAL_ALIGNMENT_CENTER, -1, corpo).x + 18.0
+	return Rect2((size.x - largura) * 0.5, size.y - corpo - 8.0, largura, corpo + 10.0)
+
+
+func _corpo() -> int:
+	return maxi(17, int(size.x * 0.15))
+
+
+func _plaquinha(c: Vector2) -> void:
+	var area := area_da_plaquinha()
+	area.position += c - size * 0.5
+	var placa := Kit.liso(Color(0.16, 0.08, 0.05, 0.92), area.size.y * 0.5)
+	placa.border_color = Kit.OURO
+	placa.set_border_width_all(2)
+	draw_style_box(placa, area)
+	draw_string(Kit.negrito(), Vector2(area.position.x, area.position.y + area.size.y * 0.5 + _corpo() * 0.36), texto,
+		HORIZONTAL_ALIGNMENT_CENTER, area.size.x, _corpo(), Kit.CREME)

@@ -5,7 +5,8 @@ signal acao_tocada(acao: StringName, pressionada: bool)
 signal zoomies_acabou
 
 const Kit := preload("res://ui/hud/ui_kit.gd")
-const Peca := preload("res://ui/hud/peca.gd")
+const Moldura := preload("res://ui/hud/moldura.gd")
+const Busto := preload("res://ui/hud/busto.gd")
 const Icone := preload("res://ui/hud/icone.gd")
 const BotaoRedondo := preload("res://ui/hud/botao_redondo.gd")
 const Toque := preload("res://ui/hud/touch_controls.gd")
@@ -28,6 +29,8 @@ var _chefao := false
 
 var _area: Control
 var _cartao: Control
+var _busto: Busto
+var _busto_parceira: Busto
 var _nome: Label
 var _barra_vida: ProgressBar
 var _texto_vida: Label
@@ -52,6 +55,7 @@ var _miado: BotaoRedondo
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(&"hud_gatas")
 	if OS.has_feature("mobile"):
 		toque_ativo = true
 	for id: String in ["ziluzinha", "bilili"]:
@@ -136,6 +140,11 @@ func inicia_recarga(acao: StringName, segundos := -1.0) -> void:
 	toque.visuais[acao].inicia_recarga(segundos)
 
 
+## Some com o HUD inteiro durante o banner e os enquadramentos de cinema.
+func modo_cinema(sim: bool) -> void:
+	_area.visible = not sim
+
+
 ## Libera o topo para a barra do chefão e esconde a caçada.
 func modo_chefao(sim: bool) -> void:
 	_chefao = sim
@@ -161,76 +170,86 @@ func areas() -> Array[Rect2]:
 # ---- montagem ----------------------------------------------------------------
 
 func _cria_cartao() -> void:
-	_cartao = Peca.new()
-	_cartao.size = Vector2(320, 140)
+	_cartao = Moldura.new()
+	_cartao.size = Vector2(330, 138)
 	_area.add_child(_cartao)
-	_cartao.draw.connect(func() -> void:
-		var emocao := "animada" if _zoomies > 0.0 else "neutra"
-		Kit.desenha_retrato(_cartao, Kit.retrato(gata_ativa, emocao), Vector2(60, 66), 46, Kit.COR[gata_ativa]))
-	_nome = _poe(_cartao, Kit.rotulo("", 24, Kit.TINTA, true), Vector2(122, 6))
-	_barra_vida = _poe(_cartao, Kit.barra(Color("d23b45")), Vector2(122, 42), Vector2(182, 30))
-	_texto_vida = Kit.rotulo_solto("", 18)
+	_busto = _poe(_cartao, Busto.new(116, "ziluzinha", true), Vector2(-4, 8))
+	_nome = _poe(_cartao, Kit.rotulo("", 23, Kit.TINTA, true), Vector2(124, 9))
+	_icone_de(_cartao, Icone.Tipo.CORACAO, Vector2(116, 43), 28)
+	_barra_vida = _poe(_cartao, Kit.barra(Color("e4515a")), Vector2(148, 45), Vector2(166, 26))
+	_texto_vida = Kit.rotulo_solto("", 17)
 	_texto_vida.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_texto_vida.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_poe(_barra_vida, _texto_vida, Vector2.ZERO, Vector2(182, 30))
-	_barra_energia = _poe(_cartao, Kit.barra(Color("33a6d6"), 6), Vector2(122, 78), Vector2(182, 16))
+	_poe(_barra_vida, _texto_vida, Vector2.ZERO, Vector2(166, 26))
+	_icone_de(_cartao, Icone.Tipo.PATA, Vector2(118, 74), 26)
+	_barra_energia = _poe(_cartao, Kit.barra(Color("2fa7d8"), 7), Vector2(148, 79), Vector2(166, 16))
 	_pilula = _livre(_cartao)
-	_barra_zoomies = _poe(_pilula, Kit.barra(Color("ff7ab8")), Vector2(122, 101), Vector2(182, 26))
-	_texto_zoomies = Kit.rotulo_solto("", 17)
+	_icone_de(_pilula, Icone.Tipo.CORRIDA, Vector2(116, 102), 28)
+	_barra_zoomies = _poe(_pilula, Kit.barra(Color("f4679f")), Vector2(148, 104), Vector2(166, 22))
+	_texto_zoomies = Kit.rotulo_solto("", 15)
 	_texto_zoomies.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_texto_zoomies.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_poe(_pilula, _texto_zoomies, Vector2(122, 101), Vector2(182, 26))
+	_poe(_pilula, _texto_zoomies, Vector2(148, 104), Vector2(166, 22))
 	_pilula.visible = false
 
 
 func _cria_parceira() -> void:
-	_chip_parceira = Peca.new(Kit.CREME, Color("b9ab9a"))
-	_chip_parceira.size = Vector2(236, 66)
+	_chip_parceira = Moldura.new()
+	_chip_parceira.size = Vector2(256, 74)
 	_area.add_child(_chip_parceira)
-	_chip_parceira.draw.connect(func() -> void:
-		Kit.desenha_retrato(_chip_parceira, Kit.retrato(_parceira, "neutra"), Vector2(34, 32), 22, Kit.COR[_parceira]))
-	_nome_parceira = _poe(_chip_parceira, Kit.rotulo("", 18, Kit.TINTA, true), Vector2(68, 4))
-	_barra_parceira = _poe(_chip_parceira, Kit.barra(Color("d23b45"), 6), Vector2(68, 34), Vector2(108, 16))
+	_busto_parceira = _poe(_chip_parceira, Busto.new(62, "bilili"), Vector2(8, 7))
+	_nome_parceira = _poe(_chip_parceira, Kit.rotulo("", 18, Kit.TINTA, true), Vector2(80, 10))
+	_barra_parceira = _poe(_chip_parceira, Kit.barra(Color("e4515a"), 7), Vector2(80, 44), Vector2(108, 16))
 	var selo := Panel.new()
 	selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	selo.add_theme_stylebox_override("panel", Kit.caixa(Kit.OURO, Kit.TINTA, 3, 10, 0))
-	_poe(_chip_parceira, selo, Vector2(184, 12), Vector2(42, 38))
+	var disco := Kit.liso(Kit.OURO, 23)
+	disco.border_color = Kit.OURO_ESCURO
+	disco.set_border_width_all(3)
+	selo.add_theme_stylebox_override("panel", disco)
+	_poe(_chip_parceira, selo, Vector2(196, 14), Vector2(46, 46))
 	_modo_parceira = Kit.rotulo("IA", 19, Kit.TINTA, true)
 	_modo_parceira.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modo_parceira.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_poe(selo, _modo_parceira, Vector2.ZERO, Vector2(42, 34))
+	_poe(selo, _modo_parceira, Vector2.ZERO, Vector2(46, 46))
 
 
 func _cria_topo() -> void:
-	_chip_tempo = Peca.new()
-	_chip_tempo.size = Vector2(150, 54)
+	_chip_tempo = Moldura.new(Kit.MADEIRA, false, true)
+	_chip_tempo.size = Vector2(160, 62)
 	_area.add_child(_chip_tempo)
-	_poe(_chip_tempo, Icone.new(Icone.Tipo.RELOGIO, 34), Vector2(14, 8))
-	_tempo = _poe(_chip_tempo, Kit.rotulo("", 28, Kit.TINTA, true), Vector2(56, 5))
+	_poe(_chip_tempo, Icone.new(Icone.Tipo.RELOGIO, 36), Vector2(18, 12))
+	_tempo = _poe(_chip_tempo, Kit.rotulo_solto("", 28), Vector2(64, 10))
 
-	_chip_baratas = Peca.new(Kit.CREME, Color("c98a4b"))
-	_chip_baratas.size = Vector2(212, 66)
+	_chip_baratas = Moldura.new(Kit.MADEIRA, false, true)
+	_chip_baratas.size = Vector2(236, 72)
 	_area.add_child(_chip_baratas)
-	_poe(_chip_baratas, Icone.new(Icone.Tipo.BARATA, 46), Vector2(12, 8))
-	_conta = _poe(_chip_baratas, Kit.rotulo("", 36, Kit.TINTA, true), Vector2(66, 4), Vector2(50, 50))
+	var medalha := Panel.new()
+	medalha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	medalha.add_theme_stylebox_override("panel", Kit.liso(Kit.CREME, 26))
+	_poe(_chip_baratas, medalha, Vector2(12, 10), Vector2(52, 52))
+	_icone_de(medalha, Icone.Tipo.BARATA, Vector2(5, 5), 42)
+	_conta = _poe(_chip_baratas, Kit.rotulo_solto("", 34), Vector2(70, 10), Vector2(50, 50))
 	_conta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_poe(_chip_baratas, Kit.rotulo("baratas", 19, Kit.SUAVE), Vector2(124, 17))
+	_poe(_chip_baratas, Kit.rotulo_solto("baratas", 16), Vector2(122, 24))
+	var peixe := Icone.new(Icone.Tipo.PETISCO, 34)
+	peixe.cheio = true
+	_poe(_chip_baratas, peixe, Vector2(190, 19))
 
 	_chip_faro = Panel.new()
 	_chip_faro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_chip_faro.add_theme_stylebox_override("panel", Kit.caixa(Color("2f86b5"), Kit.TINTA, 3, 12, 4))
-	_chip_faro.size = Vector2(212, 40)
+	_chip_faro.add_theme_stylebox_override("panel", Kit.caixa(Color("2b79ae"), Kit.OURO, 3, 14, 4))
+	_chip_faro.size = Vector2(220, 40)
 	_area.add_child(_chip_faro)
-	_texto_faro = Kit.rotulo("", 18, Color.WHITE, true)
+	_texto_faro = Kit.rotulo_solto("", 17)
 	_texto_faro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_texto_faro.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_poe(_chip_faro, _texto_faro, Vector2.ZERO, Vector2(212, 36))
+	_poe(_chip_faro, _texto_faro, Vector2.ZERO, Vector2(220, 36))
 
 
 func _cria_habilidades() -> void:
 	_habilidades = _livre(_area)
-	_especial = BotaoRedondo.new("", 116, Color("7a55b5"))
-	_miado = BotaoRedondo.new("Miar e Faro", 104, Color("2f86b5"))
+	_especial = BotaoRedondo.new("", 116, Color("7d4fc0"), Icone.Tipo.PATA_BRILHO)
+	_miado = BotaoRedondo.new("Miar e Faro", 104, Color("2b86c5"), Icone.Tipo.MIADO)
 	_habilidades.add_child(_miado)
 	_habilidades.add_child(_especial)
 
@@ -244,13 +263,13 @@ func _ajusta() -> void:
 	toque.size = t
 	toque.visible = toque_ativo
 	_habilidades.visible = not toque_ativo
-	_cartao.position = Vector2(16, 20)
-	_chip_parceira.position = Vector2(16, 174)
-	_chip_baratas.position = Vector2(t.x - _chip_baratas.size.x - 16, 20)
-	_chip_faro.position = Vector2(t.x - _chip_faro.size.x - 16, 96)
-	_chip_tempo.position = Vector2(t.x - _chip_tempo.size.x - 16, 20) if _chefao else Vector2((t.x - _chip_tempo.size.x) * 0.5, 20)
-	_especial.position = t - Vector2(116 + 24, 116 + 24)
-	_miado.position = t - Vector2(116 + 24 + 104 + 18, 104 + 24)
+	_cartao.position = Vector2(20, 30)
+	_chip_parceira.position = Vector2(20, 184)
+	_chip_baratas.position = Vector2(t.x - _chip_baratas.size.x - 20, 20)
+	_chip_faro.position = Vector2(t.x - _chip_faro.size.x - 20, 102)
+	_chip_tempo.position = Vector2(t.x - _chip_tempo.size.x - 20, 20) if _chefao else Vector2((t.x - _chip_tempo.size.x) * 0.5, 20)
+	_especial.position = t - Vector2(116 + 40, 116 + 26)
+	_miado.position = t - Vector2(116 + 40 + 104 + 70, 104 + 26)
 
 
 func _atualiza_barras() -> void:
@@ -265,15 +284,15 @@ func _atualiza_barras() -> void:
 	var falta_especial: bool = _energia[gata_ativa] < float(_habilidade("special").energy_cost)
 	_especial.disponivel = not falta_especial
 	toque.visuais[&"special"].disponivel = not falta_especial
-	_cartao.queue_redraw()
-	_chip_parceira.queue_redraw()
+	_busto.mostra(gata_ativa, "animada" if _zoomies > 0.0 else "neutra")
+	_busto_parceira.mostra(_parceira)
 
 
 func _atualiza_zoomies() -> void:
 	_pilula.visible = _zoomies > 0.0
 	_barra_zoomies.value = _zoomies
 	_texto_zoomies.text = "ZOOMIES %ds" % ceili(_zoomies)
-	_cartao.queue_redraw()
+	_busto.mostra(gata_ativa, "animada" if _zoomies > 0.0 else "neutra")
 
 
 func _atualiza_faro() -> void:
@@ -301,6 +320,10 @@ func _habilidade(entrada: String) -> Dictionary:
 			return todas[id]
 	push_error("UI: %s sem habilidade em %s" % [gata_ativa, entrada])
 	return {}
+
+
+static func _icone_de(pai: Node, tipo: Icone.Tipo, pos: Vector2, lado: float) -> void:
+	_poe(pai, Icone.new(tipo, lado), pos)
 
 
 static func _livre(pai: Node) -> Control:

@@ -8,7 +8,7 @@ signal proxima_pedida
 signal repetir_pedido
 
 const Kit := preload("res://ui/hud/ui_kit.gd")
-const Peca := preload("res://ui/hud/peca.gd")
+const Moldura := preload("res://ui/hud/moldura.gd")
 const Icone := preload("res://ui/hud/icone.gd")
 
 const PAINEL := Vector2(820, 636)
@@ -29,7 +29,7 @@ var _anim: Tween
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var fundo := ColorRect.new()
-	fundo.color = Color(0.12, 0.07, 0.11, 0.82)
+	fundo.color = Color(0.16, 0.07, 0.04, 0.68)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fundo)
@@ -126,26 +126,43 @@ func _texto_meta(meta: Dictionary) -> String:
 
 
 func _cria_painel() -> void:
-	_painel = Peca.new()
+	_painel = Moldura.new(Kit.CREME, true)
 	_painel.size = PAINEL
 	add_child(_painel)
-	_titulo = _centro(_painel, Kit.rotulo("", 46, Kit.TINTA, true), Rect2(0, 14, PAINEL.x, 62))
+	var fita := Panel.new()
+	fita.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fita.add_theme_stylebox_override("panel", Kit.caixa(Kit.ROXO_REAL, Kit.OURO, 5, 22, 0))
+	fita.position = Vector2(170, -16)
+	fita.size = Vector2(PAINEL.x - 340, 86)
+	_painel.add_child(fita)
+	_titulo = _centro(fita, Kit.rotulo_solto("", 44, Kit.OURO_CLARO), Rect2(0, 4, PAINEL.x - 340, 70))
 	_fase = _centro(_painel, Kit.rotulo("", 22, Kit.SUAVE), Rect2(0, 78, PAINEL.x, 30))
 	for i in 3:
 		var coluna: Panel = Panel.new()
 		coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		coluna.add_theme_stylebox_override("panel", Kit.caixa(Color("f1e2c8"), Color("a8907c"), 3, 16, 0))
-		coluna.position = Vector2(24 + i * 262, 118)
-		coluna.size = Vector2(248, 260)
+		coluna.add_theme_stylebox_override("panel", Kit.caixa(Color("fbe8c4"), Kit.OURO, 4, 20, 0))
+		coluna.position = Vector2(30 + i * 258, 118)
+		coluna.size = Vector2(244, 260)
 		_painel.add_child(coluna)
-		var icone := Icone.new(Icone.Tipo.PETISCO, 112)
-		icone.position = Vector2(68, 4)
-		icone.pivot_offset = Vector2(56, 56)
+		var medalha := Panel.new()
+		medalha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var disco := Kit.liso(Color("f3d9a4"), 56)
+		disco.border_color = Kit.OURO
+		disco.set_border_width_all(5)
+		disco.shadow_color = Color(Kit.OURO, 0.55)
+		disco.shadow_size = 10
+		medalha.add_theme_stylebox_override("panel", disco)
+		medalha.position = Vector2(66, 8)
+		medalha.size = Vector2(112, 112)
+		coluna.add_child(medalha)
+		var icone := Icone.new(Icone.Tipo.PETISCO, 96)
+		icone.position = Vector2(74, 16)
+		icone.pivot_offset = Vector2(48, 48)
 		coluna.add_child(icone)
-		var nome := _centro(coluna, Kit.rotulo(NOMES[i], 20, Kit.TINTA, true), Rect2(4, 116, 240, 30))
-		var meta := _centro(coluna, Kit.rotulo("", 17, Kit.SUAVE), Rect2(12, 148, 224, 74))
+		var nome := _centro(coluna, Kit.rotulo(NOMES[i], 20, Kit.TINTA, true), Rect2(4, 124, 236, 28))
+		var meta := _centro(coluna, Kit.rotulo("", 17, Kit.SUAVE), Rect2(12, 154, 220, 68))
 		meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var situacao := _centro(coluna, Kit.rotulo("", 17, Kit.SUAVE, true), Rect2(4, 224, 240, 26))
+		var situacao := _centro(coluna, Kit.rotulo("", 17, Kit.SUAVE, true), Rect2(4, 224, 236, 26))
 		_slots.append({"icone": icone, "nome": nome, "meta": meta, "situacao": situacao})
 	_placar = _centro(_painel, Kit.rotulo("", 28, Color("8a4b10"), true), Rect2(0, 386, PAINEL.x, 40))
 	for i in 3:
@@ -167,11 +184,11 @@ func _botao(texto: String, cor: Color, area: Rect2) -> Button:
 	for nome in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(nome, Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.6))
-	b.add_theme_stylebox_override("normal", Kit.caixa(cor))
-	b.add_theme_stylebox_override("hover", Kit.caixa(cor.lightened(0.12)))
-	b.add_theme_stylebox_override("pressed", Kit.caixa(cor.darkened(0.2)))
-	b.add_theme_stylebox_override("disabled", Kit.caixa(cor.lerp(Color(0.5, 0.5, 0.5), 0.6)))
-	var foco := Kit.caixa(Color.TRANSPARENT, Kit.OURO, 5)
+	b.add_theme_stylebox_override("normal", Kit.caixa(cor, Kit.OURO, 4, 22))
+	b.add_theme_stylebox_override("hover", Kit.caixa(cor.lightened(0.12), Kit.OURO_CLARO, 4, 22))
+	b.add_theme_stylebox_override("pressed", Kit.caixa(cor.darkened(0.2), Kit.OURO, 4, 22))
+	b.add_theme_stylebox_override("disabled", Kit.caixa(cor.lerp(Color(0.5, 0.5, 0.5), 0.6), Kit.OURO, 4, 22))
+	var foco := Kit.caixa(Color.TRANSPARENT, Kit.OURO_CLARO, 5, 22)
 	foco.draw_center = false
 	b.add_theme_stylebox_override("focus", foco)
 	b.position = area.position

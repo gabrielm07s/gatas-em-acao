@@ -1,10 +1,14 @@
 extends RefCounted
-## Visual e leitura de dados compartilhados pela UI (estilo pecinha de montar).
+## Visual e leitura de dados compartilhados pela UI (aventura aconchegante).
 
 const CREME := Color("fff6e6")
 const TINTA := Color("3b2a22")
 const SUAVE := Color("7a6357")
-const OURO := Color("e8a21c")
+const OURO := Color("eeac2c")
+const OURO_CLARO := Color("ffdb7a")
+const OURO_ESCURO := Color("8f5a12")
+const MADEIRA := Color("8a5530")
+const ROXO_REAL := Color("3f1c63")
 const BRASA := Color("b4232f")
 const COR := {"ziluzinha": Color("7a55b5"), "bilili": Color("e0507f"), "dona_baratona": Color("8a1f6b")}
 
@@ -41,8 +45,13 @@ static func gata(id: String) -> Dictionary:
 
 static func retrato(id: String, emocao: String) -> Texture2D:
 	var chave := id + "_" + emocao
-	if not _retratos.has(chave):  # quem desenha por draw_* não segura a textura: sem cache ela sai branca
-		_retratos[chave] = load("res://portraits/retrato_%s.webp" % chave)
+	if not _retratos.has(chave):
+		# mipmaps feitos aqui: o medalhão é bem menor que os 512 px do retrato
+		var imagem: Image = (load("res://portraits/retrato_%s.webp" % chave) as Texture2D).get_image()
+		if imagem.is_compressed():
+			imagem.decompress()
+		imagem.generate_mipmaps()
+		_retratos[chave] = ImageTexture.create_from_image(imagem)
 	return _retratos[chave]
 
 
@@ -93,38 +102,32 @@ static func tempo(segundos: float) -> String:
 	return "%d:%02d" % [floori(s / 60.0), s % 60]
 
 
-## Retrato recortado em círculo com aro da cor da personagem.
-static func desenha_retrato(no: CanvasItem, textura: Texture2D, centro: Vector2, raio: float, cor: Color) -> void:
-	no.draw_circle(centro + Vector2(0, 3), raio + 5, Color(0, 0, 0, 0.28), true, -1.0, true)
-	no.draw_circle(centro, raio + 5, TINTA, true, -1.0, true)
-	no.draw_circle(centro, raio + 2, cor, true, -1.0, true)
-	if textura == null:
-		return
-	var pontos := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	for i in 48:
-		var d := Vector2.from_angle(TAU * i / 48.0)
-		pontos.append(centro + d * raio)
-		uvs.append(Vector2(0.5, 0.5) + d * 0.5)
-	no.draw_colored_polygon(pontos, Color.WHITE, uvs, textura)
-
-
-## Barra de valor arredondada, sem o texto de porcentagem.
-static func barra(cor: Color, raio := 8) -> ProgressBar:
+## Barra de valor luminosa, sem o texto de porcentagem.
+static func barra(cor: Color, raio := 9) -> ProgressBar:
 	var b := ProgressBar.new()
 	b.show_percentage = false
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = TINTA
-	fundo.set_corner_radius_all(raio)
-	var frente := StyleBoxFlat.new()
-	frente.bg_color = cor
-	frente.set_corner_radius_all(raio)
-	frente.set_border_width_all(3)
-	frente.border_color = TINTA
+	var fundo := liso(Color("2e1c14"), raio)
+	fundo.border_color = OURO_ESCURO
+	fundo.set_border_width_all(2)
+	var frente := liso(cor, raio)
+	frente.set_border_width_all(2)
+	frente.border_width_top = 5
+	frente.border_color = cor.lightened(0.28)
+	frente.shadow_color = Color(cor, 0.55)
+	frente.shadow_size = 5
 	b.add_theme_stylebox_override("background", fundo)
 	b.add_theme_stylebox_override("fill", frente)
 	return b
+
+
+## Retângulo arredondado sem borda.
+static func liso(cor: Color, raio: float) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = cor
+	s.set_corner_radius_all(maxi(0, int(raio)))
+	s.corner_detail = 10
+	return s
 
 
 ## Margens do entalhe/cantos do celular, em pixels lógicos: x = esquerda, y = direita.

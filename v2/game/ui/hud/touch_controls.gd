@@ -6,15 +6,18 @@ signal acao_tocada(acao: StringName, pressionada: bool)
 
 const Kit := preload("res://ui/hud/ui_kit.gd")
 const BotaoRedondo := preload("res://ui/hud/botao_redondo.gd")
+const Icone := preload("res://ui/hud/icone.gd")
+const Anel := preload("res://ui/hud/anel.gd")
 const MOVIMENTO := [&"move_left", &"move_right", &"move_forward", &"move_back"]
-## ação: [rótulo, diâmetro, centro medido do canto inferior direito, cor]
+## ação: [rótulo, diâmetro, centro medido do canto inferior direito, cor, ícone]
+## Ataque, Especial e Miar ficam num arco em volta do Pular, ao alcance do polegar.
 const BOTOES := {
-	&"jump": ["Pular", 150.0, Vector2(112, 118), Color("3f9e5a")],
-	&"attack": ["Ataque", 124.0, Vector2(272, 90), Color("d0562f")],
-	&"special": ["Especial", 112.0, Vector2(252, 242), Color("7a55b5")],
-	&"meow": ["Miar", 104.0, Vector2(100, 286), Color("2f86b5")],
-	&"swap": ["Trocar Gata", 104.0, Vector2(96, 410), Color("c78a14")],
-	&"interact": ["Usar", 96.0, Vector2(382, 196), Color("7a6357")],
+	&"jump": ["Pular", 150.0, Vector2(112, 118), Color("3f9e4d"), Icone.Tipo.PULO],
+	&"attack": ["Ataque", 124.0, Vector2(297, 108), Color("dc5a2b"), Icone.Tipo.GARRAS],
+	&"special": ["Especial", 112.0, Vector2(243, 249), Color("7d4fc0"), Icone.Tipo.PATA_BRILHO],
+	&"meow": ["Miar", 108.0, Vector2(108, 305), Color("2b86c5"), Icone.Tipo.MIADO],
+	&"swap": ["Trocar Gata", 104.0, Vector2(104, 436), Color("d79b1e"), Icone.Tipo.TROCA],
+	&"interact": ["Usar", 96.0, Vector2(232, 385), Color("8a6a4f"), Icone.Tipo.PATA],
 }
 
 var joystick: VirtualJoystick
@@ -37,8 +40,8 @@ func _ready() -> void:
 	joystick.action_up = &"move_forward"
 	joystick.action_down = &"move_back"
 	for estado in ["normal", "pressed"]:
-		joystick.add_theme_stylebox_override(estado + "_joystick", _disco(Color(0.23, 0.16, 0.13, 0.42), Color(1, 0.96, 0.9, 0.8)))
-		joystick.add_theme_stylebox_override(estado + "_tip", _disco(Kit.CREME, Kit.TINTA))
+		joystick.add_theme_stylebox_override(estado + "_joystick", Anel.new())
+		joystick.add_theme_stylebox_override(estado + "_tip", Anel.new(true))
 	add_child(joystick)
 	for acao: StringName in BOTOES:
 		var ficha: Array = BOTOES[acao]
@@ -48,7 +51,7 @@ func _ready() -> void:
 		botao.shape = forma
 		botao.shape_visible = false
 		botao.action = acao
-		var visual := BotaoRedondo.new(ficha[0], ficha[1], ficha[3])
+		var visual := BotaoRedondo.new(ficha[0], ficha[1], ficha[3], ficha[4])
 		visual.position = -visual.size * 0.5
 		botao.add_child(visual)
 		botao.pressed.connect(_toque.bind(acao, true))
@@ -89,12 +92,3 @@ func _ajusta() -> void:
 	for acao: StringName in _botoes:
 		_botoes[acao].position = size - (BOTOES[acao][2] as Vector2)
 
-
-func _disco(fundo: Color, borda: Color) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fundo
-	s.border_color = borda
-	s.set_border_width_all(5)
-	s.set_corner_radius_all(200)
-	s.corner_detail = 24
-	return s

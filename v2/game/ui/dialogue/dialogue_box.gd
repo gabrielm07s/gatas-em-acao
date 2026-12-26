@@ -8,20 +8,14 @@ signal terminada(id: String)
 signal pulada(id: String)
 
 const Kit := preload("res://ui/hud/ui_kit.gd")
-const Peca := preload("res://ui/hud/peca.gd")
+const Moldura := preload("res://ui/hud/moldura.gd")
 
 const LETRAS_POR_SEGUNDO := 45.0
 const SEGURAR_PARA_PULAR := 1.0
-const BALAO := Vector2(600, 132)
-const BALAO_TOPO := 150.0  # abaixo do cronômetro e da barra do chefão
+const BALAO := Vector2(560, 112)
+const BUSTO := 164.0  # no banter o busto salta por cima da moldura
 const CAIXA_ALTURA := 196.0
 const RETRATO := 330.0
-
-@export var falas_no_topo := false:
-	set(v):
-		falas_no_topo = v
-		if is_node_ready():
-			_ajusta()
 
 var modo := ""
 var _id := ""
@@ -35,6 +29,8 @@ var _segurado := 0.0
 var _ultimo_bark: Dictionary = {}  # grupo -> variante
 
 var _balao: Control
+var _balao_retrato: TextureRect
+var _balao_placa: PanelContainer
 var _balao_nome: Label
 var _balao_texto: Label
 var _cena: Control
@@ -53,8 +49,6 @@ var _anim: Tween
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if OS.has_feature("mobile"):
-		falas_no_topo = true
 	_cria_balao()
 	_cria_cena()
 	resized.connect(_ajusta)
@@ -142,7 +136,7 @@ func pular() -> void:
 func areas() -> Array[Rect2]:
 	var lista: Array[Rect2] = []
 	if _balao.visible:
-		lista.append(_balao.get_global_rect())
+		lista.append_array([_balao.get_global_rect(), _balao_retrato.get_global_rect(), _balao_placa.get_global_rect()])
 	if _cena.visible:
 		lista.append(_caixa.get_global_rect())
 	return lista
@@ -188,19 +182,20 @@ func _mostra(i: int) -> void:
 	_emocao = linha.emotion
 	_letras = 0.0
 	_espera = 1.2 + 0.035 * String(linha.text).length()
-	var textura := load("res://portraits/%s_%s.webp" % [_falante.portrait_set, _emocao]) as Texture2D
+	var textura := Kit.retrato(String(_falante.portrait_set).trim_prefix("retrato_"), _emocao)
 	var cor: Color = Kit.COR[_falante.id]
+	var placa := Kit.caixa(cor, Kit.OURO, 4, 16, 6)
+	placa.content_margin_left = 18
+	placa.content_margin_right = 18
 	if modo == "banter":
+		_balao_retrato.texture = textura
 		_balao_nome.text = _falante.name
-		_balao_nome.add_theme_color_override("font_color", cor)
-		_balao.cor_pino = cor
-		_balao.add_theme_stylebox_override("panel", Kit.caixa(Kit.CREME, cor, 5))
-		_balao.set_meta("textura", textura)
+		_balao_placa.add_theme_stylebox_override("panel", placa)
+		_balao_placa.reset_size()
 	else:
 		_retrato.texture = textura
 		_placa_nome.text = _falante.name
-		_placa.add_theme_stylebox_override("panel", Kit.caixa(cor, Kit.TINTA, 4, 14, 8))
-		_caixa.cor_pino = cor
+		_placa.add_theme_stylebox_override("panel", placa)
 	var alvo := _rotulo_ativo()
 	alvo.text = linha.text
 	alvo.visible_characters = 0
@@ -274,16 +269,29 @@ func _input(event: InputEvent) -> void:
 
 
 func _cria_balao() -> void:
-	_balao = Peca.new()
+	_balao = Moldura.new(Kit.CREME, true)
 	_balao.size = BALAO
 	add_child(_balao)
-	_balao.draw.connect(func() -> void:
-		var x := 60.0 if _falante.get("side") == "esquerda" else BALAO.x - 60.0
-		Kit.desenha_retrato(_balao, _balao.get_meta("textura", null), Vector2(x, 66), 44, Kit.COR.get(_falante.get("id"), Kit.OURO)))
-	_balao_nome = Kit.rotulo("", 21, Kit.TINTA, true)
-	_balao.add_child(_balao_nome)
-	_balao_texto = _fala(21)
+	_balao_texto = _fala(19)
+	_balao_texto.add_theme_constant_override("line_spacing", 0)
 	_balao.add_child(_balao_texto)
+	_balao_retrato = _busto(BUSTO)
+	_balao.add_child(_balao_retrato)
+	_balao_placa = PanelContainer.new()
+	_balao_placa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_balao.add_child(_balao_placa)
+	_balao_nome = Kit.rotulo_solto("", 19)
+	_balao_placa.add_child(_balao_nome)
+
+
+func _busto(lado: float) -> TextureRect:
+	var t := TextureRect.new()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	t.size = Vector2(lado, lado)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
 
 
 func _cria_cena() -> void:
@@ -297,7 +305,7 @@ func _cria_cena() -> void:
 		faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_cena.add_child(faixa)
 		_faixas.append(faixa)
-	_caixa = Peca.new()
+	_caixa = Moldura.new(Kit.CREME, true)
 	_cena.add_child(_caixa)
 	_texto = _fala(31)
 	_caixa.add_child(_texto)
@@ -307,16 +315,12 @@ func _cria_cena() -> void:
 	_barra_pular.max_value = 1.0
 	_barra_pular.step = 0.0
 	_caixa.add_child(_barra_pular)
-	_retrato = TextureRect.new()
-	_retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_retrato.size = Vector2(RETRATO, RETRATO)
-	_retrato.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_retrato = _busto(RETRATO)
 	_cena.add_child(_retrato)
 	_placa = PanelContainer.new()
 	_placa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cena.add_child(_placa)
-	_placa_nome = Kit.rotulo("", 27, Color.WHITE, true)
+	_placa_nome = Kit.rotulo_solto("", 26)
 	_placa_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_placa.add_child(_placa_nome)
 
@@ -336,11 +340,11 @@ func _ajusta() -> void:
 	var largura := size.x - margem.x - margem.y
 	var esquerda: bool = _falante.get("side", "esquerda") == "esquerda"
 
-	_balao.position = Vector2(margem.x + (largura - BALAO.x) * 0.5, BALAO_TOPO if falas_no_topo else size.y - BALAO.y - 20)
-	var x_texto := 122.0 if esquerda else 20.0
-	_balao_nome.position = Vector2(x_texto, 7)
-	_balao_texto.position = Vector2(x_texto, 36)
-	_balao_texto.size = Vector2(BALAO.x - 142, 88)
+	_balao.position = Vector2(margem.x + (largura - BALAO.x) * 0.5, size.y - BALAO.y - 14)
+	_balao_retrato.position = Vector2(10.0 if esquerda else BALAO.x - BUSTO - 10.0, BALAO.y - BUSTO - 10.0)
+	_balao_placa.position = Vector2(BUSTO if esquerda else BALAO.x - BUSTO - _balao_placa.size.x, -22)
+	_balao_texto.position = Vector2(BUSTO - 10.0 if esquerda else 16.0, 13)
+	_balao_texto.size = Vector2(BALAO.x - BUSTO - 6.0, 92)
 	_balao.queue_redraw()
 
 	_faixas[0].position = Vector2.ZERO
