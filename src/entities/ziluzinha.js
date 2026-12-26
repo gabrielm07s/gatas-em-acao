@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import { CatRig } from './catRig.js';
 import { PI, TAU, abs, clamp, cos, damp, lerp, max, sin, ss } from '../core/math.js';
 
 /**
@@ -51,116 +51,20 @@ export const ZILUZINHA_STATS = {
 export const COELHO_KICKS = 7;
 export const COELHO_STEP = 0.092;
 
-const NODE_NAMES = [
-  'root',
-  'body',
-  'head',
-  'ear_l',
-  'ear_r',
-  'tail_base',
-  'tail_mid',
-  'tail_tip',
-  'paw_fl',
-  'paw_fr',
-  'paw_bl',
-  'paw_br'
-];
+const MUTE_POSES = ['bote', 'coelho', 'solta', 'win', 'faint'];
 
-export class ZiluzinhaEntity {
-  constructor(modelClone) {
-    this.id = 'zilu';
-    this.stats = ZILUZINHA_STATS;
-    this.root = new THREE.Group();
-    this.root.name = 'ziluzinha_entity';
-    this.tilt = new THREE.Group();
-    this.inner = new THREE.Group();
-    this.root.add(this.tilt);
-    this.tilt.add(this.inner);
-
-    this.pivY = 0.2;
-    this.inner.position.y = -this.pivY;
-    this.tilt.position.y = this.pivY;
-
-    this.nodes = {};
-    this.restPos = {};
-    this.restRot = {};
-
-    this.setModel(modelClone);
-    this.resetAnimState();
-  }
-
-  setModel(modelClone) {
-    while (this.inner.children.length) this.inner.remove(this.inner.children[0]);
-    this.model = modelClone;
-    this.inner.add(modelClone);
-
-    this.nodes = {};
-    this.restPos = {};
-    this.restRot = {};
-    for (const name of NODE_NAMES) {
-      const node = modelClone.getObjectByName(name);
-      if (node) {
-        this.nodes[name] = node;
-        this.restPos[name] = node.position.clone();
-        this.restRot[name] = node.rotation.clone();
-      }
-    }
-  }
-
-  resetAnimState() {
-    this.phase = 0;
-    this.visY = 0;
-    this.roll = 0;
-    this.pitch = 0;
-    this.sq = 1;
-    this.sqv = 0;
-    this.tailX = [0, 0, 0];
-    this.tailY = [0, 0, 0];
-    this.tailZ = [0, 0, 0];
-    this.lastYaw = 0;
-    this.stepIdx = -1;
-  }
-
-  triggerLandBounce(strength) {
-    this.sqv -= strength * 2.8;
-  }
-
-  triggerSelectPop() {
-    this.sq = 0.72;
-    this.sqv = 2.6;
-  }
-
-  _setRot(name, rx, ry, rz) {
-    const n = this.nodes[name];
-    if (!n) return;
-    const r = this.restRot[name];
-    n.rotation.set(r.x + rx, r.y + ry, r.z + rz);
-  }
-
-  _setPos(name, dx, dy, dz) {
-    const n = this.nodes[name];
-    if (!n) return;
-    const p = this.restPos[name];
-    n.position.set(p.x + dx, p.y + dy, p.z + dz);
+export class ZiluzinhaEntity extends CatRig {
+  constructor(model) {
+    super(model, ZILUZINHA_STATS, 0.204);
   }
 
   update(dt, me, clock, mode, audio, G) {
     const a = me.act;
     const t = me.at;
-    const sp = me.sp || 0;
-    const w = me.on && !a ? clamp(sp / 2.6) : 0;
-    const run = clamp((sp - 2.6) / 2.2);
+    this.beginPose(dt, me, mode, audio);
+    const w = this.walk,
+      run = this.gallop;
 
-    this.phase += dt * lerp(2.0, 5.2, clamp(sp / 5.2)) * (w > 0.05 ? 1 : 0);
-    if (w > 0.15 && mode === 'play') {
-      const si = Math.floor(this.phase * 2);
-      if (si !== this.stepIdx) {
-        this.stepIdx = si;
-        audio?.step(me.surf, 'zilu');
-      }
-    }
-
-    const dtSafe = max(dt, 0.004);
     const sub = max(1, Math.ceil(dt / 0.008));
     const h = dt / sub;
     for (let i = 0; i < sub; i++) {
@@ -185,17 +89,23 @@ export class ZiluzinhaEntity {
     let tailWagAmp = 0.18;
     let tailWagFreq = 2.4;
 
-    let flX = 0, frX = 0, blX = 0, brX = 0;
-    let flZ = 0, frZ = 0, blZ = 0, brZ = 0;
+    let flX = 0,
+      frX = 0,
+      blX = 0,
+      brX = 0;
+    let flZ = 0,
+      frZ = 0,
+      blZ = 0,
+      brZ = 0;
 
     if (w > 0.02) {
       const p = this.phase * TAU;
       const stride = lerp(0.55, 0.98, run) * w;
-      flX = sin(p) * stride;
-      frX = sin(p + (run > 0.35 ? 0.55 : PI)) * stride;
-      blX = sin(p + PI + (run > 0.35 ? 0.4 : 0.15)) * stride;
-      brX = sin(p + (run > 0.35 ? PI + 0.95 : 0.15)) * stride;
-      bodyY = abs(sin(p)) * 0.022 * w;
+      flX = sin(this.pawPhase[0]) * stride;
+      frX = sin(this.pawPhase[1]) * stride;
+      blX = sin(this.pawPhase[2]) * stride;
+      brX = sin(this.pawPhase[3]) * stride;
+      bodyY = (abs(sin(p)) * 0.014 - 0.013) * w;
       bodyPit = sin(p * 2) * 0.075 * w;
       bodyRoll = cos(p) * 0.045 * w;
       headPit = -bodyPit * 0.6;
@@ -244,28 +154,28 @@ export class ZiluzinhaEntity {
     } else if (a === 'coelho') {
       // Signature Coelhinho: rolls belly-up facing camera, front paws hug roach,
       // hind paws unleash rapid alternating bunny-kicks!
-      rollT = (me.rs || 1) * 2.3;
-      const k = (max(0, t - 0.12) / COELHO_STEP) * PI;
+      rollT = (me.rs || 1) * 2.73;
+      const k = (max(0, t - 0.17) / COELHO_STEP) * PI;
       const z = ss(0.05, 0.17, t);
       bodyY = -0.02 + 0.008 * sin(k);
-      bodyPit = 0.35;
+      bodyPit = 0.16;
       bodyYaw = 0.11 * sin(k) * z;
       bodyRoll = 0.08 * sin(k * 0.5);
-      headPit = 0.45 + 0.06 * sin(k * 0.5);
+      headPit = 0.66 + 0.06 * sin(k * 0.5);
       headYaw = -0.18 * (me.rs || 1);
       earBack = 0.78;
       // Front paws clutching the cockroach to chest
-      flX = -1.15 + 0.16 * sin(k * 1.5);
-      frX = -1.15 - 0.16 * sin(k * 1.5);
-      flZ = -0.38;
-      frZ = 0.38;
+      flX = 0.26 + 0.09 * sin(k * 1.5);
+      frX = 0.26 - 0.09 * sin(k * 1.5);
+      flZ = -0.17;
+      frZ = 0.17;
       // Hind paws rapid alternating bunny kicks!
       blX = lerp(-1.18, 0.62, 0.5 + 0.5 * cos(k));
-      brX = lerp(-1.18, 0.62, 0.5 + 0.5 * cos(k + PI * 0.85));
+      brX = lerp(-1.18, 0.62, 0.5 + 0.5 * cos(k + PI));
       blZ = 0.12;
       brZ = -0.12;
-      tailRaise = 0.35;
-      tailWagAmp = 0.4;
+      tailRaise = -0.75;
+      tailWagAmp = 0.24;
       tailWagFreq = 12;
     } else if (a === 'solta') {
       rollT = (me.rs || 1) * TAU;
@@ -318,12 +228,12 @@ export class ZiluzinhaEntity {
       headRoll = 0.07 * look;
       earBack = -0.08;
       // Front paws tucked underneath chest, hind paws folded neatly
-      flX = 1.15;
-      frX = 1.15;
+      flX = 0.78;
+      frX = 0.78;
       flZ = -0.22;
       frZ = 0.22;
-      blX = -0.95;
-      brX = -0.95;
+      blX = -0.75;
+      brX = -0.75;
       blZ = 0.14;
       brZ = -0.14;
     } else if (mode === 'title' && !a) {
@@ -339,82 +249,56 @@ export class ZiluzinhaEntity {
       brX = -0.78;
     }
 
-    if (me.meow > 0.12 && !['bote', 'coelho', 'solta', 'win', 'faint'].includes(a)) {
+    if (me.meow > 0.12 && !MUTE_POSES.includes(a)) {
       const mk = sin(PI * clamp((0.95 - me.meow) / 0.83));
       headPit -= 0.34 * mk;
       tailRaise += 0.5 * mk;
     }
 
-    if (a !== 'coelho' && a !== 'solta' && abs(this.roll) > PI) {
+    if (a !== 'coelho' && a !== 'solta' && a !== 'bote' && abs(this.roll) > PI) {
       this.roll -= Math.sign(this.roll) * TAU;
     }
-    this.roll = damp(this.roll, rollT, a === 'coelho' ? 16 : a === 'solta' ? 17 : rollT ? 7 : 12, dt);
+    this.roll = damp(
+      this.roll,
+      rollT,
+      a === 'coelho' ? 16 : a === 'solta' ? 21 : a === 'bote' ? 26 : rollT ? 7 : 12,
+      dt
+    );
     this.pitch = damp(this.pitch, tiltPit, 15, dt);
 
+    const chew = me.chew > 0 && !a ? ss(0, 0.18, me.chew) : 0;
+    bodyY -= 0.019 * chew;
+    headPit += chew * (0.43 + 0.095 * sin(clock * 26));
+    headRoll += 0.042 * chew * cos(clock * 26);
+    bodyPit += 0.06 * this.crouch;
+    bodyYaw += this.turn * 0.14;
+    headYaw += this.turn * 0.23;
     this._setPos('body', 0, bodyY, 0);
     this._setRot('body', bodyPit, bodyYaw, bodyRoll);
+    const bite = a === 'eat' ? ss(0, 0.26, t) * (1 - ss(1.18, 1.39, t)) : chew;
+    this._setPos(
+      'head',
+      0,
+      -bite * (0.041 + 0.008 * sin(clock * 28)) - (a === 'coelho' ? 0.039 : 0),
+      bite * 0.016
+    );
     this._setRot('head', headPit, headYaw, headRoll);
 
     const earTwitch = ss(0.985, 1, sin(clock * 1.9)) * sin(clock * 60) * 0.15;
     this._setRot('ear_l', -earBack * 0.45, earBack * 0.35 + earTwitch, -earBack * 0.3);
-    this._setRot('ear_r', -earBack * 0.45, -earBack * 0.35, earBack * 0.3);
+    this._setRot(
+      'ear_r',
+      -earBack * 0.45,
+      -earBack * 0.33 + 0.12 * ss(0.965, 1, cos(clock * 1.19)) * sin(clock * 53),
+      earBack * 0.3
+    );
 
     this._setRot('paw_fl', flX, 0, flZ);
     this._setRot('paw_fr', frX, 0, frZ);
     this._setRot('paw_bl', blX, 0, blZ);
     this._setRot('paw_br', brX, 0, brZ);
 
-    // 3-segment fluffy tail (curls neatly around body in pãozinho / title pose)
-    const dYaw = clamp((me.yaw - this.lastYaw) / dtSafe, -12, 12);
-    this.lastYaw = me.yaw;
-    const tailNodes = ['tail_base', 'tail_mid', 'tail_tip'];
-    const curlTargetY = [0.78, 0.92, 0.85];
-    const curlTargetX = [-0.45, -0.18, 0.08];
-    const curlTargetZ = [-0.2, -0.15, -0.05];
-
-    for (let i = 0; i < 3; i++) {
-      const q = clock * tailWagFreq - i * 0.65;
-      let tx = i === 0 ? tailRaise : 0.14 + 0.06 * sin(q * 1.2);
-      let ty = tailWagAmp * sin(q) * (0.65 + i * 0.42) - dYaw * 0.032 * (i + 1);
-      let tz = 0;
-      if (tailCurl > 0.01) {
-        const tipFlick = i === 2 ? 0.16 * max(0, sin(clock * 0.7)) * sin(clock * 2.2) : 0;
-        tx = lerp(tx, curlTargetX[i], tailCurl);
-        ty = lerp(ty, curlTargetY[i] + tipFlick, tailCurl);
-        tz = lerp(tz, curlTargetZ[i], tailCurl);
-      }
-      const rate = lerp(19, 10, i / 2);
-      this.tailX[i] = damp(this.tailX[i], tx, rate, dt);
-      this.tailY[i] = damp(this.tailY[i], ty, rate, dt);
-      this.tailZ[i] = damp(this.tailZ[i], tz, rate, dt);
-      this._setRot(tailNodes[i], this.tailX[i], this.tailY[i], this.tailZ[i]);
-    }
-
-    if (me.on && abs(me.p.y - this.visY) < 0.3) this.visY = damp(this.visY, me.p.y, 18, dt);
-    else this.visY = me.p.y;
-
-    this.root.position.set(me.p.x, this.visY, me.p.z);
-    this.root.rotation.y = me.yaw;
-
-    const q = this.sq;
-    const rollLift = abs(sin(this.roll)) * 0.038 + max(0, -cos(this.roll)) * 0.05;
-    this.tilt.scale.set(1 + (1 - q) * 0.45, q, 1 + (1 - q) * 0.4);
-    this.tilt.position.y = this.pivY * q + rollLift;
-    this.tilt.rotation.set(this.pitch, 0, this.roll);
-
-    if (G && G.uCat) {
-      this.root.updateMatrixWorld(true);
-      const U = G.uCat.value;
-      const wp = new THREE.Vector3();
-      const setSphere = (idx, nodeName, r) => {
-        const nd = this.nodes[nodeName] || this.root;
-        nd.getWorldPosition(wp);
-        U[idx].set(wp.x, wp.y - 0.02, wp.z, r);
-      };
-      setSphere(0, 'body', 0.1);
-      setSphere(1, 'head', 0.075);
-      setSphere(2, 'tail_base', 0.075);
-      setSphere(3, 'tail_mid', 0.065);
-    }
+    this.tail(dt, me, clock, tailRaise, tailWagAmp, tailWagFreq, tailCurl);
+    this.finishPose(dt, me, clock, mode, G);
   }
 }

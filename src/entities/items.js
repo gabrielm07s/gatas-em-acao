@@ -1,3 +1,4 @@
+import { RigBatch } from '../core/instances.js';
 import * as THREE from 'three';
 import { V, abs, hypot, sin } from '../core/math.js';
 
@@ -21,6 +22,7 @@ export class ItemManager {
     this.litterModel = null;
     this.litterScoop = null;
     this.litterScoopBase = null;
+    this.digAction = { k: 'dig', t: 'Usar a caixinha de areia' };
   }
 
   build(levelConfig, tier = 'high') {
@@ -63,19 +65,23 @@ export class ItemManager {
       });
     }
 
+    for (const b of this.bowls) b.action = { k: 'eat', t: 'Comer ração', b };
+
     // 3. Collectible Treats (petisco.glb)
     this.treats = [];
+    this.batch = new RigBatch(this.group, treats.length);
     for (const [x, y, z] of treats || []) {
       const { scene: model } = this.modelLoader.cloneInstance('petisco', tier);
       model.scale.setScalar(1.05);
       model.position.set(x, y + 0.08, z);
-      this.group.add(model);
       this.treats.push({
+        parts: this.batch.bind(model),
         p: V(x, y, z),
         m: model,
         on: true
       });
     }
+    this.batch.setLOD(this.modelLoader, 'petisco', tier);
   }
 
   swapQuality(tier) {
@@ -103,17 +109,28 @@ export class ItemManager {
       if (b.foodNode) b.foodNode.visible = b.t <= 0;
     }
 
+    this.batch.dispose();
     for (const t of this.treats) {
       const wasVis = t.m.visible;
       const prevPos = t.m.position.clone();
-      this.group.remove(t.m);
       const { scene: model } = this.modelLoader.cloneInstance('petisco', tier);
       model.scale.setScalar(1.05);
       model.position.copy(prevPos);
       model.visible = wasVis;
-      this.group.add(model);
+      t.parts = this.batch.bind(model);
       t.m = model;
     }
+    this.batch.setLOD(this.modelLoader, 'petisco', tier);
+  }
+
+  updateVisuals(view) {
+    for (const t of this.treats) {
+      t.drawn = t.on && t.m.visible && view.sees(t.m.position, 0.12, 0.03);
+      if (t.drawn) this.batch.add(t.m, t.parts, 0, t.m.position.distanceToSquared(view.origin));
+    }
+    this.batch.flush();
+    for (const b of this.bowls) b.model.visible = view.sees(b.model.position, 0.16, 0.04);
+    if (this.litterModel) this.litterModel.visible = view.sees(this.litterModel.position, 0.42, 0.09);
   }
 
   resetForGame() {
@@ -140,11 +157,11 @@ export class ItemManager {
       abs(me.p.y - this.litter.y) < 0.35 &&
       hypot(me.p.x - this.litter.x, me.p.z - this.litter.z) < 0.65
     ) {
-      return litterCd > 0 ? null : { k: 'dig', t: 'Usar a caixinha de areia' };
+      return litterCd > 0 ? null : this.digAction;
     }
     for (const b of this.bowls) {
       if (b.t <= 0 && abs(me.p.y - b.y) < 0.25 && hypot(me.p.x - b.x, me.p.z - b.z) < 0.52) {
-        return { k: 'eat', t: 'Comer ração', b };
+        return b.action;
       }
     }
     return null;
@@ -197,6 +214,7 @@ export class ItemManager {
   }
 
   dispose() {
+    this.batch?.dispose();
     while (this.group.children.length) this.group.remove(this.group.children[0]);
     this.bowls = [];
     this.treats = [];

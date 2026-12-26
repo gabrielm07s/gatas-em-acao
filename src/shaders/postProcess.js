@@ -5,6 +5,7 @@ export class PostProcessor {
   constructor(renderer) {
     this.renderer = renderer;
     this.shock = [0, 1].map(() => ({ p: new THREE.Vector3(0, -9, 0), t: 1 }));
+    this.projected = new THREE.Vector3();
     this.hurt = 0;
     this.zoom = 0;
 
@@ -35,7 +36,7 @@ export class PostProcessor {
       return r;
     };
 
-    this.rt = mkRt({ samples: 4 });
+    this.rt = mkRt({ samples: 2 });
     this.a = mkRt({ depthBuffer: false });
     this.b = mkRt({ depthBuffer: false });
 
@@ -43,8 +44,16 @@ export class PostProcessor {
       'uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i%2,i/2)*2.-1.;vec3 s=min(texture2D(t,u+o*px).rgb,vec3(12.));c+=s/(1.+max(s.r,max(s.g,s.b))*.25);}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.78,1.95,l),1.);}',
       { t: { value: null }, px: { value: new THREE.Vector2() } }
     );
+    // Amostras bilineares combinadas para o halo suave em 1/4 da resolução.
     this.blur = mk(
-      'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,u).rgb*.2;for(int i=1;i<5;i++){float w=.2*exp(-float(i*i)*.09);c+=(texture2D(t,u+d*float(i)).rgb+texture2D(t,u-d*float(i)).rgb)*w;}gl_FragColor=vec4(c*.72,1.);}',
+      `uniform sampler2D t;
+      uniform vec2 d;
+      void main(){
+        vec3 c=texture2D(t,u).rgb*.227027;
+        c+=(texture2D(t,u+d*1.384615).rgb+texture2D(t,u-d*1.384615).rgb)*.316216;
+        c+=(texture2D(t,u+d*3.230769).rgb+texture2D(t,u-d*3.230769).rgb)*.07027;
+        gl_FragColor=vec4(c,1.);
+      }`,
       { t: { value: null }, d: { value: new THREE.Vector2() } }
     );
     this.fin = mk(
@@ -71,19 +80,23 @@ export class PostProcessor {
       void main(){
         vec2 p=u+onda(u,s0)+onda(u,s1);
         vec2 q=p-.5;
-        float ca=(.0010+.004*hurt+.0035*zoom)*dot(q,q)*4.;
-        vec3 c=vec3(texture2D(t,p+q*ca).r,texture2D(t,p).g,texture2D(t,p-q*ca).b);
-        c+=texture2D(b,p).rgb*.38;
+        vec3 c=texture2D(t,p).rgb;
+        if(hurt+zoom>.002){
+          float ca=(.003*hurt+.0025*zoom)*dot(q,q)*4.;
+          c.r=texture2D(t,p+q*ca).r;
+          c.b=texture2D(t,p-q*ca).b;
+        }
+        c+=texture2D(b,p).rgb*.225;
         if(zoom>0.){
           vec3 z=vec3(0.);
           for(int i=1;i<5;i++)z+=texture2D(t,p-q*float(i)*.014*zoom).rgb;
           c=mix(c,z*.25,smoothstep(.12,.45,length(q))*.7*zoom);
         }
-        c*=1.-dot(q,q)*.50;
+        c*=1.-dot(q,q)*.35;
         c=aces(c*ex);
-        c=mix(vec3(dot(c,vec3(.25,.6,.15))),c,1.08);
+        c=mix(vec3(dot(c,vec3(.25,.6,.15))),c,1.045);
         c=mix(12.92*c,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));
-        c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+        c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;
         gl_FragColor=vec4(c,1.);
       }`,
       {
@@ -113,7 +126,7 @@ export class PostProcessor {
   }
 
   shockAt(pos) {
-    const s = this.shock.find((k) => k.t >= 1) || this.shock[0];
+    const s = this.shock[0].t >= 1 || this.shock[0].t > this.shock[1].t ? this.shock[0] : this.shock[1];
     s.p.copy(pos);
     s.t = 0;
   }
@@ -128,12 +141,13 @@ export class PostProcessor {
     this.fin.u.zoom.value = this.zoom;
   }
 
+  _draw(pass, target) {
+    this.renderer.setRenderTarget(target);
+    this.renderer.render(pass.s, this.fsCam);
+  }
+
   render(scene, camera) {
     const r = this.renderer;
-    const go = (pass, target) => {
-      r.setRenderTarget(target);
-      r.render(pass.s, this.fsCam);
-    };
     const w = this.a.width;
     const h = this.a.height;
 
@@ -142,36 +156,30 @@ export class PostProcessor {
 
     this.down.u.t.value = this.rt.texture;
     this.down.u.px.value.set(1 / this.rt.width, 1 / this.rt.height);
-    go(this.down, this.a);
+    this._draw(this.down, this.a);
 
     this.blur.u.t.value = this.a.texture;
-    this.blur.u.d.value.set(1.6 / w, 0);
-    go(this.blur, this.b);
+    this.blur.u.d.value.set(2.15 / w, 0);
+    this._draw(this.blur, this.b);
     this.blur.u.t.value = this.b.texture;
-    this.blur.u.d.value.set(0, 1.6 / h);
-    go(this.blur, this.a);
-
-    this.blur.u.t.value = this.a.texture;
-    this.blur.u.d.value.set(3.4 / w, 0);
-    go(this.blur, this.b);
-    this.blur.u.t.value = this.b.texture;
-    this.blur.u.d.value.set(0, 3.4 / h);
-    go(this.blur, this.a);
+    this.blur.u.d.value.set(0, 2.15 / h);
+    this._draw(this.blur, this.a);
 
     const f = this.fin.u;
     f.t.value = this.rt.texture;
     f.b.value = this.a.texture;
     f.as.value = camera.aspect;
-    [f.s0, f.s1].forEach((s, i) => {
+    for (let i = 0; i < 2; i++) {
+      const s = i === 0 ? f.s0 : f.s1;
       const k = this.shock[i];
       if (k.t >= 1) {
         s.value.w = 1;
-        return;
+        continue;
       }
-      const v = k.p.clone().project(camera);
+      const v = this.projected.copy(k.p).project(camera);
       const d = k.p.distanceTo(camera.position);
       s.value.set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5, v.z < 1 ? (1.25 / max(0.6, d)) * 0.9 : 0, v.z < 1 ? k.t : 1);
-    });
-    go(this.fin, null);
+    }
+    this._draw(this.fin, null);
   }
 }

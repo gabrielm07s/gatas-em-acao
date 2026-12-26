@@ -46,7 +46,7 @@ export class AudioEngine {
   }
 
   attachUnlockListeners() {
-    for (const evt of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
+    for (const evt of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'keydown']) {
       window.addEventListener(evt, this._unlockBound, { capture: true, passive: true });
     }
     document.addEventListener('visibilitychange', () => {
@@ -68,7 +68,12 @@ export class AudioEngine {
     } catch {
       // ignore unsupported audioSession
     }
-    const c = (this.c = new Ctx());
+    const c = (this.c = new Ctx({ latencyHint: 'interactive' }));
+    // Primeiro gesto do usuário, sem depender de timer ou download no iOS.
+    const prime = c.createBufferSource();
+    prime.buffer = c.createBuffer(1, 1, c.sampleRate);
+    prime.connect(c.destination);
+    prime.start();
     c.resume?.().catch(() => {});
 
     const cp = c.createDynamicsCompressor();
@@ -120,6 +125,23 @@ export class AudioEngine {
     this.sp = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
     ns.connect(f).connect(this.sg).connect(this.sp).connect(this.out);
     ns.start();
+    // Um único zumbido contínuo por canal, com batimento entre harmônicos próximos.
+    this.wg = c.createGain();
+    this.wg.gain.value = 0;
+    this.wp = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
+    const air = c.createBiquadFilter();
+    air.type = 'bandpass';
+    air.frequency.value = 940;
+    air.Q.value = 0.86;
+    air.connect(this.wg).connect(this.wp).connect(this.out);
+    for (const hz of [107, 113]) {
+      const wing = c.createOscillator();
+      wing.type = 'sawtooth';
+      wing.frequency.value = hz;
+      wing.connect(air);
+      wing.start();
+    }
+    this.lastScurry = this.lastWings = this.lastPan = this.lastWingPan = 0;
   }
 
   setMute(muted) {
@@ -356,6 +378,7 @@ export class AudioEngine {
     o.stop(t + 0.66);
 
     this.tone(0, 0.2, 'triangle', 210, 60, 0.5);
+    this.noise(0.086, 0.32, 'bandpass', 473, 93, 0.72, 0.31, 0.025, 0.46);
     this.noise(0, 0.28, 'lowpass', 900, 120, 0.7, 0.9);
     this.noise(0.01, 0.09, 'bandpass', 1400, 700, 1.2, 0.5);
     this.tone(0.07, 0.26, 'triangle', 150, 265, 0.13, 0.03, 0.2);
@@ -370,6 +393,7 @@ export class AudioEngine {
 
   claw(k, g) {
     const p = g === 'zilu' ? 1.25 : 1;
+    this.noise(0.028, 0.078 / p, 'bandpass', 700 * p, 1680 * p, 0.66, 0.12, 0.008, 0.18);
     this.noise(0, 0.15 / p, 'highpass', (1800 + k * 500) * p, 7500, 0.8, 0.26, 0.02);
     for (let i = 0; i < 3; i++) {
       this.noise(0.03 + i * 0.014, 0.05, 'bandpass', (4200 + i * 700) * p, 3000, 5, 0.13);
@@ -393,7 +417,7 @@ export class AudioEngine {
   }
 
   chute(i) {
-    const u = 1 + i * 0.055;
+    const u = 1 + i * 0.055 + rr(-0.016, 0.016);
     const p = i % 2 ? 1 : -1;
     this.noise(0, 0.055, 'highpass', 2600 * u, 6400, 0.8, 0.2, 0.012, 0.1);
     for (let k = 0; k < 3; k++) {
@@ -407,7 +431,9 @@ export class AudioEngine {
     this.noise(0, 0.035, 'highpass', 4200, 7600, 0.7, 0.55, 0.001);
     this.tone(0, 0.17, 'square', 190, 52, 0.2, 0.002);
     this.tone(0, 0.34, 'sine', 150, 44, 0.62, 0.003);
-    [784, 1175, 1568].forEach((f, i) => this.tone(0.05 + i * 0.045, 0.22, 'triangle', f, f * 1.01, 0.1, 0.004, 0.6));
+    [784, 1175, 1568].forEach((f, i) =>
+      this.tone(0.05 + i * 0.045, 0.22, 'triangle', f, f * 1.01, 0.1, 0.004, 0.6)
+    );
   }
 
   quica(v) {
@@ -425,23 +451,57 @@ export class AudioEngine {
     }
   }
 
-  pouso(v, g) {
-    if (g === 'zilu') {
-      this.noise(0, 0.05, 'lowpass', 820, 300, 0.7, 0.045 + 0.07 * v, 0.004, 0.15);
-    } else {
-      this.tone(0, 0.14, 'sine', 100, 46, 0.17 + 0.3 * v);
-      this.noise(0, 0.08, 'lowpass', 420, 140, 0.7, 0.13 + 0.22 * v);
-    }
+  pouso(v, g, s) {
+    const heavy = g === 'bilili',
+      k = (0.45 + 0.55 * clamp(v)) * (heavy ? 1 : 0.61);
+    const soft = s === 'macio' || s === 'areia';
+    this.tone(0, heavy ? 0.145 : 0.085, 'sine', heavy ? 118 : 168, heavy ? 47 : 83, k * (soft ? 0.23 : 0.38));
+    this._contact(s, g, k * 1.4, 0);
+    this._contact(s, g, k * 0.78, heavy ? 0.061 : 0.038);
   }
 
   step(s, g) {
-    const k = g === 'zilu' ? 0.45 : 1;
-    this.noise(0, 0.035, 'lowpass', s === 'macio' ? 260 : g === 'zilu' ? 900 : 620, 180, 0.8, (s === 'macio' ? 0.09 : 0.17) * k, 0.003, 0.15);
+    this._contact(s, g, (g === 'zilu' ? 0.37 : 0.62) * rr(0.86, 1.08), 0);
+  }
+
+  _contact(s, g, k, t) {
+    if (!this.c || this.mute) return;
+    const pitch = rr(0.94, 1.08) * (g === 'zilu' ? 1.28 : 1);
+    if (s === 'macio' || s === 'areia') {
+      this.noise(t, 0.063, 'lowpass', 365 * pitch, 145, 0.72, 0.14 * k, 0.009, 0.05);
+      this.noise(
+        t + 0.006,
+        0.052,
+        'bandpass',
+        (s === 'areia' ? 2310 : 890) * pitch,
+        480,
+        0.5,
+        0.045 * k,
+        0.012,
+        0.03
+      );
+    } else if (s === 'madeira') {
+      this.tone(t, 0.067, 'triangle', 262 * pitch, 137 * pitch, 0.082 * k, 0.002, 0.18);
+      this.noise(t, 0.043, 'lowpass', 746 * pitch, 210, 0.74, 0.15 * k, 0.003, 0.14);
+    } else {
+      this.noise(t, 0.036, 'lowpass', 1080 * pitch, 255, 0.82, 0.19 * k, 0.002, 0.25);
+      this.noise(t + 0.003, 0.024, 'bandpass', 2820 * pitch, 1380, 2.4, 0.06 * k, 0.001, 0.23);
+    }
   }
 
   crunch(t = 0) {
     for (let i = 0; i < 5; i++) {
-      this.noise(t + i * 0.017 + Math.random() * 0.009, 0.028 + Math.random() * 0.022, 'bandpass', rr(1300, 3700), rr(800, 1500), 2.6, 0.8 * (1 - i * 0.12), 0.002, 0.12);
+      this.noise(
+        t + i * 0.017 + Math.random() * 0.009,
+        0.028 + Math.random() * 0.022,
+        'bandpass',
+        rr(1300, 3700),
+        rr(800, 1500),
+        2.6,
+        0.49 * (1 - i * 0.12),
+        0.002,
+        0.12
+      );
     }
     this.tone(t, 0.05, 'triangle', rr(170, 230), 95, 0.26, 0.002, 0.1);
   }
@@ -457,16 +517,26 @@ export class AudioEngine {
   }
 
   dig() {
-    this.noise(0, 0.16, 'bandpass', 900, 2700, 0.8, 0.62, 0.035, 0.2);
+    this.noise(0, 0.16, 'bandpass', 900, 2700, 0.8, 0.47, 0.035, 0.17);
     this.noise(0.1, 0.13, 'highpass', 3400, 6200, 0.7, 0.2, 0.02, 0.15);
-    for (let i = 0; i < 14; i++) {
-      this.noise(0.05 + Math.random() * 0.2, 0.01 + Math.random() * 0.014, 'bandpass', rr(3000, 8400), rr(2400, 6000), 4, rr(0.1, 0.34), 0.001, 0.08);
+    for (let i = 0; i < 8; i++) {
+      this.noise(
+        0.05 + Math.random() * 0.2,
+        0.01 + Math.random() * 0.014,
+        'bandpass',
+        rr(3000, 8400),
+        rr(2400, 6000),
+        4,
+        rr(0.1, 0.34),
+        0.001,
+        0.08
+      );
     }
   }
 
   zoom() {
     this.noise(0, 0.42, 'bandpass', 420, 3600, 1.1, 0.2, 0.22);
-    [440, 554, 659, 880, 1108, 1318].forEach((f, i) => this.tone(i * 0.055, 0.2, 'square', f, f * 1.02, 0.13));
+    [440, 554, 659, 880, 1108, 1318].forEach((f, i) => this.tone(i * 0.055, 0.2, 'triangle', f, f * 1.018, 0.15));
     this.tone(0.36, 0.5, 'triangle', 1760, 1760, 0.1, 0.004, 0.7);
   }
 
@@ -480,37 +550,34 @@ export class AudioEngine {
     for (let i = 0; i < 4; i++) this.tone(i * 0.035, 0.03, 'square', rr(2600, 3600), 2000, 0.055);
   }
 
-  wings() {
-    const c = this.c;
-    if (!c) return;
-    const t = c.currentTime;
-    const o = c.createOscillator();
-    const g = c.createGain();
-    const f = c.createBiquadFilter();
-    o.type = 'sawtooth';
-    o.frequency.setValueAtTime(86, t);
-    o.frequency.linearRampToValueAtTime(128, t + 1);
-    f.type = 'bandpass';
-    f.frequency.value = 900;
-    f.Q.value = 0.6;
-    this.env(g, t, [
-      [0.1, 0.3],
-      [0.9, 0.24],
-      [1.25, 0.0001]
-    ]);
-    o.connect(f).connect(g).connect(this.out);
-    o.start(t);
-    o.stop(t + 1.3);
+  warnWings(distance) {
+    const k = clamp(1 - distance / 5);
+    this.noise(0, 0.11, 'bandpass', 1130, 3100, 1.1, 0.23 * k, 0.008);
+    this.tone(0.035, 0.13, 'triangle', 342, 582, 0.13 * k, 0.01);
+    this.noise(0.135, 0.15, 'bandpass', 1320, 2500, 1, 0.17 * k, 0.009);
   }
 
-  clink() {
+  drop(material, weight = 1) {
+    const v = 0.25 + weight * 0.75;
+    if (material === 'paper') {
+      this.noise(0, 0.11, 'bandpass', 2400, 580, 0.45, 0.23 * v, 0.006);
+      this.tone(0, 0.08, 'sine', 155, 75, 0.13 * v);
+    } else if (material === 'plastic') {
+      this.noise(0, 0.045, 'highpass', 2800, 1600, 1, 0.12 * v);
+      this.tone(0, 0.074, 'triangle', 720, 318, 0.2 * v);
+      this.tone(0.037, 0.04, 'triangle', 560, 290, 0.1 * v);
+    } else if (material === 'clink') this.clink(v);
+    else this.thud(v);
+  }
+
+  clink(v = 1) {
     for (const f of [2100, 3170, 4630]) {
-      this.tone(rr(0, 0.01), 0.32, 'sine', f * rr(0.96, 1.04), f * 0.99, 0.1, 0.001, 0.6);
+      this.tone(rr(0, 0.01), 0.32, 'sine', f * rr(0.96, 1.04), f * 0.99, 0.1 * v, 0.001, 0.6);
     }
   }
 
-  thud() {
-    this.noise(0, 0.08, 'lowpass', 500, 180, 0.8, 0.6);
+  thud(v = 1) {
+    this.noise(0, 0.08, 'lowpass', 500, 180, 0.8, 0.6 * v);
   }
 
   purr(on) {
@@ -653,11 +720,14 @@ export class AudioEngine {
     ].forEach(([t, f]) => this.pluck(t, f, 0.35));
   }
 
-  scurry(v, pan) {
+  scurry(v, pan, wings = 0, wingPan = 0) {
     if (!this.c || !this.sg) return;
-    this.sg.gain.setTargetAtTime(v, this.c.currentTime, 0.08);
-    if (this.sp && this.sp.pan) {
-      this.sp.pan.setTargetAtTime(clamp(pan, -1, 1), this.c.currentTime, 0.08);
-    }
+    const time = this.c.currentTime;
+    if (v !== this.lastScurry) this.sg.gain.setTargetAtTime((this.lastScurry = v), time, 0.065);
+    if (wings !== this.lastWings) this.wg.gain.setTargetAtTime((this.lastWings = wings) * 0.19, time, 0.042);
+    if (this.sp.pan && pan !== this.lastPan)
+      this.sp.pan.setTargetAtTime((this.lastPan = clamp(pan, -1, 1)), time, 0.055);
+    if (this.wp.pan && wingPan !== this.lastWingPan)
+      this.wp.pan.setTargetAtTime((this.lastWingPan = clamp(wingPan, -1, 1)), time, 0.055);
   }
 }

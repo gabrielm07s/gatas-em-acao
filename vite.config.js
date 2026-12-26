@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/gatas-em-acao/' : '/',
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'build' || isPreview ? '/gatas-em-acao/' : '/',
   server: {
     host: true,
     port: 5173,
@@ -16,8 +16,10 @@ export default defineConfig(({ command }) => ({
     assetsInlineLimit: 0,
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ['three']
+        manualChunks(id) {
+          if (id.includes('/three/build/three.core.js')) return 'three-core';
+          if (id.includes('/three/build/')) return 'three-webgl';
+          if (id.includes('/three/examples/')) return 'three-addons';
         }
       }
     }

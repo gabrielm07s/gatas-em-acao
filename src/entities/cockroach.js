@@ -1,3 +1,5 @@
+import * as particles from '../shaders/particlePresets.js';
+import { RigBatch } from '../core/instances.js';
 import * as THREE from 'three';
 import {
   PI,
@@ -22,6 +24,7 @@ import {
 } from '../core/math.js';
 import { GRAVITY } from '../core/physics.js';
 
+const ATTACKS = ['chase', 'aim', 'lunge', 'fly'];
 const ROACH_NODES = ['root', 'body', 'wing_l', 'wing_r', 'antenna_l', 'antenna_r', 'legs_l', 'legs_r'];
 
 export class CockroachManager {
@@ -33,6 +36,7 @@ export class CockroachManager {
     this.spawns = [];
     this.group = new THREE.Group();
     this.group.name = 'cockroaches';
+    this.batches = [];
     this.scene.add(this.group);
 
     this.hpMesh = null;
@@ -75,123 +79,66 @@ export class CockroachManager {
     };
 
     [this.hpMesh, this.hpAttr] = mkBill(
-      'void main(){vec2 p=(u-.5)*vec2(7.,1.);float d=length(vec2(max(abs(p.x)-3.,0.),p.y))-.5;if(d>0.||c.y<.01)discard;vec3 k=u.x<c.x?mix(vec3(.95,.22,.25),vec3(.75,.85,.2),c.x):vec3(.03);if(d>-.14)k=vec3(.01);gl_FragColor=vec4(k,c.y*.92);}',
-      false
+      'void main(){vec2 p=(u-.5)*vec2(7.,1.);float d=length(vec2(max(abs(p.x)-3.,0.),p.y))-.5;if(d>0.||c.y<.01)discard;vec3 k=u.x<c.x?mix(vec3(.95,.22,.25),vec3(.75,.85,.2),c.x):vec3(.03);if(d>-.14)k=vec3(.01);gl_FragColor=vec4(k,c.y*.86);}',
+      true
     );
     [this.mkMesh, this.mkAttr] = mkBill(
-      'void main(){float r=length(u-.5)*2.;float a=smoothstep(.08,.0,abs(r-.62-.12*sin(uTime*7.)))+smoothstep(.16,.10,r);if(c.y<.01)discard;gl_FragColor=vec4(vec3(1.7,2.0,.35),a*c.y);}',
+      'void main(){float r=length(u-.5)*2.;float a=2.-smoothstep(.0,.08,abs(r-.62-.12*sin(uTime*7.)))-smoothstep(.10,.16,r);if(c.y<.01)discard;gl_FragColor=vec4(vec3(1.7,2.0,.35),a*c.y);}',
       false
     );
+  }
+
+  _setModel(r, tier) {
+    const { scene: model } = this.modelLoader.cloneInstance(r.modelKey, tier);
+    r.wrapper.clear();
+    r.wrapper.add(model);
+    r.model = model;
+    r.nodes = {};
+    r.restRot = {};
+    for (const name of ROACH_NODES) {
+      const node = model.getObjectByName(name);
+      if (!node) throw Error('Pivô ausente: ' + name);
+      r.nodes[name] = node;
+      r.restRot[name] = node.rotation.clone();
+    }
+    r.batch = this.batches[+r.big];
+    r.parts = r.batch.bind(r.wrapper);
   }
 
   build(spawns, tier = 'high') {
     this.spawns = spawns;
-    while (this.group.children.length) this.group.remove(this.group.children[0]);
     this.roaches.length = 0;
-
     spawns.forEach(([x, y, z, big, hid], i) => {
-      const modelKey = big ? 'barata_alada' : 'barata_comum';
-      const { scene: model } = this.modelLoader.cloneInstance(modelKey, tier, { cloneMaterials: true });
-      const wrapper = new THREE.Group();
-      wrapper.add(model);
-      this.group.add(wrapper);
-
-      const nodes = {};
-      const restRot = {};
-      const mats = [];
-      for (const n of ROACH_NODES) {
-        const obj = model.getObjectByName(n);
-        if (obj) {
-          nodes[n] = obj;
-          restRot[n] = obj.rotation.clone();
-        }
-      }
-      model.traverse((obj) => {
-        if (!obj.isMesh || !obj.material) return;
-        const arr = Array.isArray(obj.material) ? obj.material : [obj.material];
-        for (const m of arr) {
-          if (!mats.includes(m)) mats.push(m);
-        }
-      });
-
       this.roaches.push({
         i,
         big: !!big,
         hid: !!hid,
-        modelKey,
-        wrapper,
-        model,
-        nodes,
-        restRot,
-        mats,
-        baseScale: big ? 1.0 : rr(0.92, 1.08),
-        p: V(x, y + 0.03, z),
-        v: V(0, 0, 0),
+        modelKey: big ? 'barata_alada' : 'barata_comum',
+        wrapper: new THREE.Group(),
+        baseScale: big ? 1 : rr(0.92, 1.08),
+        p: V(),
+        v: V(),
         home: V(x, y + 0.03, z),
         hw: big ? 0.095 : 0.065,
         h: big ? 0.09 : 0.06,
-        on: false,
-        surf: 'liso',
-        yaw: rr(0, TAU),
-        want: rr(0, TAU),
-        hp: big ? 75 : 30,
-        mx: big ? 75 : 30,
-        st: hid ? 'hide' : 'walk',
-        t: rr(0.5, 2),
-        cd: rr(1, 3),
         ph: rr(0, 9),
-        amp: 0,
-        flash: 0,
-        curl: 0,
-        wing: 0,
-        show: 0,
-        mark: 0,
-        flat: 1,
-        wide: 1,
-        lift: 0,
-        roll: 0,
-        fade: 1,
-        pit: 0,
-        shk: 0,
-        brave: big || R() < 0.55,
-        dead: false,
-        kind: null,
-        spin: 0,
-        rt: 0,
-        par: 0,
-        bq: 0,
-        got: false,
         dir: 0
       });
     });
-
+    this.swapQuality(tier);
     this._makeBillboards(spawns.length);
+    this.reset();
   }
 
   swapQuality(tier) {
-    for (const r of this.roaches) {
-      r.wrapper.remove(r.model);
-      const { scene: model } = this.modelLoader.cloneInstance(r.modelKey, tier, { cloneMaterials: true });
-      r.model = model;
-      r.wrapper.add(model);
-      r.nodes = {};
-      r.restRot = {};
-      r.mats = [];
-      for (const n of ROACH_NODES) {
-        const obj = model.getObjectByName(n);
-        if (obj) {
-          r.nodes[n] = obj;
-          r.restRot[n] = obj.rotation.clone();
-        }
-      }
-      model.traverse((obj) => {
-        if (!obj.isMesh || !obj.material) return;
-        const arr = Array.isArray(obj.material) ? obj.material : [obj.material];
-        for (const m of arr) {
-          if (!r.mats.includes(m)) r.mats.push(m);
-        }
-      });
-    }
+    for (const batch of this.batches) batch.dispose();
+    this.batches = [
+      new RigBatch(this.group, this.roaches.length, true),
+      new RigBatch(this.group, this.roaches.length, true)
+    ];
+    for (const r of this.roaches) this._setModel(r, tier);
+    this.batches[0].setLOD(this.modelLoader, 'barata_comum', tier);
+    this.batches[1].setLOD(this.modelLoader, 'barata_alada', tier);
   }
 
   reset() {
@@ -202,6 +149,7 @@ export class CockroachManager {
       r.v.set(0, 0, 0);
       r.home.set(x, y + 0.03, z);
       r.on = false;
+      r.sup = r.hit = null;
       r.yaw = rr(0, TAU);
       r.want = rr(0, TAU);
       r.hp = r.mx = big ? 75 : 30;
@@ -229,6 +177,8 @@ export class CockroachManager {
       r.par = 0;
       r.bq = 0;
       r.got = false;
+      r.side = i % 2 ? -1 : 1;
+      r.stuck = 0;
       r.wrapper.visible = true;
     });
   }
@@ -236,7 +186,7 @@ export class CockroachManager {
   attackingCount() {
     let n = 0;
     for (const r of this.roaches) {
-      if (!r.dead && ['chase', 'aim', 'lunge', 'fly'].includes(r.st)) n++;
+      if (!r.dead && ATTACKS.includes(r.st)) n++;
     }
     return n;
   }
@@ -248,27 +198,35 @@ export class CockroachManager {
     if (R() < 0.4) audio?.bug();
   }
 
-  _contorna(r, ax, az, physics) {
-    const e = r.hitA === 'x' ? 'z' : 'x';
-    const c = r.hit;
-    const vago = (s) => {
-      const q = { p: r.p.clone(), hw: r.hw, h: r.h - 0.01 };
-      q.p[e] += s * 0.16;
-      q.p.y += 0.006;
-      return physics.livre(q);
-    };
-    let s = (e === 'x' ? ax : az) >= 0 ? 1 : -1;
-    if (!vago(s)) {
-      if (!vago(-s)) {
-        r.par = r.yaw + PI + rr(-0.6, 0.6);
-        r.rt = 0.3;
-        return;
+  startle(p, physics, audio) {
+    let heard = false;
+    for (const r of this.roaches) {
+      if (
+        r.dead ||
+        r.st === 'preso' ||
+        abs(r.p.y - p.y) > 1.05 ||
+        r.p.distanceToSquared(p) > 2.35 * 2.35 ||
+        !physics.visivel(r.p, p)
+      )
+        continue;
+      r.mark = max(r.mark, 3.2);
+      if (r.st === 'hide' || r.st === 'idle' || r.st === 'walk') {
+        this.flee(r, 1.45);
+        r.par = atan2(r.p.x - p.x, r.p.z - p.z);
+        r.rt = 0.55;
+        heard = true;
       }
-      s = -s;
     }
-    const n = (r.hitA === 'x' ? r.p.x * 2 - c.x0 - c.x1 : r.p.z * 2 - c.z0 - c.z1) > 0 ? 0.14 : -0.14;
-    r.par = e === 'x' ? atan2(s, n) : atan2(n, s);
-    r.rt = rr(0.3, 0.55);
+    if (heard) audio?.bug();
+  }
+
+  _notice(r, d, me, physics, audio) {
+    if (d > (r.big ? 2.7 : 2) || !physics.visivel(r.p, me.p)) return;
+    if (r.brave && r.cd < 0 && this.attackingCount() < (me.hp < 35 ? 1 : 2)) {
+      r.st = 'chase';
+      r.t = 2.4;
+      audio?.bug();
+    } else if (d < (r.brave ? 0.75 : 1.5)) this.flee(r, 1.2, audio);
   }
 
   step(dt, me, mode, clock, physics, audio, fx, callbacks) {
@@ -280,6 +238,7 @@ export class CockroachManager {
       r.shk = 0;
 
       if (r.dead) {
+        if (r.fade <= 0) continue;
         r.t += dt;
         if (r.kind === 'slam') {
           const t = r.t;
@@ -290,14 +249,12 @@ export class CockroachManager {
           r.curl = ss(0.3, 0.8, t);
           r.amp = t > 0.3 && t < 1.2 ? 0.6 : 0;
           r.ph += dt * 36;
-          r.v.y -= GRAVITY * dt;
-          physics.moveBody(r, dt, 0.03);
+          physics.moveBody(r, dt, 0.03, GRAVITY);
         } else {
-          r.v.y -= GRAVITY * dt;
           const k = hypot(r.v.x, r.v.z);
           const ox = r.v.x;
           const oz = r.v.z;
-          physics.moveBody(r, dt, 0.03);
+          physics.moveBody(r, dt, 0.03, GRAVITY);
           if (r.hit) {
             if (r.hitA === 'x') r.v.x = -ox * 0.45;
             else r.v.z = -oz * 0.45;
@@ -307,7 +264,7 @@ export class CockroachManager {
             audio?.quica(clamp(-r.vy0 / 5));
             r.v.y = -r.vy0 * 0.52;
             r.on = false;
-            fx?.puff(4, r.p.x, r.p.y + 0.02, r.p.z, { sz: 0.05, s: 0.7, up: 0.5, g: 0.3, a: 0.35, c: [0.75, 0.68, 0.58] });
+            fx?.puff(4, r.p.x, r.p.y + 0.02, r.p.z, particles.roachDust);
           }
           if (r.on) {
             const f = exp(-dt * 2.6);
@@ -356,22 +313,9 @@ export class CockroachManager {
         continue;
       }
 
-      const susto = () => {
-        if (!alive || !same) return;
-        const v = r.big ? 2.7 : 2.0;
-        if (d > v || !physics.visivel(r.p, me.p)) return;
-        if (r.brave && r.cd < 0 && this.attackingCount() < (me.hp < 35 ? 1 : 2)) {
-          r.st = 'chase';
-          r.t = 2.4;
-          audio?.bug();
-        } else if (d < (r.brave ? 0.75 : 1.5)) {
-          this.flee(r, 1.2, audio);
-        }
-      };
-
       switch (r.st) {
         case 'hide':
-          if (d < 1.0 && same && alive) this.flee(r, 1.3, audio);
+          if (d < 1.0 && same && alive && physics.visivel(r.p, me.p)) this.flee(r, 1.3, audio);
           break;
         case 'idle':
           if (r.t < 0) {
@@ -379,7 +323,7 @@ export class CockroachManager {
             r.t = rr(0.8, 2.4);
             r.want = rr(0, TAU);
           }
-          susto();
+          if (alive && same) this._notice(r, d, me, physics, audio);
           break;
         case 'walk':
           sp = r.big ? 0.42 : 0.55;
@@ -394,7 +338,7 @@ export class CockroachManager {
               r.t = rr(0.6, 2);
             }
           }
-          susto();
+          if (alive && same) this._notice(r, d, me, physics, audio);
           break;
         case 'flee':
           sp = r.big ? 1.65 : 2.15;
@@ -409,23 +353,23 @@ export class CockroachManager {
           sp = r.big ? 1.35 : 1.6;
           r.want = r.rt > 0 ? r.par : to;
           if (!alive || r.t < 0 || !same) this.flee(r, 0.7, audio);
-          else if (d < (r.big ? 1.45 : 0.95)) {
+          else if (d < (r.big ? 1.45 : 0.95) && physics.visivel(r.p, me.p)) {
             r.st = 'aim';
-            r.t = r.big ? 0.55 : 0.42;
-            audio?.bug();
+            r.t = r.big ? 0.59 : 0.42;
+            if (r.big) audio?.warnWings(d);
+            else audio?.bug();
           }
           break;
         case 'aim':
           r.want = to;
           r.shk = 1;
-          r.wing = r.big ? 0.35 : 0;
+          r.wing = r.big ? 0.13 + 0.69 * clamp((0.59 - r.t) / 0.48) : 0;
           if (r.t < 0) {
             r.dir = to;
             r.got = false;
             if (r.big && R() < 0.65) {
               r.st = 'fly';
               r.t = 1.25;
-              audio?.wings();
               r.v.y = 2.6;
             } else {
               r.st = 'lunge';
@@ -439,7 +383,7 @@ export class CockroachManager {
           sp = r.big ? 3.3 : 3.1;
           ac = 60;
           r.want = r.dir;
-          if (!r.got && d < 0.26 + r.hw && abs(dy) < 0.4) {
+          if (!r.got && physics.visivel(r.p, me.p) && d < 0.26 + r.hw && abs(dy) < 0.4) {
             r.got = true;
             callbacks.onDamagePlayer(r.big ? 12 : 7, r.p.x, r.p.z);
           }
@@ -455,7 +399,7 @@ export class CockroachManager {
           r.dir += clamp(angd(r.dir, to), -1, 1) * dt * 2.2;
           r.want = r.dir;
           r.v.y = damp(r.v.y, (me.p.y + (r.t > 0.95 ? 0.75 : 0.17) - r.p.y) * 7, 9, dt);
-          if (!r.got && d < 0.3 + r.hw && dy > -0.5 && dy < 0.2) {
+          if (!r.got && physics.visivel(r.p, me.p) && d < 0.3 + r.hw && dy > -0.5 && dy < 0.2) {
             r.got = true;
             callbacks.onDamagePlayer(15, r.p.x, r.p.z);
             r.t = min(r.t, 0.25);
@@ -475,42 +419,22 @@ export class CockroachManager {
           break;
       }
 
-      if (r.wing && r.st !== 'fly' && r.st !== 'aim') r.wing = 0;
-      if ((r.st === 'walk' || r.st === 'chase') && r.on) {
-        const a = r.yaw;
-        const g = physics.groundAt(r.p.x + sin(a) * 0.17, r.p.z + cos(a) * 0.17, r.p.y, 0.05);
-        if (g < r.p.y - 0.1) {
-          r.want = r.yaw + PI + rr(-0.7, 0.7);
-          r.v.x *= 0.3;
-          r.v.z *= 0.3;
-          r.yaw += angd(r.yaw, r.want) * min(1, dt * 14);
-          if (r.st === 'chase') {
-            r.st = 'walk';
-            r.t = 1;
-            r.cd = 1.5;
-          }
-        }
-      }
-
+      if (r.wing && r.st !== 'fly' && r.st !== 'aim') r.wing = max(0, r.wing - dt * 4.8);
+      const avoid = r.st === 'walk' || r.st === 'chase' || r.st === 'flee';
       r.yaw += angd(r.yaw, r.want) * min(1, dt * (r.st === 'flee' || r.st === 'aim' ? 13 : 6));
-      if (r.on || r.st === 'fly' || r.st === 'lunge') {
-        const tx = sin(r.yaw) * sp;
-        const tz = cos(r.yaw) * sp;
-        const k = 1 - exp(-ac * dt);
-        if (r.st !== 'stun') {
-          r.v.x = lerp(r.v.x, tx, k);
-          r.v.z = lerp(r.v.z, tz, k);
-        } else {
-          r.v.x *= 1 - ac * dt;
-          r.v.z *= 1 - ac * dt;
+      const blend = r.st === 'stun' ? ac * dt : r.on || r.st === 'fly' || r.st === 'lunge' ? 1 - exp(-ac * dt) : 0;
+      const px = r.p.x,
+        pz = r.p.z;
+      physics.moveRoach(r, dt, sp, blend, avoid, r.st === 'fly' ? 0 : GRAVITY);
+      if (avoid && sp > 0 && r.on && abs(r.p.x - px) + abs(r.p.z - pz) < dt * 0.08) {
+        r.stuck += dt;
+        if (r.stuck > 0.25) {
+          r.side = -r.side;
+          r.par = r.yaw + PI + r.side * 0.4;
+          r.rt = 0.6;
+          r.stuck = 0;
         }
-      }
-      if (r.st !== 'fly') r.v.y -= GRAVITY * dt;
-      physics.moveBody(r, dt, 0.03);
-      if (r.hit && !(r.rt > 0) && ['walk', 'flee', 'chase'].includes(r.st)) {
-        const k = r.st === 'chase' ? 1 : -1;
-        this._contorna(r, dx * k, dz * k, physics);
-      }
+      } else r.stuck = 0;
       if (physics.foraDaCasa(r.p)) {
         r.p.copy(r.home);
         r.v.set(0, 0, 0);
@@ -525,11 +449,14 @@ export class CockroachManager {
     }
   }
 
-  updateVisuals(clock, me, floor2Y) {
+  updateVisuals(clock, me, floor2Y, view) {
     const onStairs = me.p.y > 0.3 && me.p.y < floor2Y - 0.1;
 
-    this.roaches.forEach((r, idx) => {
-      const visible = r.fade > 0.01;
+    let hp = false,
+      mark = false;
+    for (let idx = 0; idx < this.roaches.length; idx++) {
+      const r = this.roaches[idx];
+      const visible = r.fade > 0.01 && view.sees(r.p, r.lift + 0.21, 0.065);
       r.wrapper.visible = visible;
 
       if (visible) {
@@ -561,41 +488,47 @@ export class CockroachManager {
           r.nodes.antenna_r.rotation.set(b.x - antWave * 0.7, b.y - antWave, b.z);
         }
         if (r.nodes.wing_l && r.nodes.wing_r) {
-          const buzz = r.wing > 0.05 ? sin(clock * 95 + r.i) * 0.42 * r.wing : 0;
+          const buzz = r.wing > 0.05 ? sin(clock * 95 + r.i) * (r.st === 'aim' ? 0.14 : 0.42) * r.wing : 0;
           const spread = r.wing * 0.72;
           const bl = r.restRot.wing_l;
           const br = r.restRot.wing_r;
-          r.nodes.wing_l.rotation.set(bl.x + spread * 0.35 + buzz * 0.5, bl.y + spread, bl.z - spread * 0.45 - buzz);
-          r.nodes.wing_r.rotation.set(br.x + spread * 0.35 + buzz * 0.5, br.y - spread, br.z + spread * 0.45 + buzz);
+          r.nodes.wing_l.rotation.set(
+            bl.x + spread * 0.35 + buzz * 0.5,
+            bl.y + spread,
+            bl.z - spread * 0.45 - buzz
+          );
+          r.nodes.wing_r.rotation.set(
+            br.x + spread * 0.35 + buzz * 0.5,
+            br.y - spread,
+            br.z + spread * 0.45 + buzz
+          );
         }
 
-        // Hit-flash emissive tint
-        const flashAmt = r.flash > 0.01 ? r.flash : 0;
-        for (const m of r.mats) {
-          if (m.emissive) {
-            m.emissive.setRGB(flashAmt * 1.4, flashAmt * 0.35, flashAmt * 0.12);
-          }
-        }
+        r.batch.add(r.wrapper, r.parts, r.flash, r.p.distanceToSquared(view.origin));
       }
 
       // Health bar billboard
-      const showHp = !r.dead && r.show > 0 && r.hp < r.mx;
+      const showHp = visible && !r.dead && r.show > 0 && r.hp < r.mx;
+      hp ||= showHp;
       this._pos.set(r.p.x, r.p.y + (r.big ? 0.17 : 0.12), r.p.z);
-      this._scl.set(showHp ? 0.24 : 0, showHp ? 0.036 : 0, 1);
+      this._scl.set(showHp ? 0.176 : 0, showHp ? 0.019 : 0, 1);
       this._mat4.compose(this._pos, this._quat, this._scl);
       this.hpMesh.setMatrixAt(idx, this._mat4);
       this.hpAttr.setXYZW(idx, clamp(r.hp / r.mx), showHp ? clamp(r.show) : 0, 0, 0);
 
       // Meow reveal marker billboard
       const sameFloor = onStairs || abs(r.p.y - me.p.y) < 1.5;
-      const showMark = !r.dead && r.mark > 0 && sameFloor;
-      this._pos.set(r.p.x, r.p.y + 0.14, r.p.z);
-      this._scl.set(showMark ? 0.28 : 0, showMark ? 0.28 : 0, 1);
+      const showMark = !showHp && r.st !== 'preso' && !r.dead && r.mark > 0 && sameFloor;
+      mark ||= showMark;
+      this._pos.set(r.p.x, r.p.y + 0.115, r.p.z);
+      this._scl.set(showMark ? 0.178 : 0, showMark ? 0.178 : 0, 1);
       this._mat4.compose(this._pos, this._quat, this._scl);
       this.mkMesh.setMatrixAt(idx, this._mat4);
       this.mkAttr.setXYZW(idx, 1, showMark ? clamp(r.mark) : 0, 0, 0);
-    });
-
+    }
+    for (const b of this.batches) b.flush();
+    this.hpMesh.visible = hp;
+    this.mkMesh.visible = mark;
     this.hpMesh.instanceMatrix.needsUpdate = true;
     this.hpAttr.needsUpdate = true;
     this.mkMesh.instanceMatrix.needsUpdate = true;

@@ -10,11 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gatas em Ação">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,600&family=Chango&family=Nunito:wght@700;900&display=swap">
+  <link rel="manifest" href="%BASE_URL%manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg">
 </head>
 <body class="title carrega" data-gata="bilili">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -89,7 +86,7 @@
       <svg viewBox="0 0 46 46">
         <path id="arw" d="M23 4 37 38 23 30 9 38Z" stroke="#17141a" stroke-width="2.5" stroke-linejoin="round" style="transform-origin:23px 23px"/>
       </svg>
-      <span id="cmt"></span>
+      <span><small>Faro de Bigodes</small><strong id="cmt"></strong></span>
     </div>
 
     <div id="buff" class="big" hidden></div>
@@ -193,7 +190,7 @@
   <div id="sub">
     <span id="flr">1º andar</span>
     <div>
-      <button id="qual" type="button" class="pill-btn" aria-label="Alternar qualidade gráfica" title="Alternar Qualidade: Alta / Mobile">Qualidade: Alta</button>
+      <button id="qual" type="button" class="pill-btn" aria-label="Alternar qualidade gráfica" title="Alternar Qualidade: Alta / Mobile"><span>Qualidade </span><span id="tier">Alta</span></button>
       <button id="mute" type="button" aria-label="Som" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 9v6h4l5 4V5L8 9z"/>

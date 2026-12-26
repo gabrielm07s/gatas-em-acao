@@ -13,7 +13,11 @@ export function createSunShafts(scene, windows, G, floor2Y, isMobile) {
     const fl = w.y > floor2Y ? floor2Y : 0;
     if (SUN_DIR.dot(w.X ? V(0, 0, w.inn) : V(w.inn, 0, 0)) <= 0.05) continue;
 
-    const pt = (a, b, c) => O.clone().addScaledVector(U, a).add(V(0, b, 0)).addScaledVector(SUN_DIR, c);
+    const pt = (a, b, c) =>
+      O.clone()
+        .addScaledVector(U, a)
+        .add(V(0, b, 0))
+        .addScaledVector(SUN_DIR, c);
     const L = (b) => (O.y + b - fl - 0.015) / -SUN_DIR.y;
     const v = [
       pt(0, 0, 0),
@@ -79,7 +83,7 @@ export function createSunShafts(scene, windows, G, floor2Y, isMobile) {
           }
           s*=(t1-t0)/5.;
           float ph=.55+.75*pow(max(dot(rd,-normalize(vec3(${SUN_DIR.x},${SUN_DIR.y},${SUN_DIR.z}))),0.),3.);
-          gl_FragColor=vec4(uCF*(1.-exp(-s*.42*ph)),1.);
+          gl_FragColor=vec4(uCF*(1.-exp(-s*.335*ph)),1.);
         }`
     });
 
@@ -93,7 +97,7 @@ export function createSunShafts(scene, windows, G, floor2Y, isMobile) {
     scene.add(m, n);
     shafts.push({ m, n, O, inv, w, fl });
 
-    const dustCount = isMobile ? 42 : 100;
+    const dustCount = 90;
     for (let i = 0; i < dustCount; i++) {
       const b = R();
       const c = R();
@@ -114,25 +118,36 @@ export function createSunShafts(scene, windows, G, floor2Y, isMobile) {
       blending: THREE.AdditiveBlending,
       uniforms: { uTime: G.uTime, uH: G.uH, uCF: G.uFeixe },
       vertexShader:
-        'attribute float k;varying float a;uniform float uTime,uH;void main(){vec3 p=position+vec3(sin(uTime*.21+k*40.),sin(uTime*.17+k*70.),cos(uTime*.19+k*55.))*.09;vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;a=.25+.75*pow(.5+.5*sin(uTime*(.6+k)+k*90.),3.);a*=smoothstep(9.,2.,-v.z)*smoothstep(.1,.5,-v.z);gl_PointSize=clamp(uH*.0042*(.6+k)/-v.z,1.2,9.);}',
+        'attribute float k;varying float a;uniform float uTime,uH;void main(){vec3 p=position+vec3(sin(uTime*.21+k*40.),sin(uTime*.17+k*70.),cos(uTime*.19+k*55.))*.09;vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;a=.25+.75*pow(.5+.5*sin(uTime*(.6+k)+k*90.),3.);a*=(1.-smoothstep(2.,9.,-v.z))*smoothstep(.1,.5,-v.z);gl_PointSize=clamp(uH*.00355*(.6+k)/-v.z,1.2,9.);}',
       fragmentShader:
-        'varying float a;uniform vec3 uCF;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(uCF*1.6*smoothstep(1.,.1,r)*a,1.);}'
+        'varying float a;uniform vec3 uCF;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(uCF*1.28*(1.-smoothstep(.1,1.,r))*a,1.);}'
     })
   );
   dust.frustumCulled = false;
   dust.renderOrder = 4;
   scene.add(dust);
 
+  const q = V();
+  const order = [];
+  for (const k of [0, 1, 2]) for (let i = k; i < dustK.length; i += 3) order.push(i);
+  dg.setIndex(order);
+  const setProfile = (mobile) => {
+    // A subamostragem inclui todas as janelas, inclusive as do piso superior.
+    dg.setDrawRange(0, mobile ? Math.ceil(dustK.length / 3) : dustK.length);
+  };
+  setProfile(isMobile);
+
   return {
     shafts,
+    setProfile,
     dust,
     update(camera) {
       const p = camera.position;
       for (const s of shafts) {
-        const q = p.clone().sub(s.O).applyMatrix3(s.inv);
+        q.copy(p).sub(s.O).applyMatrix3(s.inv);
         const ins =
           q.x > -0.1 && q.x < s.w.l + 0.1 && q.y > -0.1 && q.y < s.w.h + 0.1 && q.z > -0.1 && p.y > s.fl - 0.1;
-        const v = (p.y > floor2Y - 0.1) === (s.fl > 1);
+        const v = p.y > floor2Y - 0.1 === s.fl > 1;
         s.m.visible = v && !ins;
         s.n.visible = v && ins;
       }

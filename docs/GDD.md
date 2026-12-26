@@ -1,8 +1,8 @@
 # Gatas em Ação — Game Design Document (GDD)
 
-**Versão:** 1.0  
-**Plataformas:** Web Desktop (teclado + mouse) e Mobile (touch + joystick virtual), 100% gratuito (GitHub Pages / PWA)  
-**Stack:** Vite 6 + Three.js (ES Modules) + WebGL2 / GLSL + Web Audio API  
+Versão 1.1 para computador e celular, com publicação no GitHub Pages.
+
+O jogo usa Vite 6, Three.js, WebGL 2, GLSL, Web Audio API e C++17 compilado para WebAssembly.
 
 ---
 
@@ -40,7 +40,7 @@
 
 ## 3. Física e Atributos Comparativos
 
-A simulação física roda em passo fixo de **120 Hz** (`H = 1/120 s`), gravidade `g = 12,5 m/s²`, colisão AABB por eixos com subida automática de degraus (`step`) e sondas de focinho/traseiro para evitar penetração em paredes.
+A simulação avança a **120 Hz**, com gravidade de 12,5 m/s². A grade espacial filtra as caixas próximas antes de resolver o deslocamento em cada eixo. A subida automática vence um degrau de cada vez. Apoios nos móveis e sondas de borda mantêm o corpo na altura da superfície.
 
 | Atributo | Bilili | Ziluzinha | Diferença |
 | --- | ---: | ---: | --- |
@@ -57,56 +57,53 @@ A simulação física roda em passo fixo de **120 Hz** (`H = 1/120 s`), gravidad
 
 ---
 
-## 4. Combate, Inimigos e Interações
+## 4. Combate, inimigos e interações
 
-### 4.1 Ataques e Habilidades
-- **Unhada (Clique Esq. / `J` / botão Unhada):** combo de 3 golpes alternando patas dianteiras (`paw_fl`/`paw_fr`), com arco GLSL aditivo, assistência suave de mira sem atravessar paredes e arremesso no 3º golpe.
-- **Especial da Bilili — Barrigada (Clique Dir. / `K` / `Shift`, custo 20 de Pança):** salto vertical seguido de queda acelerada com impacto em área (`1,08 m`), causando **32 a 75 de dano** (abate baratas comuns em 1 golpe), onda de choque GLSL no piso + distorção radial em tela cheia, *squash & stretch*, arremesso de objetos próximos, *hitstop* (`55–80 ms`) e *screen shake*.
-- **Especial da Ziluzinha — Coelhinho (Clique Dir. / `K` / `Shift`, custo 20 de fôlego):** bote teleguiado (`2,4 m`) que agarra a barata (se não houver alvo, vira um salto com giro reembolsando metade do custo). Ao agarrar, Ziluzinha rola de barriga para cima voltada para a câmera, segura o inseto com as patas dianteiras e desfere **7 chutes rápidos alternados** com as patas traseiras (`paw_bl`/`paw_br`), acompanhados de arranhões, cascas, faíscas e um chute final de nocaute (`+60` de dano) que lança a barata quicando de pernas para o ar.
-- **Miado Radar (`M` / botão Miar):** sintetizado com formantes próprios por gata; gera onda sonora visual e revela baratas escondidas em um raio de `6,5 m` no mesmo andar durante `4,5 s`, fazendo-as sair dos esconderijos.
+### 4.1 Ataques e leitura do combate
 
-### 4.2 Inimigos (15 Baratas na Fase 1)
-- **Barata Comum (`barata_comum.glb`, 12 unidades):** `30 HP`, patrulha superfícies sem cair de móveis, foge ao avistar a gata ou contra-ataca com investida rápida (`7` de dano).
-- **Barata Alada (`barata_alada.glb`, 3 unidades):** `75 HP`, asas semitransparentes animadas (`wing_l`/`wing_r`), contra-ataca com voo rasante zumbindo em direção à gata (`15` de dano) ou investida terrestre (`12` de dano).
-- **Animação de abate:** ao zerar o HP, a barata gira e cai de pernas para o ar com pernas encolhendo/tremendo (`legs_l`/`legs_r`) e desaparece suavemente após o abate.
+Os especiais custam 20 de energia. A barra se recupera ao longo do tempo, com ração e com petiscos. Alvos bloqueados por paredes ficam fora da assistência de mira.
 
-### 4.3 Itens Interativos
-- **Tigelas de Ração (`tigela.glb`, 3 unidades):** 2 na cozinha e 1 no quarto de solteiro. Interagir (`E`/`F` ou botão `Comer`) dispara animação de comer + crocância + ronronado, recupera **+40 HP** e **+55 Energia**; o nó `food` fica oculto por `35 s` até reabastecer.
-- **Petiscos (`petisco.glb`, 16 unidades):** flutuam e giram pelo chão e móveis dos dois andares. Coleta automática ao encostar: **+15 HP** e **+30 Energia**.
-- **Caixa de Areia Rosa (`caixa_areia.glb`, 1 unidade no banheiro do 2º andar):** interagir (`E`/`F` ou botão `Areia`) ativa animação de cavar com partículas de areia e vibração da pazinha (`scoop`), enche a energia para **100%** e concede o buff **Zoomies** por `10 s` (aumento de velocidade, altura de pulo e recarga rápida de energia, com rastro de estrelas; recarga de `25 s`).
+- A **Unhada** alterna as patas dianteiras. O arco acompanha o golpe, o terceiro acerto empurra a barata e as garras também atingem objetos.
+- Na **Barrigada**, Bilili salta, gira para expor a pança e acelera na descida. Ao tocar o piso ou o tampo do móvel, comprime o corpo e desloca os objetos. O raio de 1,08 m causa entre 32 e 75 de dano. Uma pausa de impacto de cerca de 70 ms, a onda em GLSL, a poeira e o recuo de câmera reforçam o peso.
+- No **Coelhinho**, Ziluzinha dá o bote em um alvo a até 2,4 m, rola de costas e o prende ao peito. As patas traseiras dão sete chutes alternados a intervalos de 92 ms. A finalização lança a barata de pernas para cima e Ziluzinha rola de volta às quatro patas. Sem alvo, o bote vira um salto com giro e recupera 10 de energia.
+
+### 4.2 A caçada e o Faro de Bigodes
+
+A fase tem 12 baratas comuns com 30 de vida e três aladas com 75. O movimento das pernas e das antenas acompanha a velocidade. A IA sonda chão, bordas e obstáculos para patrulhar, se esconder, fugir ou atacar. A alada abre as asas e emite um aviso por 0,59 s antes do contra-ataque. Uma barra de vida aparece por alguns instantes após o golpe. A barata abatida é esmagada ou capota antes de desaparecer.
+
+Ao **miar**, a gata revela por 4,5 s as baratas em um raio de 6,5 m e com diferença de altura inferior a 1,6 m. As escondidas saem do abrigo. O **Faro de Bigodes** indica a barata viva mais próxima com uma direção, uma distância e pegadas pulsantes. Se o alvo estiver no outro andar, a indicação guia a gata até a escada e mostra se deve subir ou descer. Quando restam três ou menos, o Faro fica ativo até o fim da caçada.
+
+### 4.3 Itens e objetos soltos
+
+| Interação | Resposta | Efeito |
+| --- | --- | --- |
+| Tocar em um dos 16 petiscos | Mastigação e som crocante | +15 de vida e +30 de energia |
+| Comer em uma das três tigelas | A gata abaixa o focinho e mastiga. A ração volta em 35 s | +40 de vida e +55 de energia |
+| Usar a caixa no banheiro | A gata entra, cava por 1,9 s e levanta areia alternando as patas dianteiras | 10 s de Zoomies com velocidade e pulo maiores, contorno luminoso e rastro. Recarga de 25 s |
+
+Há **16 objetos físicos** distribuídos pelos cômodos, entre eles canecas, copos, almofadas, novelos, o controle no sofá, um livro na cômoda e o rolo de papel no banheiro. Corpo, Unhada e Barrigada podem deslocá-los. O objeto gira, quica, faz som conforme o material e entra em repouso. Uma queda forte assusta as baratas com linha de visão a até 2,35 m e desnível de até 1,05 m. A marca de revelação dura pelo menos 3,2 s.
 
 ---
 
-## 5. Fase 1 — Casa de Dois Andares (Área 2 de Araxá)
+## 5. Fase 1 — Casa de dois andares na Área 2 de Araxá
 
-Planta arquitetônica em metros (`12,0 m × 7,0 m`, pé-direito `2,90 m` no térreo e teto em `5,60 m`):
+**Térreo, Y = 0 m.** Na sala, os braços arredondados do sofá, as almofadas e a manta separam as superfícies macias da madeira da mesa e do rack. O tapete tem trama e franja. A TV, os vasos com folhas curvas, as esquadrias e a luz filtrada pelas cortinas orientam a exploração. A cozinha reúne mesa, cadeiras, bancada de granito com cuba rebaixada, torneira curva, armários, geladeira de duas portas e fogão com grades e forno de vidro.
 
-### 1º Andar (`Y = 0,00 m`)
-- **Sala de Estar (`X: 0–6,6 m`):** sofá azul-petróleo, poltrona de couro caramelo, tapete geométrico, mesinha de centro (palco 3D da tela inicial), rack com TV aquário, luminária de chão, plantas, quadros temáticos (Bilili e a serra de Araxá) e a **mureta da entrada** (palco da vitória da Ziluzinha).
-- **Cozinha (`X: 6,6–12,0 m`):** bancadas de granito, armários superiores/inferiores, fogão 4 bocas, geladeira, pia com torneira, filtro de barro tradicional, mesa de jantar com 5 cadeiras e **queijo Canastra** na tábua, além do cantinho com duas `tigela.glb`.
-- **Escada Central (`X: 1,6–5,65 m`, `Z: 0–1,15 m`):** 15 degraus de cerâmica marrom-bege (`0,27 m` de piso × `0,181 m` de espelho) com **frisos escuros emborrachados** e corrimão de madeira — totalmente navegável degrau por degrau.
+**Escada.** As quinas metálicas destacam os degraus cerâmicos. Rodapé, corrimão de madeira e suportes acompanham a subida. A física resolve cada desnível e a câmera suaviza as mudanças de altura. O vão mantém a visão entre os pisos.
 
-### 2º Andar (`Y = 2,90 m`)
-- **Corredor (`Z: 0–2,4 m`):** guarda-corpo de madeira, passadeira, cômoda e quadros.
-- **Quarto 1 — Casal (`X: 0–4,6 m`):** cama de casal com manta canelada verde-acinzentada, criados-mudos com abajur, guarda-roupa 4 portas e cômoda.
-- **Banheiro (`X: 4,6–7,3 m`):** azulejos com faixa decorativa, vaso sanitário, gabinete com cuba e espelho, box de vidro com chuveiro e a **`caixa_areia.glb` rosa**.
-- **Quarto 2 — Solteiro (`X: 7,3–12,0 m`):** cama de solteiro com manta floral de corações, escrivaninha com computador, cadeira, guarda-roupa, cômoda, arranhador de dois andares e uma `tigela.glb`.
+**Andar superior, Y = 2,90 m.** O corredor distribui dois quartos e o banheiro. Camas com colchões arredondados, travesseiros e edredons soltos, armários com puxadores e retratos emoldurados distinguem os quartos. O banheiro combina azulejo, box translúcido, chuveiro, pia, espelho planar, vaso, toalha e caixa de areia. Guarnições, rodapés, tomadas, interruptores e luminárias completam o sobrado.
 
-### Iluminação, Shaders e Objetos Soltos
-- **Volume 3D pré-calculado de GI + AO** (luz indireta difusa de céu + rebote solar + abajures + oclusão ambiente volumétrica).
-- **Shaders GLSL dedicados:**
-  - `tileShader.js`: piso cerâmico procedural com rejunte, variação por peça, normal de borda e reflexo analítico das janelas.
-  - `sunShaftShader.js`: feixes volumétricos de sol com interseção analítica de prisma e poeira flutuante.
-  - `shockwaveShader.js`: anel de impacto da Barrigada (com recorte nas bordas dos móveis), ondas de miado, arco de unhada e sistema de 520 partículas.
-  - `fresnelRimShader.js`: Fresnel/*rim-light* calibrado para os `.GLB`, preservando o pelo fosco das gatas e destacando a silhueta em cena noturna.
-  - `postProcess.js`: renderização HDR, *bloom*, distorção radial da Barrigada, vinheta e *tone mapping* ACES.
-- **14 objetos soltos interativos:** canecas, copos, almofadas, novelos de lã, rolo de papel, frasco, porta-lápis e vaso que rolam, quicam e emitem som ao serem empurrados ou atingidos.
+### Materiais e luz
+
+O gerador em `surfaceMaps.js` cria mapas de cor e de dados para cerâmica, madeira, tecido, reboco, azulejo e granito. O relevo usa o canal vermelho e a rugosidade usa o verde da mesma textura de dados. Assim, veios, rejuntes e fibras coincidem nos três mapas.
+
+A luz solar direcional usa sombras PCF suaves. A luz hemisférica, os reflexos de um ambiente interno pré-filtrado com PMREM e a luz indireta preservam os detalhes da pelagem preta. Os reflexos de olhos, focinhos, asas e quitina distinguem os materiais. Feixes, poeira, brilho difuso e a curva ACES entram na composição HDR. A conversão para sRGB ocorre uma vez na saída.
 
 ---
 
 ## 6. Ficha Técnica dos 7 Modelos `.GLB` (Alta vs. Mobile)
 
-Os 7 modelos originais ficam intactos em `public/assets/models/`. As variantes otimizadas para celular são geradas em `public/assets/models/mobile/` via `npm run optimize:mobile` (usando `meshoptimizer` + `sharp`), preservando **100% da hierarquia de nós, pivôs, vertex colors e base em `Y = 0`**.
+Os sete modelos originais ficam em `public/assets/models/` e as variantes leves em `public/assets/models/mobile/`. Os dois conjuntos preservam a hierarquia, os 50 nós, os pivôs, as cores de vértice e a base em Y = 0. Os ajustes de materiais e animação ocorrem no Three.js. Consulte [MODELS.md](MODELS.md) para o contrato de cada modelo.
 
 | Modelo | Nós | Alta (Tris) | Alta (MB) | Mobile (Tris) | Mobile (MB) | Redução Tris | Instâncias Fase 1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -118,64 +115,43 @@ Os 7 modelos originais ficam intactos em `public/assets/models/`. As variantes o
 | `tigela.glb` | 3 | 41.048 | 0,88 | 7.332 | 0,17 | -82,1% | 3 |
 | `petisco.glb` | 2 | 16.300 | 0,34 | 1.630 | 0,04 | -90,0% | 16 |
 | **Total (arquivos únicos)** | **50** | **317.788** | **8,93 MiB** | **77.390** | **2,35 MiB** | **-75,6%** | — |
-| **Total GLBs ativos em cena** | — | **741.348** | — | **128.555** | — | **-82,7%** | 36 instâncias ativas |
 
-> No celular, o jogo carrega automaticamente o perfil **Mobile** (`devicePixelRatio` limitado e sombras `1024²`). No HUD há o botão **Qualidade: Alta / Mobile** para alternar em tempo real sem perder o progresso da partida.
-
----
-
-## 7. Controles e Áudio
-
-### Controles
-- **Desktop:** `W A S D` ou Setas (mover), Mouse arrastado ou `Q`/`E` (câmera), Roda do mouse (zoom), `Espaço` (pular), Clique Esq. ou `J` (unhada), Clique Dir. / `K` / `Shift` (Barrigada / Coelhinho), `M` (miar), `E` ou `F` (comer ração / usar caixa de areia), `Esc` ou `P` (pausar).
-- **Celular (Touch):** joystick virtual dinâmico na metade esquerda, arrasto na metade direita para câmera, botões táteis adaptativos (`Barrigada` / `Coelhinho`, `Unhada`, `Pular`, `Miar` e contextual `Comer`/`Areia`), gesto lateral na tela inicial para trocar de gata.
-
-### Áudio Interativo (100% Web Audio API)
-Sem arquivos `.mp3`/`.wav` externos: todos os efeitos são sintetizados no navegador com desbloqueio automático no primeiro toque iOS/Android:
-- Miados com síntese por 3 formantes + vibrato + trinado `"prrt"` específico da Ziluzinha.
-- Passos, pulos e pousos calibrados pelo peso da gata e tipo de superfície (liso vs. macio).
-- Pancada grave elástica na Barrigada; sequência percussiva de 7 chutes/arranhões + nocaute no Coelhinho.
-- Patinhas das baratas com espacialização estéreo pela distância e ângulo da câmera + zumbido das asas.
-- Crocância de ração/petisco, ronronado modulado a 26 Hz, escavação na areia, fanfarra de Zoomies e fanfarra de vitória em **viola caipira** (Karplus-Strong em terças).
+A contagem acima soma os arquivos únicos. O total enviado à GPU varia com a câmera, os objetos visíveis, as instâncias, o nível de detalhe e os passes de sombra e reflexão. A escolha de perfil fica salva e pode ser alterada durante a fase.
 
 ---
 
-## 8. Arquitetura Modular do Código
+## 7. Controles, animação, câmera e áudio
 
-Estruturada em ES Modules desacoplados para facilitar a criação de novas fases e eventual port para C++ / engine nativa:
+| Ação | Computador | Celular |
+| --- | --- | --- |
+| Movimento | WASD ou setas | Analógico esquerdo |
+| Câmera | Arrastar ou Q/E, roda para zoom | Arrastar na metade direita |
+| Pulo | Espaço | Pular |
+| Unhada e especial | J ou clique esquerdo, K/Shift ou clique direito | Unhada e especial da gata |
+| Faro e interação | M para miar, F ou E junto a um item | Miar, Comer ou Areia |
+| Pausa | Esc ou P | Pausar |
 
-```text
-src/
-├── main.js                   # Ponto de entrada e ponte UI <-> Game
-├── loaders/
-│   └── modelLoader.js        # Carregamento único GLTFLoader, cache Alta/Mobile, clonagem inteligente
-├── core/
-│   ├── math.js               # Utilitários matemáticos e PRNG determinístico
-│   ├── game.js               # Loop principal, máquina de estados, combate e iluminação
-│   ├── physics.js            # Física AABB 120 Hz, degraus, linha de visão e raycast
-│   ├── camera.js             # Câmera 3ª pessoa com colisão em paredes, close-up e vitória
-│   └── audio.js              # Sintetizador completo Web Audio API
-├── entities/
-│   ├── bilili.js             # Atributos e animação hierárquica dos 13 nós da Bilili
-│   ├── ziluzinha.js          # Atributos e animação hierárquica dos 12 nós da Ziluzinha
-│   ├── cockroach.js          # IA, voo, animação de nós e abate das baratas comuns/aladas
-│   └── items.js              # Caixa de areia, tigelas de ração e petiscos (.GLB reais)
-├── levels/
-│   ├── levelManager.js       # Registro e ciclo de vida de fases (pronto para Fase 2+)
-│   └── level1_casa_araxa.js  # Sobrado 2 andares, texturas PBR, bake GI/AO e props soltos
-├── shaders/
-│   ├── materialPatch.js      # Injeção de GI 3D, AO volumétrico e sombra de contato da gata
-│   ├── tileShader.js         # Piso cerâmico procedural com rejunte e reflexo de janelas
-│   ├── sunShaftShader.js     # Feixes volumétricos de sol e poeira flutuante
-│   ├── shockwaveShader.js    # Onda de choque da Barrigada, miado, arco de unhada e partículas
-│   ├── fresnelRimShader.js   # Fresnel / rim-light calibrado para os .GLB
-│   └── postProcess.js        # HDR, bloom, distorção radial e tone mapping ACES
-└── ui/
-    ├── styles.css            # Estilos responsivos Desktop + Mobile (safe-area / fullscreen)
-    ├── titleScreen.js        # Tela inicial dinâmica Bilili vs. Ziluzinha
-    ├── hud.js                # HUD, bússola, placar, pausa e alternância de qualidade
-    └── touchControls.js      # Teclado, mouse, joystick virtual e botões táteis
-```
+### Poses e câmera
+
+`catRig.js` combina o movimento das quatro patas com a velocidade real. O passo muda de caminhada para trote e corrida, o corpo se inclina nas curvas e escadas e o pulo passa por agachamento, extensão e amortecimento. As gatas respiram, mexem as orelhas e balançam a cauda em repouso. A mola da pança de Bilili e a cauda articulada de Ziluzinha acentuam as diferenças de peso.
+
+A câmera segue o corpo com molas amortecidas. Os testes de obstrução contra paredes, teto e móveis grandes encurtam a distância antes de um obstáculo. O enquadramento se aproxima do agarrão e recua no impacto da Barrigada. Na vitória, a órbita mostra Bilili de barriga para cima ou Ziluzinha em esfinge com a cauda enrolada. A preferência de movimento reduzido atenua os efeitos.
+
+### Som procedural
+
+O primeiro gesto de toque, teclado ou ponteiro ativa a Web Audio API. O botão de som memoriza a escolha. Passos e pousos variam conforme peso, velocidade e superfície, com respostas próprias para cerâmica, madeira e tecidos. A distância e a posição da barata modulam o volume e o panorama dos passos e das asas. Quedas de louça, plástico e papel têm timbres distintos. Miados, golpes, mastigação, cura, escavação, Zoomies, ronronado e fanfarra também são sintetizados durante a partida.
+
+---
+
+## 8. Arquitetura e desempenho
+
+- `src/core/game.js` coordena os estados da partida, tempo e apresentação. `player.js` aplica os comandos à gata e `combat.js` executa a mira, os golpes e os especiais. `physics.js` trata apoio, linha de visão e testes da câmera. `wasmSim.js` liga o jogo ao núcleo C++17 compilado para WebAssembly.
+- `native/cpp/sim_core.cpp` resolve a busca de vizinhos em grade, a colisão AABB por eixo, a gravidade, a subida de degraus, a direção das baratas e os quiques. Uma grade de 16 × 12 células e o estado de 29 campos de cada passo são reutilizados. O [contrato de memória](../native/cpp/README.md) descreve tipos, limites e compilação.
+- `public/wasm/sim_core.wasm` é versionado e carregado a partir de `import.meta.env.BASE_URL`. Se a API, o download, a compilação ou o contrato de memória falharem, `simKernel.js` executa os mesmos cálculos com buffers tipados. A suíte de paridade compara os campos após cada passo.
+- `src/loaders/modelLoader.js` carrega e prepara os materiais dos GLBs. `src/entities/` guarda atributos, poses, IA, itens e objetos. `src/levels/` constrói a casa e os colisores. `src/shaders/` reúne materiais e efeitos. `src/ui/` cuida da interface e dos gestos.
+- A renderização agrupa superfícies estáticas por material, elimina o andar oculto quando o vão sai do campo de visão e usa instâncias nas baratas, itens e sombras de contato. As variantes de menor detalhe reduzem o custo à distância. O espelho só entra em cena perto do banheiro. O aquecimento prepara os programas de sombreamento antes da seleção.
+- Em **Alta**, o alvo é 60 FPS, com sombras de 2.048 × 2.048 e antisserrilhamento no alvo HDR. Em **Mobile**, a referência de ajuste é 45 FPS, com sombras de 1.024 × 1.024 e menor custo de reflexos e partículas. A resolução da cena responde a janelas de tempo de quadro e preserva a interface. O resultado depende da GPU.
+- `npm test`, `npm run test:browser` e `npm run benchmark` verificam a simulação, a integração e o desempenho. Os [comandos de verificação](../README.md#verificação) incluem desenvolvimento e a base publicada.
 
 ---
 
@@ -184,4 +160,4 @@ src/
 1. **Fase 2 — Quintal à Noite (`level2_quintal_noite`):** já registrada em `levelManager.js`; ambiente externo com muro, varal escalável, jardim, lanternas e foco em baratas aladas noturnas.
 2. **Fase 3 — Cozinha Industrial / Padaria Mineira:** desafio de tempo com novas variações de inimigos e bônus de queijo Canastra.
 3. **Modo Cooperativo / Revezamento:** alternar entre Bilili e Ziluzinha no meio da caçada para explorar tanto saltos altos quanto golpes em área.
-4. **Port futuro (C++ / Godot / Unreal):** a separação estrita entre simulação pura (`core/physics.js`, `entities/*`, `levels/*`) e camada de apresentação (`shaders/*`, `loaders/*`, `ui/*`) permite portar regras de física, IA e tabelas de atributos diretamente.
+4. **Outras plataformas**. Avaliar uma versão nativa reaproveitando o núcleo C++17 e os testes de paridade.

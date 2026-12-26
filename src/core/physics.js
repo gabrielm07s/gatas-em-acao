@@ -1,201 +1,158 @@
-import { abs, max, min } from './math.js';
+import { max, min, sin, cos } from './math.js';
+import { cellIndex } from './simKernel.js';
+import { Simulation } from './wasmSim.js';
 
 export const GRAVITY = 12.5;
 
+// Slabs de Minkowski. Quando a origem só toca a margem, permite afastar
+// a câmera, sem ignorar a parede inteira na direção de entrada.
+function cast(cols, x, y, z, dx, dy, dz, len, pad) {
+  let t = len;
+  const ix = 1 / (dx || 1e-12),
+    iy = 1 / (dy || 1e-12),
+    iz = 1 / (dz || 1e-12);
+  for (let i = 0; i < cols.length; ++i) {
+    const c = cols[i];
+    const a = (c.x0 - pad - x) * ix,
+      b = (c.x1 + pad - x) * ix;
+    let near = min(a, b),
+      far = max(a, b);
+    if (near > t || far <= 0) continue;
+    const e = (c.z0 - pad - z) * iz,
+      f = (c.z1 + pad - z) * iz;
+    near = max(near, min(e, f));
+    far = min(far, max(e, f));
+    if (near > min(t, far) || far <= 0) continue;
+    const g = (c.y0 - pad - y) * iy,
+      h = (c.y1 + pad - y) * iy;
+    near = max(near, min(g, h));
+    far = min(far, max(g, h));
+    if (near > min(t, far) || far <= 0) continue;
+    if (near < 0 && pad > 0) {
+      // Pivot junto a um tampo ou parede. Teste a superfície física.
+      const ux = (c.x0 - x) * ix,
+        vx = (c.x1 - x) * ix;
+      const uy = (c.y0 - y) * iy,
+        vy = (c.y1 - y) * iy;
+      const uz = (c.z0 - z) * iz,
+        vz = (c.z1 - z) * iz;
+      near = max(min(ux, vx), min(uy, vy), min(uz, vz));
+      if (near < 0 || near > min(max(ux, vx), max(uy, vy), max(uz, vz))) continue;
+      near = max(0, near - pad);
+    }
+    t = min(t, max(0, near));
+  }
+  return t;
+}
+
 export class PhysicsWorld {
-  constructor() {
+  constructor(sim = null) {
+    this.sim = sim;
     this.cols = [];
-    this.struct = [];
     this.walls = [];
+    this.cameraCols = [];
     this.bounds = { w: 12, d: 7, top: 5.6 };
   }
 
   setColliders(cols, struct, bounds) {
     this.cols = cols;
     this.struct = struct;
-    this.walls = cols.filter((c) => c.wall);
+    this.walls = cols.filter((c) => c.wall || c.barrier);
+    this.cameraCols = cols.filter((c) => c.cam !== false);
     if (bounds) this.bounds = bounds;
+    this.sim ??= new Simulation();
+    this.sim.setColliders(cols);
   }
 
-  over(b, c) {
-    return (
-      b.p.x + b.hw > c.x0 &&
-      b.p.x - b.hw < c.x1 &&
-      b.p.z + b.hw > c.z0 &&
-      b.p.z - b.hw < c.z1 &&
-      b.p.y + b.h > c.y0 &&
-      b.p.y < c.y1
-    );
+  moveBody(body, dt, step = 0, gravity = 0) {
+    this.sim.move(body, dt, step, gravity);
   }
 
-  livre(b) {
-    for (let i = 0; i < this.cols.length; i++) {
-      if (this.over(b, this.cols[i])) return false;
+  moveRoach(body, dt, speed, blend, avoid, gravity) {
+    this.sim.move(body, dt, 0.03, gravity, 1, speed, blend, avoid);
+  }
+
+  moveProp(body, dt) {
+    this.sim.move(body, dt, 0, GRAVITY, 2);
+  }
+
+  freeAt(x, y, z, r, h) {
+    const cells = this.sim.cells,
+      start = cellIndex(x, z),
+      end = start + cells[start];
+    for (let k = start + 1; k <= end; ++k) {
+      const c = this.cols[cells[k]];
+      // Tolerância de 1 µm para as faces convertidas para Float32.
+      if (
+        x + r > c.x0 + 1e-6 &&
+        x - r < c.x1 - 1e-6 &&
+        z + r > c.z0 + 1e-6 &&
+        z - r < c.z1 - 1e-6 &&
+        y + h > c.y0 + 1e-6 &&
+        y < c.y1 - 1e-6
+      )
+        return false;
     }
     return true;
   }
 
-  degrau(b, step) {
-    let t = 0;
-    for (const c of this.cols) {
-      if (this.over(b, c)) {
-        const u = c.y1 - b.p.y;
-        if (u > step) return 0;
-        t = max(t, u);
-      }
-    }
-    return t;
-  }
-
-  eject(b, c, axis) {
-    const dl = b.p[axis] + b.hw - c[axis + '0'];
-    const dh = c[axis + '1'] - b.p[axis] + b.hw;
-    b.p[axis] += dl < dh ? -dl - 1e-4 : dh + 1e-4;
-    if (dl < dh ? b.v[axis] > 0 : b.v[axis] < 0) b.v[axis] = 0;
-    b.hit = c;
-    b.hitA = axis;
-  }
-
-  moveBody(b, dt, step = 0) {
-    b.hit = null;
-    b.vy0 = b.v.y;
-
-    for (const axis of ['x', 'z']) {
-      b.p[axis] += b.v[axis] * dt;
-      for (const c of this.cols) {
-        if (!this.over(b, c)) continue;
-        const up = c.y1 - b.p.y;
-        if (up <= step && (b.on || b.v.y < 1.5)) {
-          const yPrev = b.p.y;
-          const t = this.degrau(b, step);
-          b.p.y += t + 1e-4;
-          if (t && this.livre(b)) {
-            b.v.y = max(0, b.v.y);
-            continue;
-          }
-          b.p.y = yPrev;
+  // O focinho e a garupa não podem empurrar o centro através de outro sólido.
+  fitCat(me) {
+    const p = me.p,
+      probes = me.g.probes,
+      sx = sin(me.yaw),
+      sz = cos(me.yaw),
+      cells = this.sim.cells;
+    for (let i = 0; i < probes.length; ++i) {
+      const o = probes[i][0],
+        hw = probes[i][1];
+      const start = cellIndex(p.x + sx * o, p.z + sz * o),
+        end = start + cells[start];
+      for (let k = start + 1; k <= end; ++k) {
+        const c = this.cols[cells[k]];
+        if (c.y1 <= p.y + 0.24 || c.y0 >= p.y + 0.35 || c.step) continue;
+        const x = p.x + sx * o,
+          z = p.z + sz * o;
+        const dl = x + hw - c.x0,
+          dr = c.x1 - x + hw,
+          db = z + hw - c.z0,
+          df = c.z1 - z + hw;
+        if (min(dl, dr, db, df) <= 0) continue;
+        let nx = p.x,
+          nz = p.z;
+        if (min(dl, dr) < min(db, df)) nx += dl < dr ? -dl - 0.0001 : dr + 0.0001;
+        else nz += db < df ? -db - 0.0001 : df + 0.0001;
+        if (this.freeAt(nx, p.y, nz, me.hw, me.h)) {
+          p.x = nx;
+          p.z = nz;
         }
-        this.eject(b, c, axis);
-      }
-    }
-
-    const y0 = b.p.y;
-    const wasOn = b.on;
-    b.on = false;
-    b.p.y += b.v.y * dt;
-
-    for (const c of this.cols) {
-      if (!this.over(b, c)) continue;
-      if (b.v.y <= 0 && y0 >= c.y1 - 0.07) {
-        b.p.y = c.y1 + 1e-4;
-        b.v.y = 0;
-        b.on = true;
-        b.surf = c.surf;
-        b.sup = c;
-      } else if (b.v.y > 0 && y0 + b.h <= c.y0 + 0.07) {
-        b.p.y = c.y0 - b.h - 1e-4;
-        b.v.y = 0;
-      } else {
-        const px = min(b.p.x + b.hw - c.x0, c.x1 - b.p.x + b.hw);
-        const pz = min(b.p.z + b.hw - c.z0, c.z1 - b.p.z + b.hw);
-        this.eject(b, c, px < pz ? 'x' : 'z');
-      }
-    }
-
-    // Stick to steps when walking down stairs
-    if (wasOn && !b.on && b.v.y <= 0 && step) {
-      let g = null;
-      for (const c of this.cols) {
-        if (
-          b.p.x + b.hw > c.x0 &&
-          b.p.x - b.hw < c.x1 &&
-          b.p.z + b.hw > c.z0 &&
-          b.p.z - b.hw < c.z1 &&
-          c.y1 <= b.p.y + 0.001 &&
-          c.y1 >= b.p.y - step - 0.02 &&
-          (!g || c.y1 > g.y1)
-        ) {
-          g = c;
-        }
-      }
-      if (g) {
-        b.p.y = g.y1 + 1e-4;
-        b.on = true;
-        b.v.y = 0;
-        b.surf = g.surf;
-        b.sup = g;
       }
     }
   }
 
   visivel(a, b) {
-    const dx = b.x - a.x;
-    const dz = b.z - a.z;
-    const y = min(a.y, b.y) + 0.12;
-    for (const c of this.walls) {
-      if (y < c.y0 || y > c.y1) continue;
-      let p = 0;
-      let q = 1;
-      for (const [o, d, lo, hi] of [
-        [a.x, dx, c.x0, c.x1],
-        [a.z, dz, c.z0, c.z1]
-      ]) {
-        if (abs(d) < 1e-6) {
-          if (o < lo || o > hi) {
-            p = 1;
-            q = 0;
-          }
-          continue;
-        }
-        let u = (lo - o) / d;
-        let v = (hi - o) / d;
-        if (u > v) [u, v] = [v, u];
-        p = max(p, u);
-        q = min(q, v);
-      }
-      if (p < q) return false;
+    return cast(this.walls, a.x, a.y + 0.12, a.z, b.x - a.x, b.y - a.y, b.z - a.z, 1, 0) >= 1;
+  }
+
+  supportAt(x, z, y, up = 0.22) {
+    const cells = this.sim.cells,
+      start = cellIndex(x, z),
+      end = start + cells[start];
+    let surface = null;
+    for (let k = start + 1; k <= end; ++k) {
+      const c = this.cols[cells[k]];
+      if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && c.y1 <= y + up && (!surface || c.y1 > surface.y1))
+        surface = c;
     }
-    return true;
+    return surface;
   }
 
   groundAt(x, z, y, up = 0.22) {
-    let g = -9;
-    for (const c of this.cols) {
-      if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && c.y1 <= y + up && c.y1 > g) {
-        g = c.y1;
-      }
-    }
-    return g;
+    return this.supportAt(x, z, y, up)?.y1 ?? -9;
   }
 
   rayCols(o, d, len, pad = 0.085) {
-    let t = len;
-    for (const c of this.cols) {
-      if (!c.cam) continue;
-      let a = 0;
-      let b = t;
-      let inside = true;
-      for (const k of ['x', 'y', 'z']) {
-        const lo = c[k + '0'] - pad;
-        const hi = c[k + '1'] + pad;
-        if (o[k] < lo || o[k] > hi) inside = false;
-        if (abs(d[k]) < 1e-6) {
-          if (o[k] < lo || o[k] > hi) {
-            a = 1;
-            b = 0;
-            break;
-          }
-          continue;
-        }
-        let p = (lo - o[k]) / d[k];
-        let q = (hi - o[k]) / d[k];
-        if (p > q) [p, q] = [q, p];
-        a = max(a, p);
-        b = min(b, q);
-      }
-      if (a <= b && !inside && a < t) t = a;
-    }
-    return t;
+    return cast(this.cameraCols, o.x, o.y, o.z, d.x, d.y, d.z, len, pad);
   }
 
   foraDaCasa(p) {

@@ -28,6 +28,7 @@ export function createGlobalUniforms() {
     uRimColor: { value: new THREE.Color(1.0, 0.9, 0.78) },
     uRimBoost: { value: 1.0 },
     uCatFlash: { value: 0 },
+    uZoomies: { value: 0 },
     uH: { value: 800 }
   };
 }
@@ -40,6 +41,7 @@ export function patchMaterial(mat, G, o = {}) {
     Object.assign(s.uniforms, G, o.u || {});
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWP;\n' + (o.vPars || ''))
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\n' + (o.vUv || ''))
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (o.vNormal || ''))
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (o.vMain || ''))
       .replace(
@@ -70,6 +72,7 @@ export function patchMaterial(mat, G, o = {}) {
       .replace(
         '#include <aomap_fragment>',
         /* glsl */ `
+        #include <aomap_fragment>
         vec3 wn=inverseTransformDirection(normal,viewMatrix);
         vec2 gi=texture(uGI,(vWP+wn*.2-uVMin)/uVSize).rg;gi*=gi*uLuz;
         float occ=texture(uAO,(vWP+wn*.09-uVMin)/uVSize).r;
@@ -77,17 +80,42 @@ export function patchMaterial(mat, G, o = {}) {
         ${
           o.self
             ? ''
-            : `for(int i=0;i<4;i++){vec3 d_=uCat[i].xyz-vWP;float l_=length(d_)+1e-4,r_=uCat[i].w;
-          ao*=1.-.9*clamp(dot(wn,d_/l_)*.75+.25,0.,1.)*min(1.,r_*r_/(l_*l_));}`
+            : `for(int i=0;i<4;i++){
+                vec3 part = uCat[i].xyz-vWP;
+                float dist = length(part)+1e-4, radius = uCat[i].w;
+                float facing = clamp(dot(wn,part/dist)*.75+.25,0.,1.);
+                ao *= 1.-.9*facing*min(1.,radius*radius/(dist*dist));
+              }`
         }
         vec3 irr=(uSky*(gi.r*4.2+.36*uLuz.x)+uWarm*gi.g*1.75)*(.88+.12*wn.y);
-        reflectedLight.indirectDiffuse=material.diffuseColor*irr*ao;
+        reflectedLight.indirectDiffuse=(material.diffuseColor*irr*.91+reflectedLight.indirectDiffuse*.10)*ao;
+        reflectedLight.directDiffuse*=.55+.45*ao;
+        reflectedLight.directSpecular*=.66+.34*ao;
         reflectedLight.indirectSpecular*=(gi.r*2.2+gi.g*.8+.12*uLuz.x)*ao;
         ${o.fLight || ''}`
       )
       .replace('#include <opaque_fragment>', (o.fEnd || '') + '\n#include <opaque_fragment>');
   };
-  const key = o.key || JSON.stringify([o.vMain, o.fColor, o.fLight, o.self]);
+  const key = o.key || JSON.stringify([o.vUv, o.vMain, o.fColor, o.fRough, o.fNormal, o.fLight, o.fEnd, o.self]);
   mat.customProgramCacheKey = () => key;
   return mat;
+}
+
+/** O componente vermelho da cor da instância transporta a intensidade do impacto. */
+export function applyChitin(mat, wing) {
+  mat.customProgramCacheKey = () => (wing ? 'wing' : 'shell');
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying float vHit;\n' +
+      shader.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvHit=instanceColor.r-1.;');
+    shader.fragmentShader =
+      'varying float vHit;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `float rim=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.);
+       outgoingLight+=rim*${wing ? 'vec3(.31,.33,.25)' : 'vec3(.13,.072,.035)'};
+       outgoingLight+=vec3(1.35,.31,.08)*vHit;
+       #include <opaque_fragment>`
+      );
+  };
 }

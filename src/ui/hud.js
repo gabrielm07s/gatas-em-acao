@@ -25,6 +25,7 @@ export class HudController {
       snd: document.getElementById('snd'),
       mute: document.getElementById('mute'),
       qual: document.getElementById('qual'),
+      tier: document.getElementById('tier'),
       over: document.getElementById('over'),
       ovt: document.getElementById('ovt'),
       ovp: document.getElementById('ovp'),
@@ -51,13 +52,6 @@ export class HudController {
       this.game.toggleQuality();
       e.currentTarget.blur();
     };
-  }
-
-  _put(k, v, fn) {
-    if (this.last[k] !== v) {
-      this.last[k] = v;
-      fn(v);
-    }
   }
 
   setMode(mode) {
@@ -98,59 +92,63 @@ export class HudController {
 
   updateQualityButton(tier) {
     this.el.qual.disabled = false;
-    this.el.qual.textContent = `Qualidade: ${tier === 'mobile' ? 'Mobile' : 'Alta'}`;
+    const name = tier === 'mobile' ? 'Mobile' : 'Alta';
+    this.el.tier.textContent = name;
+    this.el.qual.setAttribute('aria-label', 'Alternar qualidade gráfica. Atual ' + name);
   }
 
   setQualityBusy(nextTier) {
     this.el.qual.disabled = true;
-    this.el.qual.textContent = `Carregando ${nextTier === 'mobile' ? 'Mobile' : 'Alta'}…`;
+    this.el.tier.textContent = (nextTier === 'mobile' ? 'Mobile' : 'Alta') + '…';
+    this.el.qual.setAttribute('aria-label', 'Carregando qualidade ' + this.el.tier.textContent);
   }
 
   update({ hp, en, kills, floor, zoom, useNow, compass, hurtAlpha }) {
-    this._put('hp', Math.round(hp), (v) => {
-      this.el.hp.style.transform = `scaleX(${v / 100})`;
-      this.el.hpt.textContent = `Vida ${v}`;
-    });
-    this._put('en', Math.round(en), (v) => {
-      this.el.pn.style.transform = `scaleX(${v / 100})`;
-      this.el.pnb.classList.toggle('low', v < 20);
-    });
-    this._put('k', kills, (v) => {
-      this.el.k.textContent = String(v);
-    });
-    this._put('fl', floor, (v) => {
-      this.el.flr.textContent = `${v}º andar`;
-    });
-    this._put('bf', ceil(zoom), (v) => {
-      this.el.buff.hidden = !v;
-      this.el.buff.textContent = `Zoomies ${v}`;
-    });
-
-    const isTouch = this.touchCtrl.isTouchUI();
-    this._put('us', (useNow?.t || '') + '|' + isTouch, () => {
-      const has = !!useNow;
-      this.el.pr.hidden = !has || isTouch;
-      this.el.bU.hidden = !has;
-      if (has) {
-        this.el.pr.innerHTML = '<kbd>E</kbd> / <kbd>F</kbd> ';
-        this.el.pr.append(useNow.t);
-        this.el.bU.textContent = useNow.k === 'eat' ? 'Comer' : 'Areia';
-      }
-    });
-
-    this._put('cs', !!compass, (v) => {
-      this.el.cmp.hidden = !v;
-    });
-    if (compass) {
-      this.el.arw.style.transform = `rotate(${compass.angle}rad)`;
-      this._put('ct', compass.label, (v) => {
-        this.el.cmt.textContent = v;
-      });
+    const last = this.last,
+      ui = this.el;
+    hp = Math.round(hp);
+    en = Math.round(en);
+    zoom = ceil(zoom);
+    if (last.hp !== hp) {
+      last.hp = hp;
+      ui.hp.style.transform = 'scaleX(' + hp / 100 + ')';
+      ui.hpt.textContent = 'Vida ' + hp;
     }
-
-    this._put('hu', Math.round(hurtAlpha * 20) / 20, (v) => {
-      this.el.hurt.style.opacity = String(v);
-    });
+    if (last.en !== en) {
+      last.en = en;
+      ui.pn.style.transform = 'scaleX(' + en / 100 + ')';
+      ui.pnb.classList.toggle('low', en < 20);
+    }
+    if (last.k !== kills) ui.k.textContent = String((last.k = kills));
+    if (last.floor !== floor) ui.flr.textContent = (last.floor = floor) + 'º andar';
+    if (last.zoom !== zoom) {
+      last.zoom = zoom;
+      ui.buff.hidden = !zoom;
+      ui.buff.textContent = 'Zoomies ' + zoom;
+    }
+    const touch = this.touchCtrl.isTouchUI();
+    if (last.action !== useNow?.t || last.touch !== touch) {
+      last.action = useNow?.t;
+      last.touch = touch;
+      ui.pr.hidden = !useNow || touch;
+      ui.bU.hidden = !useNow;
+      if (useNow) {
+        ui.pr.innerHTML = '<kbd>E</kbd> / <kbd>F</kbd> ';
+        ui.pr.append(useNow.t);
+        ui.bU.textContent = useNow.k === 'eat' ? 'Comer' : 'Areia';
+      }
+    }
+    if (last.compass !== !!compass) {
+      last.compass = !!compass;
+      ui.cmp.hidden = !compass;
+    }
+    if (compass) {
+      const degrees = Math.round((compass.angle * 180) / Math.PI);
+      if (last.deg !== degrees) ui.arw.style.transform = 'rotate(' + (last.deg = degrees) + 'deg)';
+      if (last.label !== compass.label) ui.cmt.textContent = last.label = compass.label;
+    }
+    const alpha = Math.round(hurtAlpha * 20) / 20;
+    if (last.alpha !== alpha) ui.hurt.style.opacity = String((last.alpha = alpha));
   }
 
   showGameOver({ win, cat, kills, total, time, killsS, killsC, record }) {

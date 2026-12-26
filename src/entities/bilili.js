@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import { CatRig } from './catRig.js';
 import { PI, TAU, abs, clamp, cos, damp, lerp, max, sin, ss } from '../core/math.js';
 
 export const BILILI_STATS = {
@@ -44,132 +44,20 @@ export const BILILI_STATS = {
   cai: 'Bilili desmaiou'
 };
 
-const NODE_NAMES = [
-  'root',
-  'body',
-  'belly',
-  'head',
-  'ear_l',
-  'ear_r',
-  'tail_base',
-  'tail_mid',
-  'tail_tip',
-  'paw_fl',
-  'paw_fr',
-  'paw_bl',
-  'paw_br'
-];
+const MUTE_POSES = ['up', 'down', 'land', 'win', 'faint'];
 
-export class BililiEntity {
-  constructor(modelClone) {
-    this.id = 'bilili';
-    this.stats = BILILI_STATS;
-    this.root = new THREE.Group();
-    this.root.name = 'bilili_entity';
-    this.tilt = new THREE.Group();
-    this.inner = new THREE.Group();
-    this.root.add(this.tilt);
-    this.tilt.add(this.inner);
-
-    this.pivY = 0.19;
-    this.inner.position.y = -this.pivY;
-    this.tilt.position.y = this.pivY;
-
-    this.nodes = {};
-    this.restPos = {};
-    this.restRot = {};
-
-    this.setModel(modelClone);
-    this.resetAnimState();
-  }
-
-  setModel(modelClone) {
-    while (this.inner.children.length) this.inner.remove(this.inner.children[0]);
-    this.model = modelClone;
-    this.inner.add(modelClone);
-
-    this.nodes = {};
-    this.restPos = {};
-    this.restRot = {};
-    for (const name of NODE_NAMES) {
-      const node = modelClone.getObjectByName(name);
-      if (node) {
-        this.nodes[name] = node;
-        this.restPos[name] = node.position.clone();
-        this.restRot[name] = node.rotation.clone();
-      }
-    }
-  }
-
-  resetAnimState() {
-    this.phase = 0;
-    this.visY = 0;
-    this.roll = 0;
-    this.pitch = 0;
-    this.lie = 0;
-    this.sq = 1;
-    this.sqv = 0;
-    this.by = 0;
-    this.bv = 0;
-    this.bx = 0;
-    this.bvx = 0;
-    this.bz = 0;
-    this.bvz = 0;
-    this.lastV = new THREE.Vector3();
-    this.tailX = [0, 0, 0];
-    this.tailY = [0, 0, 0];
-    this.lastYaw = 0;
-    this.stepIdx = -1;
-  }
-
-  triggerImpactBounce() {
-    this.sq = 0.54;
-    this.sqv = 0;
-    this.by = -0.04;
-    this.bv = 1.65;
-  }
-
-  triggerLandBounce(strength) {
-    this.sqv -= strength * 6.2;
-    this.bv -= strength * 0.9;
-  }
-
-  triggerSelectPop() {
-    this.sq = 0.62;
-    this.sqv = 2.2;
-  }
-
-  _setRot(name, rx, ry, rz) {
-    const n = this.nodes[name];
-    if (!n) return;
-    const r = this.restRot[name];
-    n.rotation.set(r.x + rx, r.y + ry, r.z + rz);
-  }
-
-  _setPos(name, dx, dy, dz) {
-    const n = this.nodes[name];
-    if (!n) return;
-    const p = this.restPos[name];
-    n.position.set(p.x + dx, p.y + dy, p.z + dz);
+export class BililiEntity extends CatRig {
+  constructor(model) {
+    super(model, BILILI_STATS, 0.19);
   }
 
   update(dt, me, clock, mode, audio, G) {
     const a = me.act;
     const t = me.at;
-    const sp = me.sp || 0;
-    const w = me.on && !a ? clamp(sp / 2.2) : 0;
-    const run = clamp((sp - 2.3) / 1.8);
+    this.beginPose(dt, me, mode, audio);
+    const w = this.walk,
+      run = this.gallop;
 
-    this.phase += dt * lerp(1.5, 4.0, clamp(sp / 4.2)) * (w > 0.05 ? 1 : 0);
-    if (w > 0.15 && mode === 'play') {
-      const si = Math.floor(this.phase * 2);
-      if (si !== this.stepIdx) {
-        this.stepIdx = si;
-        audio?.step(me.surf, 'bilili');
-      }
-    }
-
-    // Spring-damper for squash/stretch and heavy belly sway
     const dtSafe = max(dt, 0.004);
     const sY = sin(me.yaw);
     const cY = cos(me.yaw);
@@ -184,7 +72,8 @@ export class BililiEntity {
     for (let i = 0; i < sub; i++) {
       this.bv += (-320 * this.by - 8.2 * this.bv - (ay * 0.42 + bobAcc)) * h;
       this.by += this.bv * h;
-      this.bvx += (-250 * this.bx - 7.4 * this.bvx - ((ax * cY - az * sY) * 0.45 + w * cos(this.phase * TAU) * 5.2)) * h;
+      this.bvx +=
+        (-250 * this.bx - 7.4 * this.bvx - ((ax * cY - az * sY) * 0.45 + w * cos(this.phase * TAU) * 5.2)) * h;
       this.bx += this.bvx * h;
       this.bvz += (-290 * this.bz - 8.4 * this.bvz - (ax * sY + az * cY) * 0.34) * h;
       this.bz += this.bvz * h;
@@ -212,18 +101,24 @@ export class BililiEntity {
     let tailWagAmp = 0.14;
     let tailWagFreq = 2.0;
 
-    let flX = 0, frX = 0, blX = 0, brX = 0;
-    let flZ = 0, frZ = 0, blZ = 0, brZ = 0;
+    let flX = 0,
+      frX = 0,
+      blX = 0,
+      brX = 0;
+    let flZ = 0,
+      frZ = 0,
+      blZ = 0,
+      brZ = 0;
 
     // Locomotion gait
     if (w > 0.02) {
       const p = this.phase * TAU;
       const stride = lerp(0.45, 0.82, run) * w;
-      flX = sin(p) * stride;
-      brX = sin(p + (run > 0.4 ? 0.35 : 0.2)) * stride;
-      frX = sin(p + PI) * stride;
-      blX = sin(p + PI + (run > 0.4 ? 0.35 : 0.2)) * stride;
-      bodyY = abs(sin(p)) * 0.018 * w;
+      flX = sin(this.pawPhase[0]) * stride;
+      frX = sin(this.pawPhase[1]) * stride;
+      blX = sin(this.pawPhase[2]) * stride;
+      brX = sin(this.pawPhase[3]) * stride;
+      bodyY = (abs(sin(p)) * 0.014 - 0.013) * w;
       bodyPit = sin(p * 2) * 0.05 * w;
       bodyRoll = cos(p) * 0.055 * w;
       headPit = -bodyPit * 0.55;
@@ -264,7 +159,8 @@ export class BililiEntity {
       tailRaise = 0.55;
     } else if (a === 'up') {
       const k = ss(0, 0.28, t);
-      tiltPit = -0.32 * k;
+      rollT = me.rs * 2.58 * ss(0, 0.178, t);
+      tiltPit = -0.29 * k;
       flX = -0.65 * k;
       frX = -0.65 * k;
       blX = 0.65 * k;
@@ -276,7 +172,8 @@ export class BililiEntity {
       earBack = 0.4;
       tailRaise = 0.8;
     } else if (a === 'down') {
-      tiltPit = 0.18;
+      rollT = me.rs * 2.58 * (1 - ss(0, 0.043, t));
+      tiltPit = 0.16;
       flX = -0.45;
       frX = -0.45;
       blX = 0.55;
@@ -331,11 +228,11 @@ export class BililiEntity {
     } else if (a === 'win') {
       // Iconic Bilili victory: lying belly-up, relaxed paws in the air, head turned toward camera
       const sway = sin(clock * 2.4);
-      rollT = 2.15 + 0.09 * sway;
+      rollT = 2.92 + 0.077 * sway;
       bodyY = -0.03;
       bodyYaw = 0.06 * sway;
-      headYaw = -0.45 + 0.14 * sin(clock * 1.3);
-      headPit = 0.28;
+      headYaw = -0.67 + 0.14 * sin(clock * 1.3);
+      headPit = 0.5;
       headRoll = -0.55;
       flX = -0.55 + 0.14 * sin(clock * 3.1);
       frX = -0.55 - 0.14 * sin(clock * 3.1);
@@ -345,9 +242,9 @@ export class BililiEntity {
       frZ = -0.22;
       blZ = 0.28;
       brZ = -0.28;
-      tailRaise = -0.15;
-      tailWagAmp = 0.32;
-      tailWagFreq = 2.3;
+      tailRaise = -0.63;
+      tailWagAmp = 0.23;
+      tailWagFreq = 1.07;
     } else if (mode === 'title' && !a) {
       // Cozy loafing/relaxed lounge on the coffee table
       lieT = 1;
@@ -367,7 +264,7 @@ export class BililiEntity {
     }
 
     // Meow overlay
-    if (me.meow > 0.12 && !['up', 'down', 'land', 'win', 'faint'].includes(a)) {
+    if (me.meow > 0.12 && !MUTE_POSES.includes(a)) {
       const mk = sin(PI * clamp((0.95 - me.meow) / 0.83));
       headPit -= 0.32 * mk;
       earBack -= 0.15 * mk;
@@ -375,10 +272,17 @@ export class BililiEntity {
     }
 
     this.lie = damp(this.lie, lieT, 5, dt);
-    this.roll = damp(this.roll, rollT, rollT ? 7 : 12, dt);
+    this.roll = damp(this.roll, rollT, a === 'up' ? 23 : a === 'down' || a === 'land' ? 55 : rollT ? 7 : 13, dt);
     this.pitch = damp(this.pitch, tiltPit, 14, dt);
 
     // Apply transforms to GLB nodes
+    const chew = me.chew > 0 && !a ? ss(0, 0.18, me.chew) : 0;
+    bodyY -= 0.019 * chew;
+    headPit += chew * (0.43 + 0.095 * sin(clock * 26));
+    headRoll += 0.042 * chew * cos(clock * 26);
+    bodyPit += 0.06 * this.crouch;
+    bodyYaw += this.turn * 0.14;
+    headYaw += this.turn * 0.23;
     this._setPos('body', 0, bodyY, 0);
     this._setRot('body', bodyPit, bodyYaw, bodyRoll);
 
@@ -393,57 +297,24 @@ export class BililiEntity {
       this._setRot('belly', 0, 0, this.bx * 4.0);
     }
 
+    const bite = a === 'eat' ? ss(0, 0.26, t) * (1 - ss(1.18, 1.39, t)) : chew;
+    this._setPos('head', 0, -bite * (0.041 + 0.008 * sin(clock * 28)) - (a === 'win' ? 0.036 : 0), bite * 0.016);
     this._setRot('head', headPit, headYaw, headRoll);
     const earTwitch = ss(0.985, 1, sin(clock * 1.7)) * sin(clock * 55) * 0.14;
     this._setRot('ear_l', -earBack * 0.45, earBack * 0.3 + earTwitch, -earBack * 0.3);
-    this._setRot('ear_r', -earBack * 0.45, -earBack * 0.3, earBack * 0.3);
+    this._setRot(
+      'ear_r',
+      -earBack * 0.45,
+      -earBack * 0.33 + 0.12 * ss(0.965, 1, cos(clock * 1.19)) * sin(clock * 53),
+      earBack * 0.3
+    );
 
     this._setRot('paw_fl', flX, 0, flZ);
     this._setRot('paw_fr', frX, 0, frZ);
     this._setRot('paw_bl', blX, 0, blZ);
     this._setRot('paw_br', brX, 0, brZ);
 
-    // 3-segment articulated tail with follow-through
-    const dYaw = clamp((me.yaw - this.lastYaw) / dtSafe, -10, 10);
-    this.lastYaw = me.yaw;
-    const tailNodes = ['tail_base', 'tail_mid', 'tail_tip'];
-    for (let i = 0; i < 3; i++) {
-      const q = clock * tailWagFreq - i * 0.7;
-      const targetX = i === 0 ? tailRaise : 0.12 + 0.06 * sin(q * 1.2);
-      const targetY = tailWagAmp * sin(q) * (0.6 + i * 0.4) - dYaw * 0.03 * (i + 1);
-      const rate = lerp(18, 9, i / 2);
-      this.tailX[i] = damp(this.tailX[i], targetX, rate, dt);
-      this.tailY[i] = damp(this.tailY[i], targetY, rate, dt);
-      this._setRot(tailNodes[i], this.tailX[i], this.tailY[i], 0);
-    }
-
-    // Root placement + squash & stretch
-    if (me.on && abs(me.p.y - this.visY) < 0.3) this.visY = damp(this.visY, me.p.y, 17, dt);
-    else this.visY = me.p.y;
-
-    this.root.position.set(me.p.x, this.visY, me.p.z);
-    this.root.rotation.y = me.yaw;
-
-    const q = this.sq;
-    const rollLift = abs(sin(this.roll)) * 0.045 + max(0, -cos(this.roll)) * 0.06;
-    this.tilt.scale.set(1 + (1 - q) * 0.58, q, 1 + (1 - q) * 0.48);
-    this.tilt.position.y = this.pivY * q + rollLift;
-    this.tilt.rotation.set(this.pitch, 0, this.roll);
-
-    // Update contact shadow spheres in global uniforms
-    if (G && G.uCat) {
-      this.root.updateMatrixWorld(true);
-      const U = G.uCat.value;
-      const wp = new THREE.Vector3();
-      const setSphere = (idx, nodeName, r) => {
-        const nd = this.nodes[nodeName] || this.root;
-        nd.getWorldPosition(wp);
-        U[idx].set(wp.x, wp.y - 0.02, wp.z, r);
-      };
-      setSphere(0, 'belly', 0.13);
-      setSphere(1, 'body', 0.13);
-      setSphere(2, 'head', 0.09);
-      setSphere(3, 'tail_base', 0.08);
-    }
+    this.tail(dt, me, clock, tailRaise, tailWagAmp, tailWagFreq);
+    this.finishPose(dt, me, clock, mode, G);
   }
 }

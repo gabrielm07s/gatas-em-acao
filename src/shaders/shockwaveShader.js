@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { PI, R, TAU, cos, exp, min, pick, rr, sin, ss } from '../core/math.js';
 import { NOISE_GLSL } from './materialPatch.js';
 
+const WHITE = [1, 1, 1];
+const AXIS_Z = new THREE.Vector3(0, 0, 1);
+
 export class EffectSystem {
   constructor(scene, G) {
     this.scene = scene;
@@ -9,6 +12,8 @@ export class EffectSystem {
     this.claws = [];
     this.np = 520;
     this.pp = [];
+    this._rot = new THREE.Quaternion();
+    this._offset = new THREE.Vector3();
     this.pi = 0;
     this._makeRings();
     this._makeParticles(G);
@@ -49,12 +54,12 @@ export class EffectSystem {
               if(uM<.5){
                 float wob=(vn(vec3(dir*5.,uT*3.))-.5)*.07;
                 float R=e*.92+wob*e;
-                float edge=smoothstep(.10*(1.-uT)+.012,0.,abs(r-R));
+                float edge=1.-smoothstep(0.,.10*(1.-uT)+.012,abs(r-R));
                 float inner=smoothstep(R-.45,R,r)*step(r,R);
-                float raios=pow(vn(vec3(dir*11.,1.)),3.)*2.2*smoothstep(R,R-.5,r)*smoothstep(.02,.25,r)*step(r,R);
+                float raios=pow(vn(vec3(dir*11.,1.)),3.)*2.2*(1.-smoothstep(R-.5,R,r))*smoothstep(.02,.25,r)*step(r,R);
                 float r2=e*.62;
-                float eco=smoothstep(.03,0.,abs(r-r2))*.6;
-                float poeira=fbm(vec3(u*6.-dir*e*3.,uT*2.))*smoothstep(R-.30,R,r)*smoothstep(R+.06,R,r);
+                float eco=(1.-smoothstep(0.,.03,abs(r-r2)))*.6;
+                float poeira=fbm(vec3(u*6.-dir*e*3.,uT*2.))*smoothstep(R-.30,R,r)*(1.-smoothstep(R,R+.06,r));
                 float f=pow(1.-uT,1.4);
                 vec3 luz=uC*(edge*2.2+eco+raios*.7+inner*.28)*f;
                 float al=poeira*.75*f;
@@ -65,7 +70,7 @@ export class EffectSystem {
                 float s=0.;
                 for(int i=0;i<3;i++){
                   float R=e-float(i)*.13;
-                  if(R>0.)s+=smoothstep(.022,0.,abs(r-R))*(1.-float(i)*.28);
+                  if(R>0.)s+=(1.-smoothstep(0.,.022,abs(r-R)))*(1.-float(i)*.28);
                 }
                 s*=.75+.25*sin(a*22.+uT*30.);
                 float f=(1.-uT)*(1.-uT);
@@ -102,10 +107,10 @@ export class EffectSystem {
           void main(){
             vec2 p=gl_PointCoord*2.-1.;
             float a;
-            if(q<.5)a=smoothstep(1.,.0,length(p))*.55;
-            else if(q<1.5)a=smoothstep(1.,.8,max(abs(p.x)*1.1+abs(p.y)*.5,abs(p.y)));
-            else if(q<2.5){float s=abs(p.x)*abs(p.y)*9.+length(p);a=smoothstep(1.,.75,s);}
-            else{p.y=-p.y;p.y-=sqrt(abs(p.x))*.62-.28;a=smoothstep(.72,.62,length(p*vec2(.92,1.)));}
+            if(q<.5)a=(1.-smoothstep(0.,1.,length(p)))*.55;
+            else if(q<1.5)a=1.-smoothstep(.8,1.,max(abs(p.x)*1.1+abs(p.y)*.5,abs(p.y)));
+            else if(q<2.5){float s=abs(p.x)*abs(p.y)*9.+length(p);a=1.-smoothstep(.75,1.,s);}
+            else{p.y=-p.y;p.y-=sqrt(abs(p.x))*.62-.28;a=1.-smoothstep(.62,.72,length(p*vec2(.92,1.)));}
             if(a*v.a<.01)discard;
             gl_FragColor=vec4(v.rgb,a*v.a);
           }`
@@ -114,6 +119,8 @@ export class EffectSystem {
     m.frustumCulled = false;
     m.renderOrder = 7;
     this.scene.add(m);
+    this.particles = m;
+    m.visible = false;
   }
 
   _makeClaws() {
@@ -136,7 +143,7 @@ export class EffectSystem {
               for(int i=0;i<4;i++){
                 float y=(float(i)+.5)/4.;
                 float w=.055*sin(3.1416*clamp(u.x,0.,1.));
-                s+=smoothstep(w,w*.15,abs(u.y-y-.03*sin(u.x*5.)));
+                s+=1.-smoothstep(w*.15,w+.0001,abs(u.y-y-.03*sin(u.x*5.)));
               }
               float hd=uT*1.5;
               float tr=smoothstep(hd-.75,hd,u.x)*step(u.x,hd);
@@ -155,7 +162,13 @@ export class EffectSystem {
   }
 
   ring(p, size, dur, mode, color, b = null, rot = null) {
-    const r = this.rings.find((x) => x.t >= 1) || this.rings[0];
+    let r = this.rings[0];
+    for (const candidate of this.rings) {
+      if (candidate.t >= 1) {
+        r = candidate;
+        break;
+      }
+    }
     r.t = 0;
     r.d = dur;
     r.m.visible = true;
@@ -163,35 +176,34 @@ export class EffectSystem {
     r.m.scale.setScalar(size);
     const u = r.m.material.uniforms;
     u.uM.value = mode;
-    u.uC.value.set(...color);
+    u.uC.value.setRGB(color[0], color[1], color[2]);
     if (b) u.uB.value.set(b.x0, b.z0, b.x1, b.z1);
     else u.uB.value.set(-99, -99, 99, 99);
     if (rot) r.m.quaternion.copy(rot);
     else r.m.quaternion.identity();
   }
 
-  puff(n, x, y, z, o = {}) {
+  puff(n, x, y, z, o, vx = 0) {
     for (let i = 0; i < n; i++) {
       const p = this.pp[(this.pi = (this.pi + 1) % this.np)];
       const a = R() * TAU;
       const s = (o.s ?? 1) * rr(0.35, 1);
-      Object.assign(p, {
-        t: 0,
-        d: (o.d ?? 0.7) * rr(0.6, 1.2),
-        x: x + cos(a) * (o.r ?? 0.05) * R(),
-        y: y + (o.h ?? 0) * R(),
-        z: z + sin(a) * (o.r ?? 0.05) * R(),
-        vx: cos(a) * s + (o.vx ?? 0),
-        vy: (o.up ?? 1) * rr(0.4, 1),
-        vz: sin(a) * s + (o.vz ?? 0),
-        g: o.g ?? 5,
-        sz: (o.sz ?? 0.03) * rr(0.6, 1.3),
-        k: o.k ?? 0,
-        c: o.cs ? pick(o.cs) : o.c ?? [1, 1, 1],
-        a: o.a ?? 1,
-        fl: y - (o.fl ?? 0)
-      });
+      p.t = 0;
+      p.d = (o.d ?? 0.7) * rr(0.6, 1.2);
+      p.x = x + cos(a) * (o.r ?? 0.05) * R();
+      p.y = y + (o.h ?? 0) * R();
+      p.z = z + sin(a) * (o.r ?? 0.05) * R();
+      p.vx = cos(a) * s + vx;
+      p.vy = (o.up ?? 1) * rr(0.4, 1);
+      p.vz = sin(a) * s;
+      p.g = o.g ?? 5;
+      p.sz = (o.sz ?? 0.03) * rr(0.6, 1.3);
+      p.k = o.k ?? 0;
+      p.c = o.cs ? pick(o.cs) : (o.c ?? WHITE);
+      p.a = o.a ?? 1;
+      p.fl = y - (o.fl ?? 0);
     }
+    this.particles.visible = true;
   }
 
   triggerClaw(combo) {
@@ -209,18 +221,15 @@ export class EffectSystem {
     u.fix = true;
     u.m.visible = true;
     u.m.material.uniforms.uS.value = index % 2 ? -1 : 1;
-    const qa = new THREE.Quaternion().setFromAxisAngle(
-      new THREE.Vector3(0, 0, 1),
-      rr(-0.9, 0.9) + (index % 2 ? 0.5 : -0.5)
-    );
+    const qa = this._rot.setFromAxisAngle(AXIS_Z, rr(-0.9, 0.9) + (index % 2 ? 0.5 : -0.5));
     u.m.quaternion.copy(camera.quaternion).multiply(qa);
     u.m.scale.setScalar(rr(0.55, 0.72));
-    const offset = new THREE.Vector3(0, 0, -0.17).applyQuaternion(camera.quaternion);
+    const offset = this._offset.set(0, 0, 0.17).applyQuaternion(camera.quaternion);
     u.m.position.copy(pos).add(offset);
   }
 
-  update(dt, me, visY) {
-    // Particles
+  _updateParticles(dt) {
+    let active = false;
     const P = this.pGeo.attributes.position;
     const C = this.pGeo.attributes.c;
     const K = this.pGeo.attributes.k;
@@ -233,6 +242,7 @@ export class EffectSystem {
         }
         continue;
       }
+      active = true;
       p.t += dt / p.d;
       p.vy -= p.g * dt;
       const dr = exp(-dt * (p.k === 0 ? 3.2 : 0.8));
@@ -251,7 +261,12 @@ export class EffectSystem {
       C.setXYZW(i, p.c[0], p.c[1], p.c[2], p.a * (1 - ss(0.55, 1, p.t)));
       K.setXY(i, p.sz * (p.k === 0 ? 1 + p.t * 2.2 : 1), p.k);
     }
-    P.needsUpdate = C.needsUpdate = K.needsUpdate = true;
+    this.particles.visible = active;
+    if (active) P.needsUpdate = C.needsUpdate = K.needsUpdate = true;
+  }
+
+  update(dt, me, visY) {
+    if (this.particles.visible) this._updateParticles(dt);
 
     // Rings
     for (const r of this.rings) {

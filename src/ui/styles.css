@@ -1,3 +1,22 @@
+/* Tipografia local. As licenças acompanham a distribuição em font-licenses.txt. */
+@import '@fontsource/chango/latin-400.css';
+
+@font-face {
+  font-family: Nunito;
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-standard-italic.woff2') format('woff2');
+}
+
 :root {
   color-scheme: dark;
   --ink: #17141a;
@@ -35,7 +54,11 @@ body {
   overflow: hidden;
   background: var(--fundo);
   color: var(--cream);
-  font: 700 16px/1.4 Nunito, 'Trebuchet MS', system-ui, sans-serif;
+  font:
+    700 16px/1.4 Nunito,
+    'Trebuchet MS',
+    system-ui,
+    sans-serif;
   touch-action: none;
   overscroll-behavior: none;
   user-select: none;
@@ -138,8 +161,12 @@ body[data-gata='zilu'] .so-b {
 }
 
 @keyframes ouch {
-  25% { transform: translateX(-7px); }
-  60% { transform: translateX(6px); }
+  25% {
+    transform: translateX(-7px);
+  }
+  60% {
+    transform: translateX(6px);
+  }
 }
 
 .bar {
@@ -180,7 +207,9 @@ body[data-gata='zilu'] .so-b {
   font-size: 13px;
   line-height: 22px;
   color: #fff;
-  text-shadow: 0 1px 2px #000c, 0 0 3px #0006;
+  text-shadow:
+    0 1px 2px #000c,
+    0 0 3px #0006;
 }
 
 .bar.pn b {
@@ -212,7 +241,9 @@ body[data-gata='zilu'] .so-b {
 }
 
 @keyframes pop {
-  30% { transform: scale(1.18) rotate(-2deg); }
+  30% {
+    transform: scale(1.18) rotate(-2deg);
+  }
 }
 
 #sub {
@@ -250,6 +281,9 @@ body:not(.play) :is(#flr, #pz) {
 }
 
 #sub button.pill-btn {
+  display: inline-flex;
+  justify-content: center;
+  gap: 4px;
   padding: 0 14px;
   font-size: 13px;
   font-weight: 800;
@@ -275,19 +309,36 @@ body:not(.play) :is(#flr, #pz) {
   position: absolute;
   top: calc(20px + var(--st));
   left: 50%;
-  width: 84px;
-  margin-left: -42px;
-  text-align: center;
-  font-size: 13px;
-  text-shadow: 0 1px 4px #000;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 6px 14px 6px 7px;
+  border: 1px solid #fff3;
+  border-radius: 24px;
+  background: #1d171ed4;
+  box-shadow: 0 3px 12px #160d2026;
 }
-
-#cmp svg {
-  width: 46px;
-  height: 46px;
+#cmp small,
+#cmp strong {
   display: block;
-  margin: 0 auto 2px;
-  filter: drop-shadow(0 2px 3px #0008);
+}
+#cmp small {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ac2);
+}
+#cmp strong {
+  font-size: 14px;
+  line-height: 1.22;
+}
+#cmp svg {
+  width: 32px;
+  height: 32px;
+}
+#cmp[hidden] {
+  display: none;
 }
 
 #arw {
@@ -447,9 +498,18 @@ body.play.touch #touch {
   height: 46px;
 }
 
-#bC { right: 116px; bottom: 4px; }
-#bJ { right: 4px; bottom: 116px; }
-#bM { right: 92px; bottom: 92px; }
+#bC {
+  right: 116px;
+  bottom: 4px;
+}
+#bJ {
+  right: 4px;
+  bottom: 116px;
+}
+#bM {
+  right: 92px;
+  bottom: 92px;
+}
 #btns #bU {
   right: 92px;
   bottom: 172px;
@@ -511,15 +571,7 @@ body.paused #pausa {
 #title::after {
   opacity: 0;
   background:
-    linear-gradient(
-      90deg,
-      #06110d 0,
-      #07140fee 26%,
-      #081712bb 38%,
-      #0817126b 48%,
-      #08171226 57%,
-      transparent 68%
-    ),
+    linear-gradient(90deg, #06110d 0, #07140fee 26%, #081712bb 38%, #0817126b 48%, #08171226 57%, transparent 68%),
     radial-gradient(120% 100% at 72% 45%, transparent 52%, #030907b8 100%);
 }
 
@@ -552,7 +604,10 @@ body[data-gata='zilu'] #title::after {
   background: var(--trilho);
   color: inherit;
   opacity: 0.72;
-  transition: opacity 0.25s, background 0.25s, transform 0.25s;
+  transition:
+    opacity 0.25s,
+    background 0.25s,
+    transform 0.25s;
 }
 
 .av svg {
@@ -762,7 +817,10 @@ body[data-gata='zilu'] #over.win {
 
 #stats dd {
   margin: 0;
-  font: 400 30px/1.1 Chango, 'Arial Black', sans-serif;
+  font:
+    400 30px/1.1 Chango,
+    'Arial Black',
+    sans-serif;
 }
 
 #over .row,
@@ -843,6 +901,14 @@ body[data-gata='zilu'] #over.win {
   }
 }
 
+@media (max-width: 760px) {
+  #qual span:first-child {
+    display: none;
+  }
+  #qual {
+    min-width: 64px;
+  }
+}
 @media (max-width: 560px) {
   #vit svg {
     width: 44px;
@@ -869,9 +935,17 @@ body[data-gata='zilu'] #over.win {
   }
   #cmp {
     top: calc(82px + var(--st));
+    left: calc(12px + var(--sl));
+    transform: scale(0.85);
+    transform-origin: 0 50%;
+  }
+  #buff {
+    top: calc(140px + var(--st));
+    left: calc(14px + var(--sl));
+    font-size: 14px;
   }
   #msg {
-    top: 27%;
+    top: max(27%, calc(166px + var(--st)));
   }
   #prompt {
     bottom: calc(270px + var(--sb));
@@ -882,6 +956,105 @@ body[data-gata='zilu'] #over.win {
   }
 }
 
+@media (max-width: 380px) and (max-aspect-ratio: 1/1) {
+  #vit {
+    gap: 6px;
+    padding: 6px 10px 6px 6px;
+  }
+  #cnt {
+    gap: 6px;
+    padding-inline: 7px 10px;
+  }
+  #cmp {
+    left: calc(9px + var(--sl));
+    transform: scale(0.8);
+  }
+  #sub div {
+    gap: 5px;
+  }
+}
+
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) {
+  #vit {
+    top: calc(10px + var(--st));
+    left: calc(10px + var(--sl));
+    padding: 6px 11px 6px 6px;
+    gap: 7px;
+  }
+  #vit svg {
+    width: 42px;
+    height: 42px;
+  }
+  .bar {
+    height: 18px;
+    width: clamp(104px, 18vw, 156px);
+  }
+  .bar + .bar {
+    height: 15px;
+    margin-top: 3px;
+  }
+  .bar b,
+  .bar.pn b {
+    font-size: 11px;
+    line-height: 16px;
+  }
+  #buff {
+    top: calc(70px + var(--st));
+    font-size: 14px;
+  }
+  #cnt {
+    top: calc(10px + var(--st));
+    padding: 6px 13px 6px 8px;
+    gap: 6px;
+  }
+  #cnt svg {
+    width: 28px;
+    height: 28px;
+  }
+  #cnt small {
+    display: none;
+  }
+  #cnt .big {
+    font-size: 17px;
+  }
+  body.play #sub {
+    top: calc(56px + var(--st));
+    font-size: 13px;
+    gap: 5px;
+  }
+  #sub button.pill-btn {
+    font-size: 12px;
+    padding: 0 12px;
+  }
+  #cmp {
+    top: calc(10px + var(--st));
+    left: 50%;
+    transform: translateX(-50%);
+    transform-origin: center;
+  }
+  #msg {
+    font-size: clamp(15px, 2.25vw, 20px);
+    width: min(35vw, max(118px, 100vw - 396px));
+    top: calc(68px + var(--st));
+  }
+}
+
+@media (max-height: 540px) and (max-width: 560px) and (min-aspect-ratio: 1/1) {
+  #cmp {
+    transform: translateX(-50%) scale(0.78);
+  }
+  #sub div {
+    gap: 5px;
+  }
+  #vit svg {
+    width: 32px;
+    height: 32px;
+  }
+  #msg {
+    font-size: 13px;
+    width: 118px;
+  }
+}
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   #title {
     padding-block: calc(10px + var(--st)) calc(10px + var(--sb));
