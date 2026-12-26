@@ -1,0 +1,24 @@
+{
+  "name": "gatas-em-acao",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jogo 3D em terceira pessoa estrelado por Bilili e Ziluzinha contra baratas em Vite + Three.js",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "optimize:mobile": "node scripts/optimize-mobile-models.mjs"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
+    "meshoptimizer": "^0.22.0",
+    "sharp": "^0.35.6",
+    "vite": "^6.2.0"
+  }
+}

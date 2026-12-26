@@ -1,42 +1,55 @@
 # Gatas em Ação
 
-Jogo 3D estrelado por **Bilili** e **Ziluzinha** contra baratas comuns e aladas, com modelos procedurais exportados em `.GLB` (glTF 2.0) prontos para animação hierárquica no **Three.js**.
+Jogo 3D em terceira pessoa estrelado por **Bilili** e **Ziluzinha** contra baratas comuns e aladas em **Vite + Three.js** (Desktop e Celular, 100% gratuito), com os 7 modelos `.GLB` articulados reais, cenário de sobrado 2 andares em Araxá, áudio 100% Web Audio API e deploy automático no GitHub Pages.
 
-## Estrutura de pastas
+## Como rodar localmente (PC e Celular)
+
+```bash
+npm install
+npm run dev
+```
+
+- **PC:** acesse `http://localhost:5173/`
+- **Celular (mesma rede Wi-Fi):** use o endereço `Network` exibido pelo Vite (`http://<SEU-IP-LOCAL>:5173/`)
+- **Build de produção:** `npm run build` (gera `dist/` configurado com `base: '/gatas-em-acao/'`)
+- **Regerar modelos mobile leves:** `npm run optimize:mobile`
+
+## Estrutura do projeto
 
 ```text
 gatas-em-acao/
+├── index.html                  # Entrada da aplicação + meta tags PWA/fullscreen
+├── vite.config.js              # Configuração Vite (host na rede + base GitHub Pages)
+├── .github/workflows/
+│   └── deploy.yml              # Deploy automático no GitHub Pages
+├── scripts/
+│   └── optimize-mobile-models.mjs
+├── src/
+│   ├── main.js
+│   ├── loaders/                # modelLoader.js (GLTFLoader + cache Alta/Mobile)
+│   ├── core/                   # game.js, physics.js, camera.js, audio.js, math.js
+│   ├── entities/               # bilili.js, ziluzinha.js, cockroach.js, items.js
+│   ├── levels/                 # levelManager.js, level1_casa_araxa.js
+│   ├── shaders/                # tile, sunShaft, shockwave, fresnelRim, postProcess
+│   └── ui/                     # titleScreen.js, hud.js, touchControls.js, styles.css
 ├── public/
+│   ├── manifest.webmanifest
+│   ├── icon.svg
 │   └── assets/
-│       └── models/        # Os 7 modelos .GLB validados (prontos para o jogo)
-├── tools/
-│   └── oficina-3d/        # Fontes procedurais (SDF, UV/atlas, exportação .GLB e checagens)
+│       └── models/             # 7 .GLB originais + mobile/ (variantes leves)
+├── tools/oficina-3d/           # Fontes procedurais originais (intactas)
 ├── docs/
-│   ├── MODELS.md          # Especificações técnicas, pivôs e guia de otimização mobile
-│   └── renders/           # Folhas de prévia e comparativos de escala dos modelos
-├── legacy/
-│   └── index.html         # Versão anterior do protótipo do jogo (referência)
-├── .gitignore
-└── README.md
+│   ├── GDD.md                  # Game Design Document completo
+│   ├── GDD.html                # Versão visual diagramada com renders
+│   ├── GDD.pdf                 # Versão PDF pronta para leitura/compartilhamento
+│   ├── MODELS.md               # Especificações técnicas e pivôs dos .GLB
+│   └── renders/                # Folhas de prévia dos modelos
+└── legacy/
+    └── index.html              # Protótipo anterior (referência intacta)
 ```
 
-## Assets 3D incluídos
+## Otimização Mobile e Qualidade no HUD
 
-Os 7 arquivos em `public/assets/models/` somam **9,35 MB** (todos muito abaixo do limite de 50 MB do GitHub), estão em **metros**, com **`+Y` para cima**, **frente em `+Z`** e base assentada em **`Y = 0`**:
-
-- `bilili.glb` (3,15 MB — 92.612 triângulos)
-- `ziluzinha.glb` (3,15 MB — 92.400 triângulos)
-- `barata_comum.glb` (0,33 MB — 14.124 triângulos)
-- `barata_alada.glb` (0,39 MB — 17.000 triângulos)
-- `caixa_areia.glb` (1,06 MB — 44.304 triângulos)
-- `tigela.glb` (0,92 MB — 41.048 triângulos)
-- `petisco.glb` (0,36 MB — 16.300 triângulos)
-
-Consulte [docs/MODELS.md](docs/MODELS.md) para dimensões exatas, hierarquia de nós/pivôs e instruções de exportação leve para mobile.
-
-## Próximos passos
-
-1. **Base do jogo em Three.js (Desktop + Mobile)**: criar aplicação modular (Vite + Three.js), carregar os 7 `.GLB` via `GLTFLoader` e implementar controles responsivos (teclado/mouse e touch/joystick).
-2. **Animações procedurais por pivôs**: usar os nós articulados (`head`, `ear_l`/`ear_r`, `tail_base`/`tail_mid`/`tail_tip`, `paw_*`, `wing_*`, `antenna_*`, `legs_*`) para caminhada, bote, corrida e voo.
-3. **Otimização para celular**: gerar variantes leves (redução de triângulos e atlas de pelagem) via `tools/oficina-3d/` e avaliar LOD/compressão se necessário.
-4. **Novas fases e evolução**: cenários variados, progressão de ondas/inimigos, áudio, HUD e mecânicas adicionais com caixa de areia, tigela de ração e petiscos.
+- Os 7 `.GLB` originais (`317.788` triângulos únicos / `8,93 MiB`) permanecem intactos em `public/assets/models/`.
+- As variantes otimizadas em `public/assets/models/mobile/` reduzem os 7 modelos para `77.390` triângulos únicos (`2,35 MiB`), derrubando os triângulos ativos de `.GLB` em cena de **741.348** para **128.555 (-82,7%)** com 100% dos nós e pivôs preservados.
+- Dispositivos móveis carregam **Qualidade: Mobile** automaticamente, com botão no HUD para alternar **Qualidade: Alta / Mobile** em tempo real.

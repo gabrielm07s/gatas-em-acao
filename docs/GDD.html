@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Gatas em Ação — Game Design Document (GDD)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 14mm 16mm 14mm;
+    }
+    :root {
+      --ink: #1b1620;
+      --muted: #584e60;
+      --rose: #e85f80;
+      --rose-soft: #fff0f4;
+      --emerald: #1f8a62;
+      --emerald-soft: #ecf8f2;
+      --amber: #c9802b;
+      --border: #e7dce2;
+      --bg: #fcf9fa;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 10.5pt/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 28px 48px;
+    }
+    @media print {
+      body { background: #fff; }
+      .page { max-width: none; padding: 0; }
+      .page-break { break-before: page; page-break-before: always; }
+      .no-break { break-inside: avoid; page-break-inside: avoid; }
+    }
+    header.hero {
+      background: linear-gradient(125deg, #251520 0%, #3a1d2e 45%, #113528 100%);
+      color: #fff6f2;
+      border-radius: 18px;
+      padding: 28px 30px;
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    header.hero .eyebrow {
+      font-size: 9pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f9b6c7;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: 26pt;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+    header.hero p.lead {
+      margin: 0 0 16px;
+      font-size: 11.5pt;
+      color: #f3e6ea;
+      max-width: 680px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 8.8pt;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    h2 {
+      font-size: 15pt;
+      margin: 26px 0 10px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid var(--rose);
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: 11.5pt;
+      margin: 14px 0 6px;
+      color: #2e2030;
+    }
+    p { margin: 6px 0 10px; }
+    ul { margin: 6px 0 10px; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 12px 0;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 17px;
+      box-shadow: 0 2px 10px rgba(27, 22, 32, 0.04);
+    }
+    .card.bilili {
+      border-top: 4px solid var(--rose);
+      background: linear-gradient(180deg, var(--rose-soft) 0%, #fff 42%);
+    }
+    .card.zilu {
+      border-top: 4px solid var(--emerald);
+      background: linear-gradient(180deg, var(--emerald-soft) 0%, #fff 42%);
+    }
+    .quote {
+      font-style: italic;
+      color: var(--muted);
+      font-size: 9.8pt;
+      margin: 4px 0 10px;
+    }
+    figure {
+      margin: 14px 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+    figcaption {
+      margin-top: 7px;
+      font-size: 9pt;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px;
+      font-size: 9.4pt;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      padding: 7px 9px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #241925;
+      color: #fff5f7;
+      font-weight: 700;
+      font-size: 9pt;
+    }
+    tr:nth-child(even) td {
+      background: #fbf7f9;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .highlight {
+      font-weight: 700;
+      color: var(--emerald);
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 8.5pt;
+      font-weight: 700;
+    }
+    .pill.rose { background: #fde2e9; color: #9c2444; }
+    .pill.green { background: #d9f3e7; color: #126143; }
+    .pill.amber { background: #fbead3; color: #8c5210; }
+    pre.tree {
+      background: #1b1620;
+      color: #f6eef2;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font: 400 8.8pt/1.45 Consolas, "Cascadia Code", monospace;
+      overflow-x: auto;
+      margin: 10px 0 16px;
+    }
+    .callout {
+      background: #fff7eb;
+      border-left: 4px solid var(--amber);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 9.6pt;
+    }
+    footer {
+      margin-top: 28px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 8.8pt;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero no-break">
+      <div class="eyebrow">Game Design Document &middot; v1.0</div>
+      <h1>Gatas em Ação</h1>
+      <p class="lead">
+        Jogo 3D de ação e plataforma em terceira pessoa estrelado por <strong>Bilili</strong> e <strong>Ziluzinha</strong>
+        contra uma invasão de baratas comuns e aladas em um sobrado de dois andares na Área 2 de Araxá (MG).
+      </p>
+      <div class="badges">
+        <span class="badge">Vite + Three.js (ES Modules)</span>
+        <span class="badge">7 Modelos .GLB Articulados</span>
+        <span class="badge">Desktop &amp; Celular (PWA / Touch)</span>
+        <span class="badge">100% Web Audio API</span>
+        <span class="badge">GitHub Pages Gratuito</span>
+      </div>
+    </header>
+
+    <section class="no-break">
+      <h2>1. Visão Geral e Pilares</h2>
+      <p>
+        <strong>Gatas em Ação</strong> combina exploração vertical em escala real (metros), combate expressivo com
+        animações hierárquicas nos pivôs reais dos modelos <code>.GLB</code> e um cenário brasileiro detalhado com
+        iluminação indireta assada em 3D (GI/AO) e shaders GLSL procedurais.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Assimetria Real</h3>
+          <p>Bilili entrega impacto pesado em área (<strong>Barrigada</strong>); Ziluzinha entrega velocidade (+30,9%), salto alto (+35,2%) e agarrão cinematográfico (<strong>Coelhinho</strong>).</p>
+        </div>
+        <div class="card">
+          <h3>Performance Desktop + Mobile</h3>
+          <p>Clonagem inteligente de geometrias, variantes <code>mobile/*.glb</code> com <strong>-82,7% de triângulos em cena</strong> e alternância <strong>Qualidade: Alta / Mobile</strong> ao vivo no HUD.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="no-break">
+      <h2>2. Personagens Jogáveis</h2>
+      <div class="grid-2">
+        <div class="card bilili">
+          <h3>Bilili <span class="pill rose">Peso Pesado &middot; AoE</span></h3>
+          <p class="quote">"Pesada, sem pressa e sem dó. Quando a pança cai, a sala inteira sente."</p>
+          <ul>
+            <li><strong>Modelo:</strong> <code>bilili.glb</code> (13 nós, incluindo nó dedicado <code>belly</code> com física massa-mola).</li>
+            <li><strong>Especial:</strong> <strong>Barrigada</strong> — salto + queda acelerada com onda de choque GLSL, distorção radial, <em>squash &amp; stretch</em>, <em>hitstop</em> e <em>screen shake</em>.</li>
+            <li><strong>Vitória:</strong> deita de barriga para cima, patas relaxadas e cabeça voltada para a câmera.</li>
+          </ul>
+        </div>
+        <div class="card zilu">
+          <h3>Ziluzinha <span class="pill green">Veloz &middot; Acrobata</span></h3>
+          <p class="quote">"Leve, peluda e rápida. Agarra a barata no bote e resolve no chute."</p>
+          <ul>
+            <li><strong>Modelo:</strong> <code>ziluzinha.glb</code> (12 nós, cauda cheia em 3 segmentos).</li>
+            <li><strong>Especial:</strong> <strong>Coelhinho</strong> — bote teleguiado + agarrão rolando de barriga para cima com 7 chutes rápidos alternados das patas traseiras e nocaute final.</li>
+            <li><strong>Vitória:</strong> pose <strong>"pãozinho"</strong> na mureta ensolarada, cauda enrolada no corpo e cabeça de perfil.</li>
+          </ul>
+        </div>
+      </div>
+
+      <figure class="no-break">
+        <img src="renders/lado_a_lado.png" alt="Bilili e Ziluzinha lado a lado">
+        <figcaption>Comparativo visual dos modelos .GLB reais: Bilili (frajola de pança marcada) e Ziluzinha (preta peluda de cauda cheia).</figcaption>
+      </figure>
+    </section>
+
+    <section class="page-break">
+      <h2>3. Física Comparativa e Combate</h2>
+      <p>Simulação em passo fixo de <strong>120 Hz</strong>, gravidade <code>12,5 m/s²</code>, colisão AABB por eixos com subida automática de degraus e verificação de linha de visão para que golpes não atravessem paredes.</p>
+
+      <table class="no-break">
+        <thead>
+          <tr>
+            <th>Parâmetro</th>
+            <th class="num">Bilili</th>
+            <th class="num">Ziluzinha</th>
+            <th>Observação de Gameplay</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Velocidade base / Zoomies</td>
+            <td class="num">2,75 / 4,50 m/s</td>
+            <td class="num highlight">3,60 / 5,60 m/s</td>
+            <td>Ziluzinha é <strong>30,9% mais rápida</strong> em deslocamento normal.</td>
+          </tr>
+          <tr>
+            <td>Altura do pulo (<code>v₀²/2g</code>)</td>
+            <td class="num">1,15 m (<code>v₀=5,35</code>)</td>
+            <td class="num highlight">1,55 m (<code>v₀=6,22</code>)</td>
+            <td>Ziluzinha salta <strong>35,2% mais alto</strong>, alcançando móveis elevados com folga.</td>
+          </tr>
+          <tr>
+            <td>Aceleração / Peso</td>
+            <td class="num">17 m/s² / 1,00</td>
+            <td class="num">31 m/s² / 0,45</td>
+            <td>Bilili empurra objetos com mais força e gera poeira ao pousar.</td>
+          </tr>
+          <tr>
+            <td>Combo Unhada (3 golpes)</td>
+            <td class="num">16 / 16 / 26 dano</td>
+            <td class="num">13 / 13 / 22 dano</td>
+            <td>Cadência mais rápida na Ziluzinha (<code>0,21 s</code> vs. <code>0,27 s</code>).</td>
+          </tr>
+          <tr>
+            <td>Especial (custo 20 energia)</td>
+            <td class="num">32–75 dano AoE</td>
+            <td class="num">7×8 + 60 KO</td>
+            <td>Barrigada limpa grupos em <code>1,08 m</code>; Coelhinho finaliza até barata alada.</td>
+          </tr>
+          <tr>
+            <td>Miado Radar (<code>M</code>)</td>
+            <td class="num">Raio 6,5 m (4,5 s)</td>
+            <td class="num">Raio 6,5 m (4,5 s)</td>
+            <td>Timbre próprio por gata; revela e espanta baratas escondidas.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2 no-break">
+        <figure>
+          <img src="renders/bilili_6_angulos.png" alt="Folha de 6 ângulos da Bilili">
+          <figcaption>Estudo em 6 ângulos — <code>bilili.glb</code> (atlas 2048² em Alta / 1024² em Mobile).</figcaption>
+        </figure>
+        <figure>
+          <img src="renders/ziluzinha_6_angulos.png" alt="Folha de 6 ângulos da Ziluzinha">
+          <figcaption>Estudo em 6 ângulos — <code>ziluzinha.glb</code> com juba, tufos nas orelhas e cauda volumosa.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="page-break">
+      <h2>4. Inimigos, Itens e Fase 1 (Casa em Araxá)</h2>
+
+      <figure class="no-break">
+        <img src="renders/baratas_e_itens.png" alt="Baratas comum e alada, caixa de areia, tigela e petiscos">
+        <figcaption>Inimigos e itens interativos: <code>barata_comum.glb</code>, <code>barata_alada.glb</code>, <code>caixa_areia.glb</code>, <code>tigela.glb</code> e <code>petisco.glb</code>.</figcaption>
+      </figure>
+
+      <div class="grid-2 no-break">
+        <div class="card">
+          <h3>Inimigos (15 Baratas)</h3>
+          <ul>
+            <li><strong>12 Baratas Comuns (30 HP):</strong> patrulham piso e móveis, fogem ou dão investidas (<code>7</code> dano).</li>
+            <li><strong>3 Baratas Aladas (75 HP):</strong> asas semitransparentes animadas, realizam voos rasantes (<code>15</code> dano).</li>
+            <li><strong>Abate:</strong> giram e caem de pernas para o ar com pernas tremendo antes de sumir.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Itens e Power-ups</h3>
+          <ul>
+            <li><strong>Tigelas (3×):</strong> +40 HP e +55 Energia com animação de comer e ronronado (recarga <code>35 s</code>).</li>
+            <li><strong>Petiscos (16×):</strong> coleta automática flutuante (+15 HP e +30 Energia).</li>
+            <li><strong>Caixa de Areia Rosa (1×):</strong> animação de cavar + <strong>100% Energia</strong> + buff <strong>Zoomies (10 s)</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Mapa da Fase 1 — Sobrado 2 Andares (12 m × 7 m × 5,6 m)</h3>
+      <div class="grid-2 no-break">
+        <div class="card">
+          <h3>1º Andar (<code>Y = 0,00 m</code>)</h3>
+          <ul>
+            <li><strong>Sala de Estar:</strong> sofá, poltrona de couro, tapete, mesinha de centro (palco da seleção), rack com TV aquário, plantas, quadros e a <strong>mureta da entrada</strong>.</li>
+            <li><strong>Cozinha:</strong> bancadas de granito, fogão, geladeira, pia, filtro de barro, mesa com 5 cadeiras, queijo Canastra e 2 tigelas de ração.</li>
+            <li><strong>Escada de Cerâmica:</strong> 15 degraus marrom-bege com frisos emborrachados escuros e corrimão de madeira.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2º Andar (<code>Y = 2,90 m</code>)</h3>
+          <ul>
+            <li><strong>Corredor:</strong> guarda-corpo, cômoda, passadeira e iluminação indireta.</li>
+            <li><strong>Quarto 1 (Casal):</strong> cama com manta canelada, criados-mudos, luminária, guarda-roupa e cômoda.</li>
+            <li><strong>Banheiro:</strong> azulejos decorados, vaso, pia com espelho, box de vidro e a <strong>caixa de areia rosa</strong>.</li>
+            <li><strong>Quarto 2 (Solteiro):</strong> cama com manta floral, escrivaninha com PC, arranhador de dois andares e 1 tigela de ração.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-break">
+      <h2>5. Ficha Técnica dos 7 Modelos .GLB e Otimização Mobile</h2>
+      <p>
+        Todos os ativos respeitam o padrão <strong>metros, +Y cima, +Z frente, minY = 0</strong>. Para evitar que a cena
+        completa ultrapasse 740 mil triângulos em celulares, o script <code>scripts/optimize-mobile-models.mjs</code> gera
+        automaticamente variantes leves em <code>public/assets/models/mobile/</code> mantendo 100% dos nós e pivôs intactos.
+      </p>
+
+      <table class="no-break">
+        <thead>
+          <tr>
+            <th>Arquivo .GLB</th>
+            <th class="num">Nós</th>
+            <th class="num">Alta (Tris)</th>
+            <th class="num">Alta (MB)</th>
+            <th class="num">Mobile (Tris)</th>
+            <th class="num">Mobile (MB)</th>
+            <th class="num">Redução</th>
+            <th class="num">Cena Fase 1</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>bilili.glb</code></td><td class="num">13</td><td class="num">92.612</td><td class="num">3,00</td><td class="num">27.498</td><td class="num">0,92</td><td class="num highlight">-70,3%</td><td class="num">1×</td></tr>
+          <tr><td><code>ziluzinha.glb</code></td><td class="num">12</td><td class="num">92.400</td><td class="num">3,01</td><td class="num">27.196</td><td class="num">0,88</td><td class="num highlight">-70,6%</td><td class="num">1×</td></tr>
+          <tr><td><code>barata_comum.glb</code></td><td class="num">8</td><td class="num">14.124</td><td class="num">0,31</td><td class="num">2.883</td><td class="num">0,08</td><td class="num highlight">-79,6%</td><td class="num">12×</td></tr>
+          <tr><td><code>barata_alada.glb</code></td><td class="num">8</td><td class="num">17.000</td><td class="num">0,38</td><td class="num">3.767</td><td class="num">0,09</td><td class="num highlight">-77,8%</td><td class="num">3×</td></tr>
+          <tr><td><code>caixa_areia.glb</code></td><td class="num">4</td><td class="num">44.304</td><td class="num">1,01</td><td class="num">7.084</td><td class="num">0,17</td><td class="num highlight">-84,0%</td><td class="num">1×</td></tr>
+          <tr><td><code>tigela.glb</code></td><td class="num">3</td><td class="num">41.048</td><td class="num">0,88</td><td class="num">7.332</td><td class="num">0,17</td><td class="num highlight">-82,1%</td><td class="num">3×</td></tr>
+          <tr><td><code>petisco.glb</code></td><td class="num">2</td><td class="num">16.300</td><td class="num">0,34</td><td class="num">1.630</td><td class="num">0,04</td><td class="num highlight">-90,0%</td><td class="num">16×</td></tr>
+          <tr>
+            <td><strong>Total (7 arquivos únicos)</strong></td>
+            <td class="num"><strong>50</strong></td>
+            <td class="num"><strong>317.788</strong></td>
+            <td class="num"><strong>8,93</strong></td>
+            <td class="num"><strong>77.390</strong></td>
+            <td class="num"><strong>2,35</strong></td>
+            <td class="num highlight"><strong>-75,6%</strong></td>
+            <td class="num">—</td>
+          </tr>
+          <tr>
+            <td><strong>Total GLBs ativos na Fase 1</strong></td>
+            <td class="num">—</td>
+            <td class="num"><strong>741.348</strong></td>
+            <td class="num">—</td>
+            <td class="num highlight"><strong>128.555</strong></td>
+            <td class="num">—</td>
+            <td class="num highlight"><strong>-82,7%</strong></td>
+            <td class="num"><strong>36 inst.</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <figure class="no-break">
+        <img src="renders/todos_em_escala.png" alt="Todos os 7 modelos em escala métrica real">
+        <figcaption>Escala métrica unificada dos 7 modelos <code>.GLB</code> no mesmo plano <code>Y = 0</code>.</figcaption>
+      </figure>
+    </section>
+
+    <section class="page-break">
+      <h2>6. Arquitetura do Código, Áudio e Roadmap</h2>
+
+      <pre class="tree no-break">src/
+├── main.js                   # Bootstrap e ponte UI &lt;-&gt; Game
+├── loaders/modelLoader.js    # GLTFLoader + cache Alta/Mobile + clonagem inteligente
+├── core/
+│   ├── math.js               # Matemática vetorial e PRNG
+│   ├── game.js               # Loop 120 Hz, estados, combate e iluminação dinâmica
+│   ├── physics.js            # AABB por eixos, degraus, visibilidade e raycast de câmera
+│   ├── camera.js             # Câmera 3ª pessoa anticolisão, close-up e enquadramento de vitória
+│   └── audio.js              # Síntese 100% Web Audio API (miados, viola, Zoomies, impactos)
+├── entities/
+│   ├── bilili.js             # Física pesada + animação dos 13 nós + mola da pança
+│   ├── ziluzinha.js          # Física leve + animação dos 12 nós + Coelhinho + pãozinho
+│   ├── cockroach.js          # IA, voo rasante, asas/pernas/antenas e abate
+│   └── items.js              # caixa_areia.glb, tigela.glb e petisco.glb
+├── levels/
+│   ├── levelManager.js       # Registro modular de fases (pronto para Fase 2+)
+│   └── level1_casa_araxa.js  # Sobrado 2 andares, texturas PBR, bake GI/AO e 14 props soltos
+├── shaders/
+│   ├── materialPatch.js      # GI 3D + AO volumétrico + sombra de contato analítica
+│   ├── tileShader.js         # Piso cerâmico procedural com rejunte e reflexo das janelas
+│   ├── sunShaftShader.js     # Feixes volumétricos de sol e poeira flutuante
+│   ├── shockwaveShader.js    # Onda de choque da Barrigada, miado, unhada e partículas GPU
+│   ├── fresnelRimShader.js   # Fresnel / rim-light preservando pelo fosco nos .GLB
+│   └── postProcess.js        # HDR, bloom, distorção radial e tone mapping ACES
+└── ui/
+    ├── styles.css            # Layout responsivo Desktop + Mobile (tela cheia / safe-area)
+    ├── titleScreen.js        # Tela inicial dinâmica Bilili vs. Ziluzinha
+    ├── hud.js                # HUD, bússola, placar, pausa e botão Qualidade: Alta / Mobile
+    └── touchControls.js      # Teclado, mouse, joystick virtual e botões táteis</pre>
+
+      <div class="callout no-break">
+        <strong>Controles:</strong>
+        PC — <code>WASD</code>/Setas, Mouse/<code>Q</code>/<code>E</code> câmera, <code>Espaço</code> pular, Clique Esq./<code>J</code> unhada, Clique Dir./<code>K</code>/<code>Shift</code> especial, <code>M</code> miar, <code>E</code>/<code>F</code> interagir.<br>
+        Mobile — joystick virtual à esquerda, arraste à direita para câmera, botões táteis adaptativos e botão <strong>Qualidade: Alta / Mobile</strong> no topo.
+      </div>
+
+      <h3>Roadmap de Novas Fases</h3>
+      <ul>
+        <li><strong>Fase 2 — Quintal à Noite (<code>level2_quintal_noite</code>):</strong> já estruturada no registro de <code>levelManager.js</code>, com muro, varal escalável, jardim iluminado e foco em baratas aladas.</li>
+        <li><strong>Fase 3 — Cozinha Mineira / Padaria:</strong> modo contra o tempo com novos itens bônus e desafios verticais.</li>
+        <li><strong>Revezamento Bilili &amp; Ziluzinha:</strong> troca dinâmica entre as gatas durante a fase para combinar alcance vertical e golpes em área.</li>
+        <li><strong>Port nativo (C++ / Engine):</strong> desacoplamento completo entre física/regras (<code>core/</code>, <code>entities/</code>) e renderização (<code>shaders/</code>, <code>loaders/</code>).</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>Gatas em Ação — Game Design Document (v1.0)</span>
+      <span>Repositório: gatas-em-acao &middot; Vite + Three.js + WebGL2</span>
+    </footer>
+  </main>
+</body>
+</html>

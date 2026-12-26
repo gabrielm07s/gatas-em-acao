@@ -32,3 +32,4 @@ desktop.ini
 
 # Garantir versionamento de assets 3D, fontes, docs e legado
 !public/assets/models/*.glb
+!public/assets/models/mobile/*.glb
