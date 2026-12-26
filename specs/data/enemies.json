@@ -21,7 +21,19 @@
     "die": { "loop": false, "duration_s": 1.0 },
     "takeoff": { "loop": false, "duration_s": 0.5, "events": ["airborne"] },
     "fly": { "loop": true, "duration_s": 0.1 },
-    "land": { "loop": false, "duration_s": 0.35 }
+    "land": { "loop": false, "duration_s": 0.35 },
+    "roar": { "loop": false, "duration_s": 1.4 },
+    "charge": { "loop": false, "duration_s": 0.9 },
+    "stomp": { "loop": false, "duration_s": 1.0, "events": ["hit"] },
+    "fly_attack": { "loop": false, "duration_s": 1.6, "events": ["hit"] },
+    "cap_rain": { "loop": false, "duration_s": 1.6, "events": ["drop"] },
+    "fall": { "loop": false, "duration_s": 1.0, "events": ["land"] },
+    "summon": { "loop": false, "duration_s": 1.5, "events": ["summon"] },
+    "gas_burst": { "loop": false, "duration_s": 1.8, "events": ["gas"] },
+    "tantrum": { "loop": false, "duration_s": 2.2, "events": ["hit"] },
+    "hurt": { "loop": false, "duration_s": 0.4 },
+    "dialogue_talk": { "loop": true, "duration_s": 1.6 },
+    "defeat": { "loop": false, "duration_s": 2.6 }
   },
   "enemies": [
     {
@@ -238,7 +250,21 @@
       "intro_cutscene": "chefao_apresentacao",
       "defeat_dialogue": "chefao_derrota",
       "between_stages": { "invulnerable_s": 3, "checkpoint": true, "heals_cats_hp": 30 },
-      "animation_clips": ["idle", "walk", "run", "roar", "charge", "stunned", "fly", "fly_attack", "fall", "summon", "gas_burst", "tantrum", "hurt", "dialogue_talk", "defeat"],
+      "animation_clips": ["idle", "walk", "run", "roar", "charge", "stomp", "stunned", "fly", "fly_attack", "cap_rain", "fall", "flipped", "summon", "gas_burst", "tantrum", "hurt", "dialogue_talk", "defeat"],
+      "clip_overrides": {
+        "walk": { "loop": true, "duration_s": 0.6 },
+        "run": { "loop": true, "duration_s": 0.3 },
+        "fly": { "loop": true, "duration_s": 0.2 },
+        "stunned": { "loop": true, "duration_s": 1.6 },
+        "flipped": { "loop": true, "duration_s": 1.2 }
+      },
+      "model_parts": {
+        "carapaca_inteira": "Só no estágio 1, estado carapaca.",
+        "carapaca_rachada": "Só no estágio 1, estado rachada.",
+        "asas": "A partir do estágio 2.",
+        "inflada": "Shape key em corpo e asas: 1 no estado furiosa, 0 nos demais.",
+        "solta": "dona_baratona_carapaca_solta.glb: duas metades e uma tampinha, soltas no chão ao fim do estágio 1."
+      },
       "stages": [
         {
           "stage": 1,
@@ -268,8 +294,8 @@
             }
           },
           "attacks": [
-            { "id": "investida", "damage": 20, "telegraph_s": 0.9, "cooldown_s": 5, "counter": "Sair da linha com um caixote atrás." },
-            { "id": "pisao", "damage": 14, "telegraph_s": 0.6, "cooldown_s": 3, "counter": "Pular a onda no chão." }
+            { "id": "investida", "clips": ["charge", "run"], "damage": 20, "telegraph_s": 0.9, "cooldown_s": 5, "counter": "Sair da linha com um caixote atrás." },
+            { "id": "pisao", "clips": ["stomp"], "damage": 14, "telegraph_s": 0.6, "cooldown_s": 3, "counter": "Pular a onda no chão." }
           ],
           "summons": [{ "enemy_id": "barata_comum", "count": 3, "every_s": 20, "max_alive": 4 }]
         },
@@ -302,8 +328,8 @@
             }
           },
           "attacks": [
-            { "id": "rasante", "damage": 18, "telegraph_s": 0.8, "cooldown_s": 4, "counter": "Zilu usa o Bote Aéreo no fim do rasante." },
-            { "id": "chuva_de_tampinhas", "damage": 10, "telegraph_s": 1.0, "cooldown_s": 7, "counter": "Desviar das sombras. As tampinhas viram munição do Tapa Arremessador." }
+            { "id": "rasante", "clips": ["fly_attack"], "damage": 18, "telegraph_s": 0.8, "cooldown_s": 4, "counter": "Zilu usa o Bote Aéreo no fim do rasante." },
+            { "id": "chuva_de_tampinhas", "clips": ["cap_rain"], "damage": 10, "telegraph_s": 1.0, "cooldown_s": 7, "counter": "Desviar das sombras. As tampinhas viram munição do Tapa Arremessador." }
           ],
           "summons": [
             { "enemy_id": "barata_voadora", "count": 2, "every_s": 22, "max_alive": 2 },
@@ -338,8 +364,8 @@
             }
           },
           "attacks": [
-            { "id": "chilique", "damage": 22, "telegraph_s": 0.7, "cooldown_s": 4, "counter": "Subir nos caixotes e esperar passar." },
-            { "id": "gas_condominial", "damage": 5, "telegraph_s": 1.2, "cooldown_s": 14, "counter": "Dueto Sônico limpa o salão. Dano por segundo dentro do gás." }
+            { "id": "chilique", "clips": ["tantrum"], "damage": 22, "telegraph_s": 0.7, "cooldown_s": 4, "counter": "Subir nos caixotes e esperar passar." },
+            { "id": "gas_condominial", "clips": ["gas_burst"], "damage": 5, "telegraph_s": 1.2, "cooldown_s": 14, "counter": "Dueto Sônico limpa o salão. Dano por segundo dentro do gás." }
           ],
           "summons": [{ "enemy_id": "barata_toxica", "count": 1, "every_s": 25, "max_alive": 1 }]
         }

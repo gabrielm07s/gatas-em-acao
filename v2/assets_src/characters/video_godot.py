@@ -1,6 +1,6 @@
 """Vídeo dos clips tocados no Godot, em velocidade real e em câmera lenta.
 
-Uso: python v2/assets_src/characters/video_godot.py <ziluzinha | bilili | baratas> <saida.mp4>
+Uso: python v2/assets_src/characters/video_godot.py <ziluzinha | bilili | baratas | dona_baratona> <saida.mp4>
 O Godot grava os quadros (precisa de tela, não roda --headless) e o Blender monta o MP4.
 """
 import json
@@ -43,6 +43,19 @@ CENAS_BARATAS = [
     ('Cascuda:  casca inteira e casco quebrado', ['walk'] * 6, 1, ['barata_cascuda'], 0, 'quebra'),
     ('Tóxica:  inflada e murcha', ['walk'] * 6, 1, ['barata_toxica'], 0, 'murcha'),
 ]
+# Dona Baratona: título, clips, velocidade, azimute, segundos parados no fim, estado
+CARGA, QUEDA = ['charge'] + ['run'] * 6, ['fall', 'flipped', 'flipped']
+CENAS_BARATONA = [
+    ('Estágio 1:  idle', ['idle'], 1, 35, 0, 'inteira'), ('walk', ['walk'] * 4, 1, 45, 0, 'inteira'), ('dialogue_talk', ['dialogue_talk'] * 2, 1, 22, 0, 'inteira'),
+    ('roar', ['roar'], 1, 28, .2, 'inteira'), ('stomp', ['stomp'], 1, 55, .2, 'inteira'), ('stomp  (2,5x mais lento)', ['stomp'], .4, 55, .2, 'inteira'),
+    ('charge + run  (investida)', CARGA, 1, 60, 0, 'inteira'), ('summon', ['summon'], 1, 30, .2, 'inteira'), ('hurt  (3x mais lento)', ['hurt'], 1 / 3, 45, 0, 'rachada'),
+    ('stunned, carapaça rachada', ['stunned'], 1, 45, 0, 'rachada'),
+    ('Estágio 2:  fly', ['fly'] * 7, 1, 40, 0, 'asas'), ('fly_attack  (rasante)', ['fly_attack'], 1, 60, 0, 'asas'), ('fly_attack  (2x mais lento)', ['fly_attack'], .5, 60, 0, 'asas'),
+    ('cap_rain  (chuva de tampinhas)', ['cap_rain'], 1, 35, 0, 'asas'), ('fall + flipped', QUEDA, 1, 60, 0, 'asas'),
+    ('Estágio 3:  gas_burst', ['gas_burst'], 1, 55, .2, 'inflada'), ('tantrum  (chilique)', ['tantrum'], 1, 35, .2, 'inflada'), ('stunned, murchando', ['stunned'] * 2, 1, 50, 0, 'murchando'),
+    ('defeat', ['defeat'], 1, 50, 1, 'asas'),
+]
+SOME = {'inteira': ['carapaca_rachada', 'asas'], 'rachada': ['carapaca_inteira', 'asas']}
 GD = '''extends Node3D
 var frames: Array
 var i := -3  # os primeiros quadros aquecem os shaders
@@ -98,7 +111,7 @@ func _process(_d):
 	var f = frames[max(i, 0)]
 	label.text = f[0]
 	for m in atores: atores[m][0].visible = false
-	for x in f[1]:  # [modelo, x, clip, segundo, inflada, rachada, giro]
+	for x in f[1]:  # [modelo, x, clip, segundo, inflada, rachada, giro, malhas escondidas]
 		var n = atores[x[0]][0]
 		var ap = atores[x[0]][1]
 		n.visible = true
@@ -107,6 +120,7 @@ func _process(_d):
 		if ap.current_animation != x[2]: ap.play(x[2])
 		ap.seek(x[3], true)
 		for k in n.find_children("*", "MeshInstance3D", true, false):
+			if x.size() > 7: k.visible = not (String(k.name) in x[7])
 			if k.name == "casca_inteira": k.visible = x[5] < .5
 			if k.name == "casca_rachada": k.visible = x[5] > .5
 			if k.mesh.get_blend_shape_count(): k.set_blend_shape_value(0, x[4])
@@ -162,6 +176,18 @@ def timeline(who):
                 atores = [[m, (q - (len(quem) - 1) / 2) * .245, clip, t, inflada, rachada, -38] for q, m in enumerate(quem)]
                 out.append([title, atores, *((0, 27, 2.75, .0, .0) if len(quem) > 1 else (0, 24, 1.3, .015, .0))])
         return out
+    if who == 'dona_baratona':
+        d = ler('enemies')
+        dur = {k: v['duration_s'] for k, v in (d['animation_clips'] | d['bosses'][0]['clip_overrides']).items()}
+        for title, seq, speed, az, hold, estado in CENAS_BARATONA:
+            total = sum(dur[c] for c in seq)
+            n = round((total / speed + hold) * FPS)
+            for i in range(n):
+                clip, t = passo(seq, dur, min(i / FPS * speed, total))
+                inflada = {'inflada': 1, 'murchando': 1 - min(i / n / .35, 1)}.get(estado, 0)
+                some = SOME.get(estado, ['carapaca_inteira', 'carapaca_rachada'])
+                out.append([title, [[who, 0, clip, t, inflada, 0, 0, some]], az, 11, 5.3, .42, -.12])
+        return out
     spec = ler('characters')
     dur = {k: v['duration_s'] for k, v in spec['animation_clips'].items()}
     cat = next(c for c in spec['characters'] if c['id'] == who)
@@ -194,7 +220,7 @@ def main():
         modelos = CINCO if who == 'baratas' else [who]
         (d / 'quadros.json').write_text(json.dumps({'modelos': modelos, 'quadros': frames}), encoding='utf8')
         for m in modelos:
-            shutil.copy(REPO / 'v2/game' / ('enemies' if who == 'baratas' else f'characters/{who}') / f'{m}.glb', d)
+            shutil.copy(REPO / 'v2/game' / ('enemies' if 'barat' in who else f'characters/{who}') / f'{m}.glb', d)
         (d / 'quadros/.gdignore').touch()
         env = os.environ | {'APPDATA': str(d / 'perfil')}
         godot = find_godot()

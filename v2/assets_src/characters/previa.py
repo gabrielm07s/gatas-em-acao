@@ -57,6 +57,21 @@ def scene(glb, w, h, samples):
     return s, cam
 
 
+def titulo(s, cam, title, dist):
+    cu = bpy.data.curves.new('t', 'FONT')
+    cu.body, cu.size, cu.align_x = title, .012, 'CENTER'
+    o = bpy.data.objects.new('t', cu)
+    m = bpy.data.materials.new('t')
+    m.use_nodes = True
+    m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.02, .02, .02, 1)
+    cu.materials.append(m)
+    o.parent = cam
+    k = min(1, dist * .5 / .62)  # sempre entre a câmera e o modelo
+    o.location = (0, -.103 * k, -.62 * k)
+    o.scale = (k, k, k)
+    s.collection.objects.link(o)
+
+
 def shoot(s, cam, clip, t, az, el, path, title=None, aperto=1.):
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     for tr in arm.animation_data.nla_tracks:
@@ -80,18 +95,7 @@ def shoot(s, cam, clip, t, az, el, path, title=None, aperto=1.):
     for o in [o for o in bpy.data.objects if o.type == 'FONT']:
         bpy.data.objects.remove(o)
     if title:
-        cu = bpy.data.curves.new('t', 'FONT')
-        cu.body, cu.size, cu.align_x = title, .012, 'CENTER'
-        o = bpy.data.objects.new('t', cu)
-        m = bpy.data.materials.new('t')
-        m.use_nodes = True
-        m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.02, .02, .02, 1)
-        cu.materials.append(m)
-        o.parent = cam
-        k = min(1, (cam.location - c).length * .5 / .62)  # sempre entre a câmera e o modelo
-        o.location = (0, -.103 * k, -.62 * k)
-        o.scale = (k, k, k)
-        s.collection.objects.link(o)
+        titulo(s, cam, title, (cam.location - c).length)
     s.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
     print(f'QUADRO {clip} {t:.3f}s chão {P[:, 2].min() * 1000:.1f} mm')

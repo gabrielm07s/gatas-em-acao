@@ -1,6 +1,6 @@
 """Importa os GLBs de um personagem ou inimigo num projeto Godot temporário e confere o resultado.
 
-Uso: python v2/assets_src/characters/valida_godot.py <ziluzinha | bilili | baratas> [caminho do godot_console]
+Uso: python v2/assets_src/characters/valida_godot.py <ziluzinha | bilili | baratas | dona_baratona> [caminho do godot_console]
 Sai com 1 se houver erro de importação, osso, clip, duração, material, escala ou frente errados.
 """
 import json
@@ -24,12 +24,20 @@ func _initialize():
 		if scene == null:
 			print("ERRO ", f, " não carregou"); bad += 1; continue
 		var n = scene.instantiate()
+		if alvo.get("solta"):  # peças soltas, sem esqueleto
+			var nomes = n.find_children("*", "MeshInstance3D", true, false).map(func(k): return String(k.name))
+			print(f, ": ", nomes)
+			for x in alvo.malhas:
+				if not x in nomes: print("ERRO ", f, " falta a malha ", x); bad += 1
+			n.free(); continue
 		get_root().add_child(n)
 		await process_frame  # o AnimationPlayer só responde depois de pronto na árvore
 		var sk: Skeleton3D = n.find_children("*", "Skeleton3D", true, false).front()
 		var ap: AnimationPlayer = n.find_children("*", "AnimationPlayer", true, false).front()
 		var malhas: Array = n.find_children("*", "MeshInstance3D", true, false)
 		var mi: MeshInstance3D = malhas.front()
+		for x in malhas:
+			if x.name == alvo.get("principal"): mi = x
 		if sk == null or ap == null or mi == null:
 			print("ERRO ", f, " sem Skeleton3D, AnimationPlayer ou malha"); bad += 1; continue
 		for x in malhas:
@@ -108,6 +116,15 @@ def main():
             for suf in ('', '_mobile'):
                 files[REPO / f'v2/game/enemies/{base}{suf}.glb'] = dict(
                     clips={c: d['animation_clips'][c]['duration_s'] for c in e['animation_clips']}, tronco='body', altura=[.015, .12], malhas=partes)
+    elif who == 'dona_baratona':
+        d = ler('enemies')
+        b = d['bosses'][0]
+        dur = d['animation_clips'] | b['clip_overrides']
+        for suf in ('', '_mobile'):
+            files[REPO / f'v2/game/enemies/{who}{suf}.glb'] = dict(
+                clips={c: dur[c]['duration_s'] for c in b['animation_clips']}, tronco='body', altura=[.75, .87], principal='corpo',
+                malhas=['corpo', 'coroa', 'carapaca_inteira', 'carapaca_rachada', 'asas'])
+            files[REPO / f'v2/game/enemies/{who}_carapaca_solta{suf}.glb'] = dict(solta=True, malhas=['metade_l', 'metade_r', 'tampinha'])
     else:
         dur = ler('characters')['animation_clips']
         for g in sorted((REPO / 'v2/game/characters' / who).glob('*.glb')):

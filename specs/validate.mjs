@@ -111,6 +111,11 @@ for (const t of ['slam', 'grab_kick']) {
   ok(resist >= 3, `${t} é eficaz de cara contra arquétipos demais (${resist} resistem)`);
 }
 for (const b of E.bosses) {
+  model(b.model, b.id);
+  const clips = { ...E.animation_clips, ...b.clip_overrides };
+  for (const clip of b.animation_clips) ok(clips[clip], `${b.id}: clip ${clip} não catalogado`);
+  for (const a of b.stages.flatMap((s) => s.attacks))
+    ok(a.clips?.length && a.clips.every((c) => b.animation_clips.includes(c)), `${b.id}: ataque ${a.id} sem clip na lista`);
   ok(b.stages.length === 3 && b.hud.segments === 3, `${b.id}: precisa de 3 estágios`);
   ok(b.stages.reduce((s, x) => s + x.hp, 0) === b.hp_total, `${b.id}: soma dos estágios difere de hp_total`);
   ok(D.cutscenes[b.intro_cutscene] && D.scenes[b.defeat_dialogue], `${b.id}: cutscene ou derrota sem roteiro`);

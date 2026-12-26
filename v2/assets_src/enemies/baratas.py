@@ -50,6 +50,8 @@ TIPOS = {
 
 class Barata:
     """Juntas em metros. Osso: nome -> (pai, cabeça, cauda)."""
+    APOIO = ('body', 'head')  # ossos que encostam no chão
+    DESLOCA = ('body',)  # ossos com translação animada
 
     def __init__(self, nome):
         self.nome, self.t = nome, TIPOS[nome]
@@ -577,12 +579,12 @@ def armadura(b):
     return arm
 
 
-def anima(b, arm, P, W, clips):
+def anima(b, arm, P, W, clips, catalogo=CLIPS):
     arm.animation_data_create()
     rest = {n: arm.data.bones[n].matrix_local.copy() for n in b.names}
-    corpo = (W[:, [i for n, i in b.idx.items() if n in ('body', 'head') or n.startswith('wing')]].sum(1) > .5)
+    corpo = (W[:, [i for n, i in b.idx.items() if n in b.APOIO or n.startswith('wing')]].sum(1) > .5)
     for clip in clips:
-        T = CLIPS[clip]['duration_s']
+        T = catalogo[clip]['duration_s']
         act = bpy.data.actions.new(clip)
         act.use_fake_user = True
         arm.animation_data.action = act
@@ -616,7 +618,7 @@ def anima(b, arm, P, W, clips):
                 prev[n] = q
                 pb.rotation_quaternion = q
                 pb.keyframe_insert('rotation_quaternion', frame=f)
-                if n == 'body':
+                if n in b.DESLOCA:
                     pb.location = loc
                     pb.keyframe_insert('location', frame=f)
                 if n.startswith('wing_b'):

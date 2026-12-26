@@ -98,9 +98,12 @@ Duração e loop em `animation_clips` de [enemies.json](data/enemies.json). Clip
 
 - Tamanho: 1,30 m de comprimento e 0,80 m de altura, o dobro das gatas.
 - Visual: coroa de tampinha, colar de argolas de latinha, carapaça de tampas de garrafa, batom e pose de síndica.
-- Peças separadas: coroa, carapaça (inteira, rachada e solta) e asas de festa, presas até o estágio 2. Shape key `inflada` para o estágio 3.
-- Rig de até 60 ossos, com mandíbula, pálpebras e sobrancelhas para as falas.
-- Clips: `animation_clips` de `dona_baratona` em [enemies.json](data/enemies.json).
+- Cor: inseto roxo-ameixa com laquê lilás. Evitar pele marrom com lábios grandes e vermelhos, que lembra caricatura racista.
+- Malhas do GLB: `corpo`, `coroa`, `carapaca_inteira`, `carapaca_rachada` e `asas`. O jogo mostra uma carapaça por vez no estágio 1 e as asas a partir do 2. A shape key `inflada`, em `corpo` e `asas`, vale para o estágio 3.
+- A carapaça solta fica em `dona_baratona_carapaca_solta.glb`: duas metades e uma tampinha avulsa, que também serve à chuva de tampinhas.
+- Rig de 48 ossos, com mandíbula, cantos da boca, olhos, pálpebras e sobrancelhas para as falas.
+- Feita por [dona_baratona.py](../v2/assets_src/enemies/dona_baratona.py), com saída em `v2/game/enemies/`.
+- Clips: `animation_clips` de `dona_baratona` em [enemies.json](data/enemies.json). `clip_overrides` troca a duração dos clips que ela divide com as baratas.
 
 ### 3.5 Retratos de diálogo
 
