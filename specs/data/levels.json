@@ -1,0 +1,670 @@
+{
+  "schema_version": 1,
+  "conventions": {
+    "axes": "+Y para cima, metros, base do piso em floor_y.",
+    "bounds_m": "[x0, z0, x1, z1] no plano do piso.",
+    "top_m": "Altura do tampo acima do floor_y do cômodo.",
+    "from": "Apoio anterior da rota: 'chao' ou o id de outro climbable do mesmo nível.",
+    "access": "'ambas' ou o id da única gata que alcança.",
+    "positions": "Coordenadas de mundo [x, y, z]. Só a Fase 1 tem posições, herdadas do protótipo. Nas demais elas saem do blockout da Etapa C."
+  },
+  "extension": {
+    "allow_new_levels": true,
+    "next_order": 6,
+    "how_to": "Acrescentar um objeto em levels com order = next_order, somar 1 em next_order, criar as cenas citadas em dialogues.json e rodar node specs/validate.mjs. Nada no C++ muda.",
+    "level_kinds": ["cacada", "chefao"]
+  },
+  "map": {
+    "id": "mapa_da_vizinhanca",
+    "name": "Mapa da Vizinhança",
+    "coordinates": "x e y normalizados de 0 a 1, origem no canto superior esquerdo.",
+    "unlock_rule": "Uma casa abre quando a anterior tem o Petisco 1.",
+    "petiscos_per_level": 3,
+    "replay_keeps_best": true
+  },
+  "petisco_rules": {
+    "naming": "Petisco com P maiúsculo é a medalha da fase. O consumível que cura se chama petisquinho.",
+    "slot_1": "Conclusão da fase.",
+    "slot_2": "Concluir dentro do tempo-alvo. Diálogos e cutscenes pausam o relógio.",
+    "slot_3": "Vale por qualquer um dos dois caminhos: dano total até o limite ou achar o petisco dourado.",
+    "damage_counted": "Soma do dano sofrido por gatas controladas por gente. O dano na parceira IA não conta."
+  },
+  "prop_types": {
+    "ceramica_leve": { "name": "Caneca, xícara ou pires", "mass_kg": 0.3, "impact_damage": 12, "noise_radius_m": 2.35, "breakable": true, "heavy": false, "sound": "clink" },
+    "vidro": { "name": "Copo ou garrafinha", "mass_kg": 0.25, "impact_damage": 12, "noise_radius_m": 2.6, "breakable": true, "heavy": false, "sound": "clink" },
+    "ceramica_pesada": { "name": "Vaso ou pote grande", "mass_kg": 2.2, "impact_damage": 26, "noise_radius_m": 3.2, "breakable": true, "heavy": false, "sound": "crash" },
+    "metal": { "name": "Lata, panela ou talher", "mass_kg": 0.9, "impact_damage": 20, "noise_radius_m": 4.0, "breakable": false, "heavy": false, "sound": "clang" },
+    "plastico": { "name": "Frasco, controle ou brinquedo", "mass_kg": 0.2, "impact_damage": 6, "noise_radius_m": 1.8, "breakable": false, "heavy": false, "sound": "plastic" },
+    "papel": { "name": "Rolo, livro fino ou caixa vazia", "mass_kg": 0.15, "impact_damage": 4, "noise_radius_m": 1.2, "breakable": false, "heavy": false, "sound": "paper" },
+    "livro": { "name": "Livro de capa dura", "mass_kg": 0.8, "impact_damage": 16, "noise_radius_m": 2.2, "breakable": false, "heavy": false, "sound": "thud" },
+    "macio": { "name": "Almofada, novelo ou pelúcia", "mass_kg": 0.4, "impact_damage": 3, "noise_radius_m": 0.8, "breakable": false, "heavy": false, "sound": "thud" },
+    "movel_empurravel": { "name": "Banquinho, saco, baú ou caixote", "mass_kg": 25, "impact_damage": 40, "noise_radius_m": 3.0, "breakable": false, "heavy": true, "sound": "scrape" }
+  },
+  "levels": [
+    {
+      "id": "fase1_casa_araxa",
+      "order": 1,
+      "name": "Casa da Área 2 de Araxá",
+      "subtitle": "Sobrado de dois andares no fim da tarde",
+      "kind": "cacada",
+      "extensible": true,
+      "unlock_after": null,
+      "map_node": { "x": 0.14, "y": 0.72, "icon": "sobrado" },
+      "teaches": ["troca instantânea", "derrubar objetos", "Faro de Bigodes", "Caixa de Areia Rosa", "Bote Aéreo na Voadora"],
+      "time_of_day": "fim de tarde",
+      "footprint_m": { "width": 12, "depth": 7 },
+      "floors": [
+        { "id": "terreo", "floor_y": 0, "ceiling_m": 2.7 },
+        { "id": "superior", "floor_y": 2.9, "ceiling_m": 2.7 }
+      ],
+      "removed_elements": [
+        {
+          "id": "pilar_pedra_interno",
+          "mandatory": true,
+          "prototype_name": "mureta",
+          "prototype_source": "src/levels/level1_casa_araxa.js:530",
+          "center_m": [4.945, 0, 6.22],
+          "size_m": [0.46, 0.74, 1.45],
+          "rule": "Não modelar, não gerar colisor e não substituir por outro bloco. O espaço entre a porta da rua e a sala fica livre.",
+          "side_effect": "Era o palco da pose de vitória da Ziluzinha. O novo palco é victory_spots.ziluzinha."
+        }
+      ],
+      "forbidden_names": ["pilar", "mureta", "coluna"],
+      "victory_spots": {
+        "ziluzinha": { "room": "sala", "on": "sofa_encosto", "position": [0.32, 0.898, 4.1] },
+        "bilili": { "room": "sala", "on": "chao", "position": [2.75, 0.013, 3.3] }
+      },
+      "rooms": [
+        { "id": "sala", "name": "Sala", "floor_y": 0, "bounds_m": [0, 0, 6.6, 7] },
+        { "id": "cozinha", "name": "Cozinha", "floor_y": 0, "bounds_m": [6.6, 0, 12, 7] },
+        { "id": "corredor", "name": "Corredor", "floor_y": 2.9, "bounds_m": [0, 0, 12, 2.4] },
+        { "id": "quarto_casal", "name": "Quarto de casal", "floor_y": 2.9, "bounds_m": [0, 2.4, 4.6, 7] },
+        { "id": "banheiro", "name": "Banheiro", "floor_y": 2.9, "bounds_m": [4.6, 2.4, 7.3, 7] },
+        { "id": "quarto_solteiro", "name": "Quarto de solteiro", "floor_y": 2.9, "bounds_m": [7.3, 2.4, 12, 7] }
+      ],
+      "connections": [
+        { "from": "sala", "to": "cozinha", "type": "vao", "access": "ambas" },
+        { "from": "sala", "to": "corredor", "type": "escada", "access": "ambas" },
+        { "from": "corredor", "to": "quarto_casal", "type": "porta", "access": "ambas" },
+        { "from": "corredor", "to": "banheiro", "type": "porta_emperrada", "access": "ambas", "opened_by": "porta_do_banheiro" },
+        { "from": "corredor", "to": "quarto_solteiro", "type": "porta", "access": "ambas" }
+      ],
+      "start": { "room": "sala", "position": [3.0, 0.02, 3.2] },
+      "checkpoints": ["sala", "corredor"],
+      "climbables": [
+        { "id": "sofa_assento", "name": "Assento do sofá", "room": "sala", "top_m": 0.485, "from": "chao", "access": "ambas" },
+        { "id": "sofa_encosto", "name": "Encosto do sofá", "room": "sala", "top_m": 0.898, "from": "sofa_assento", "access": "ambas" },
+        { "id": "poltrona", "name": "Poltrona de couro", "room": "sala", "top_m": 0.93, "from": "chao", "access": "ambas" },
+        { "id": "mesa_centro", "name": "Mesa de centro", "room": "sala", "top_m": 0.435, "from": "chao", "access": "ambas" },
+        { "id": "rack_tv", "name": "Rack da TV", "room": "sala", "top_m": 0.505, "from": "chao", "access": "ambas" },
+        { "id": "tv_topo", "name": "Topo da TV", "room": "sala", "top_m": 1.33, "from": "rack_tv", "access": "ambas" },
+        { "id": "mesa_jantar", "name": "Mesa de jantar", "room": "cozinha", "top_m": 0.765, "from": "chao", "access": "ambas" },
+        { "id": "bancada", "name": "Bancada de granito", "room": "cozinha", "top_m": 0.9, "from": "chao", "access": "ambas" },
+        { "id": "geladeira", "name": "Topo da geladeira", "room": "cozinha", "top_m": 1.75, "from": "bancada", "access": "ambas" },
+        { "id": "armario_aereo", "name": "Armário aéreo", "room": "cozinha", "top_m": 2.2, "from": "geladeira", "access": "ambas" },
+        { "id": "comoda_corredor", "name": "Cômoda do corredor", "room": "corredor", "top_m": 0.78, "from": "chao", "access": "ambas" },
+        { "id": "cama_casal", "name": "Cama de casal", "room": "quarto_casal", "top_m": 0.555, "from": "chao", "access": "ambas" },
+        { "id": "comoda_quarto", "name": "Cômoda do quarto", "room": "quarto_casal", "top_m": 0.82, "from": "chao", "access": "ambas" },
+        { "id": "cadeira_quarto", "name": "Cadeira ao lado do guarda-roupa (nova na v2)", "room": "quarto_casal", "top_m": 0.75, "from": "chao", "access": "ambas" },
+        { "id": "guarda_roupa", "name": "Topo do guarda-roupa", "room": "quarto_casal", "top_m": 2.1, "from": "cadeira_quarto", "access": "ziluzinha" },
+        { "id": "vaso_caixa", "name": "Caixa do vaso sanitário", "room": "banheiro", "top_m": 0.765, "from": "chao", "access": "ambas" },
+        { "id": "pia_banheiro", "name": "Pia do banheiro", "room": "banheiro", "top_m": 0.795, "from": "chao", "access": "ambas" },
+        { "id": "cama_solteiro", "name": "Cama de solteiro", "room": "quarto_solteiro", "top_m": 0.57, "from": "chao", "access": "ambas" },
+        { "id": "escrivaninha", "name": "Escrivaninha", "room": "quarto_solteiro", "top_m": 0.747, "from": "chao", "access": "ambas" },
+        { "id": "arranhador_baixo", "name": "Arranhador, base", "room": "quarto_solteiro", "top_m": 0.6, "from": "chao", "access": "ambas" },
+        { "id": "arranhador_alto", "name": "Arranhador, topo", "room": "quarto_solteiro", "top_m": 1.1, "from": "arranhador_baixo", "access": "ambas" }
+      ],
+      "props": [
+        { "id": "caneca_creme", "type": "ceramica_leve", "room": "sala", "on": "mesa_centro", "position": [2.55, 0.435, 3.75] },
+        { "id": "caneca_verde", "type": "ceramica_leve", "room": "sala", "on": "mesa_centro", "position": [2.3, 0.435, 4.45] },
+        { "id": "copo_azul", "type": "vidro", "room": "cozinha", "on": "mesa_jantar", "position": [8.75, 0.765, 4.2] },
+        { "id": "caneca_rosa", "type": "ceramica_leve", "room": "cozinha", "on": "mesa_jantar", "position": [9.75, 0.765, 4.85] },
+        { "id": "caneca_mesa", "type": "ceramica_leve", "room": "cozinha", "on": "mesa_jantar", "position": [8.5, 0.765, 4.8] },
+        { "id": "copo_pia", "type": "vidro", "room": "cozinha", "on": "bancada", "position": [11.65, 0.9, 2.95] },
+        { "id": "almofada_amarela", "type": "macio", "room": "sala", "on": "sofa_assento", "position": [0.6, 0.485, 3.45] },
+        { "id": "almofada_creme", "type": "macio", "room": "sala", "on": "sofa_assento", "position": [0.6, 0.485, 4.8] },
+        { "id": "novelo_rosa", "type": "macio", "room": "sala", "on": "chao", "position": [4.3, 0, 2.6] },
+        { "id": "novelo_amarelo", "type": "macio", "room": "quarto_solteiro", "on": "chao", "position": [10.3, 2.915, 4.3] },
+        { "id": "rolo_papel", "type": "papel", "room": "banheiro", "on": "vaso_caixa", "position": [4.77, 3.665, 4.35] },
+        { "id": "frasco_sabonete", "type": "plastico", "room": "banheiro", "on": "pia_banheiro", "position": [7.08, 3.695, 3.0] },
+        { "id": "porta_lapis", "type": "ceramica_leve", "room": "quarto_solteiro", "on": "escrivaninha", "position": [7.62, 3.647, 5.2] },
+        { "id": "vaso_ceramica", "type": "ceramica_pesada", "room": "quarto_casal", "on": "comoda_quarto", "position": [1.7, 3.72, 6.72] },
+        { "id": "controle_remoto", "type": "plastico", "room": "sala", "on": "sofa_assento", "position": [0.91, 0.485, 4.25] },
+        { "id": "livro_comoda", "type": "livro", "room": "corredor", "on": "comoda_corredor", "position": [9.31, 3.68, 0.29] },
+        { "id": "cesto_roupa", "type": "movel_empurravel", "room": "banheiro", "on": "chao" }
+      ],
+      "enemies": [
+        { "enemy_id": "barata_comum", "room": "sala", "count": 2, "positions": [[3.6, 0, 5.6], [0.75, 0.49, 4.1]] },
+        { "enemy_id": "barata_entocada", "room": "sala", "count": 2, "positions": [[5.75, 0, 3.75], [2.6, 0, 1.6]] },
+        { "enemy_id": "barata_comum", "room": "cozinha", "count": 3, "positions": [[8.0, 0, 1.6], [9.4, 0.77, 4.6], [10.6, 0.91, 0.35]] },
+        { "enemy_id": "barata_voadora", "room": "cozinha", "count": 1, "positions": [[10.9, 0, 6.2]] },
+        { "enemy_id": "barata_comum", "room": "corredor", "count": 1, "positions": [[8.4, 2.9, 1.75]] },
+        { "enemy_id": "barata_comum", "room": "quarto_casal", "count": 1, "positions": [[3.7, 3.46, 4.7]] },
+        { "enemy_id": "barata_voadora", "room": "quarto_casal", "count": 1, "positions": [[1.4, 2.9, 5.6]] },
+        { "enemy_id": "barata_entocada", "room": "banheiro", "count": 1, "positions": [[5.15, 2.9, 5.2]] },
+        { "enemy_id": "barata_comum", "room": "banheiro", "count": 1, "positions": [[6.0, 2.9, 3.0]] },
+        { "enemy_id": "barata_comum", "room": "quarto_solteiro", "count": 1, "positions": [[11.35, 3.45, 5.85]] },
+        { "enemy_id": "barata_voadora", "room": "quarto_solteiro", "count": 1, "positions": [[9.3, 2.9, 5.4]] }
+      ],
+      "enemy_total": 15,
+      "boss": null,
+      "items": {
+        "caixa_de_areia": [{ "room": "banheiro", "position": [6.62, 2.909, 5.05] }],
+        "tigelas": [
+          { "room": "cozinha", "position": [11.62, 0.008, 5.1] },
+          { "room": "cozinha", "position": [11.25, 0.008, 5.1] },
+          { "room": "quarto_solteiro", "position": [8.0, 2.902, 3.2] }
+        ],
+        "petisquinhos": 16
+      },
+      "hazards": [],
+      "puzzles": [
+        {
+          "id": "porta_do_banheiro",
+          "name": "A porta emperrada",
+          "room": "corredor",
+          "reward": "Abre o banheiro, com a Caixa de Areia Rosa.",
+          "steps": [
+            { "character": "ziluzinha", "ability": "passagem_estreita", "text": "Passa pela fresta embaixo da porta e solta o trinco por dentro." },
+            { "character": "bilili", "ability": "empurrao_pesado", "text": "Empurra a porta e arrasta o cesto de roupa que travava do outro lado." }
+          ]
+        }
+      ],
+      "petiscos": [
+        { "slot": 1, "type": "conclusao", "goal": "Eliminar as 15 baratas." },
+        { "slot": 2, "type": "tempo_alvo", "max_seconds": 300 },
+        {
+          "slot": 3,
+          "type": "cuidado_ou_tesouro",
+          "any_of": [
+            { "type": "dano_maximo", "max_damage_taken": 60 },
+            { "type": "petisco_dourado", "room": "quarto_casal", "on": "guarda_roupa", "hint": "Brilha em cima do guarda-roupa. Só a Zilu alcança." }
+          ]
+        }
+      ],
+      "dialogues": { "intro": "fase1_abertura", "outro": "fase1_encerramento", "events": ["fase1_porta_banheiro"] }
+    },
+    {
+      "id": "fase2_casa_da_vo",
+      "order": 2,
+      "name": "Casa da Vó",
+      "subtitle": "Cozinha antiga, despensa cheia e quintalzinho",
+      "kind": "cacada",
+      "extensible": true,
+      "unlock_after": "fase1_casa_araxa",
+      "map_node": { "x": 0.32, "y": 0.4, "icon": "casinha_fogao" },
+      "teaches": ["quebrar e virar a Cascuda", "Tapa Arremessador", "empurrar móveis para criar degraus"],
+      "time_of_day": "manhã",
+      "footprint_m": { "width": 12, "depth": 11 },
+      "floors": [
+        { "id": "casa", "floor_y": 0, "ceiling_m": 2.9 },
+        { "id": "quintal", "floor_y": -0.3, "ceiling_m": null }
+      ],
+      "removed_elements": [],
+      "forbidden_names": [],
+      "victory_spots": {
+        "ziluzinha": { "room": "varanda", "on": "guarda_corpo" },
+        "bilili": { "room": "cozinha_antiga", "on": "mesa_da_vo" }
+      },
+      "rooms": [
+        { "id": "cozinha_antiga", "name": "Cozinha antiga", "floor_y": 0, "bounds_m": [0, 0, 5.5, 4.5] },
+        { "id": "despensa", "name": "Despensa", "floor_y": 0, "bounds_m": [5.5, 0, 8, 2.6] },
+        { "id": "varanda", "name": "Varanda", "floor_y": 0, "bounds_m": [0, 4.5, 8, 6.5] },
+        { "id": "quintalzinho", "name": "Quintalzinho", "floor_y": -0.3, "bounds_m": [0, 6.5, 12, 11] }
+      ],
+      "connections": [
+        { "from": "cozinha_antiga", "to": "despensa", "type": "porta_emperrada", "access": "ambas", "opened_by": "doce_da_vo" },
+        { "from": "cozinha_antiga", "to": "despensa", "type": "fresta", "access": "ziluzinha" },
+        { "from": "cozinha_antiga", "to": "varanda", "type": "porta", "access": "ambas" },
+        { "from": "varanda", "to": "quintalzinho", "type": "degrau", "access": "ambas" }
+      ],
+      "start": { "room": "varanda" },
+      "checkpoints": ["varanda", "despensa"],
+      "climbables": [
+        { "id": "mesa_da_vo", "name": "Mesa com toalha de crochê", "room": "cozinha_antiga", "top_m": 0.78, "from": "chao", "access": "ambas" },
+        { "id": "fogao_lenha", "name": "Fogão a lenha", "room": "cozinha_antiga", "top_m": 0.85, "from": "chao", "access": "ambas" },
+        { "id": "prateleira_panelas", "name": "Prateleira das panelas", "room": "cozinha_antiga", "top_m": 1.55, "from": "fogao_lenha", "access": "ambas" },
+        { "id": "prateleira_doces", "name": "Prateleira alta dos doces", "room": "cozinha_antiga", "top_m": 2.05, "from": "prateleira_panelas", "access": "ambas" },
+        { "id": "saco_de_arroz", "name": "Saco de arroz", "room": "despensa", "top_m": 0.45, "from": "chao", "access": "ambas" },
+        { "id": "prateleira_despensa_baixa", "name": "Prateleira baixa da despensa", "room": "despensa", "top_m": 0.95, "from": "saco_de_arroz", "access": "ambas" },
+        { "id": "prateleira_despensa_media", "name": "Prateleira média da despensa", "room": "despensa", "top_m": 1.55, "from": "prateleira_despensa_baixa", "access": "ambas" },
+        { "id": "prateleira_despensa_alta", "name": "Prateleira alta da despensa", "room": "despensa", "top_m": 2.15, "from": "prateleira_despensa_media", "access": "ambas" },
+        { "id": "guarda_corpo", "name": "Guarda-corpo de madeira", "room": "varanda", "top_m": 0.95, "from": "chao", "access": "ambas" },
+        { "id": "viga_varanda", "name": "Viga do telhado", "room": "varanda", "top_m": 2.35, "from": "guarda_corpo", "access": "ziluzinha" },
+        { "id": "tanque", "name": "Tanque de roupa", "room": "quintalzinho", "top_m": 0.85, "from": "chao", "access": "ambas" },
+        { "id": "muro_quintal", "name": "Muro do quintal", "room": "quintalzinho", "top_m": 1.9, "from": "tanque", "access": "ambas" }
+      ],
+      "props": [
+        { "id": "xicara_flor_1", "type": "ceramica_leve", "room": "cozinha_antiga", "on": "mesa_da_vo" },
+        { "id": "xicara_flor_2", "type": "ceramica_leve", "room": "cozinha_antiga", "on": "mesa_da_vo" },
+        { "id": "bule_esmaltado", "type": "metal", "room": "cozinha_antiga", "on": "fogao_lenha" },
+        { "id": "panela_ferro", "type": "metal", "room": "cozinha_antiga", "on": "prateleira_panelas" },
+        { "id": "tacho_cobre", "type": "metal", "room": "cozinha_antiga", "on": "prateleira_panelas" },
+        { "id": "pote_doce_leite", "type": "ceramica_pesada", "room": "cozinha_antiga", "on": "prateleira_doces" },
+        { "id": "lata_biscoito", "type": "metal", "room": "despensa", "on": "prateleira_despensa_alta" },
+        { "id": "vidro_conserva_1", "type": "vidro", "room": "despensa", "on": "prateleira_despensa_media" },
+        { "id": "vidro_conserva_2", "type": "vidro", "room": "despensa", "on": "prateleira_despensa_media" },
+        { "id": "lata_milho", "type": "metal", "room": "despensa", "on": "prateleira_despensa_baixa" },
+        { "id": "novelo_croche", "type": "macio", "room": "varanda", "on": "chao" },
+        { "id": "vaso_samambaia", "type": "ceramica_pesada", "room": "varanda", "on": "guarda_corpo" },
+        { "id": "regador", "type": "metal", "room": "quintalzinho", "on": "tanque" },
+        { "id": "vaso_barro", "type": "ceramica_pesada", "room": "quintalzinho", "on": "muro_quintal" },
+        { "id": "saco_arroz_solto", "type": "movel_empurravel", "room": "despensa", "on": "chao" },
+        { "id": "banquinho_vo", "type": "movel_empurravel", "room": "cozinha_antiga", "on": "chao" }
+      ],
+      "enemies": [
+        { "enemy_id": "barata_comum", "room": "cozinha_antiga", "count": 4 },
+        { "enemy_id": "barata_cascuda", "room": "cozinha_antiga", "count": 1 },
+        { "enemy_id": "barata_entocada", "room": "despensa", "count": 2 },
+        { "enemy_id": "barata_cascuda", "room": "despensa", "count": 2 },
+        { "enemy_id": "barata_comum", "room": "varanda", "count": 2 },
+        { "enemy_id": "barata_voadora", "room": "varanda", "count": 1 },
+        { "enemy_id": "barata_comum", "room": "quintalzinho", "count": 2 },
+        { "enemy_id": "barata_voadora", "room": "quintalzinho", "count": 2 },
+        { "enemy_id": "barata_cascuda", "room": "quintalzinho", "count": 1 },
+        { "enemy_id": "barata_entocada", "room": "quintalzinho", "count": 1 }
+      ],
+      "enemy_total": 18,
+      "boss": null,
+      "items": {
+        "caixa_de_areia": [{ "room": "varanda" }],
+        "tigelas": [{ "room": "cozinha_antiga" }, { "room": "quintalzinho" }],
+        "petisquinhos": 16
+      },
+      "hazards": [
+        { "id": "chapa_quente", "room": "cozinha_antiga", "damage": 6, "behavior": "A chapa do fogão acende por 4 s a cada 10 s, com brasa avermelhando 1 s antes. Também fere baratas." }
+      ],
+      "puzzles": [
+        {
+          "id": "doce_da_vo",
+          "name": "O doce na prateleira alta",
+          "room": "cozinha_antiga",
+          "reward": "Destrava a porta da despensa.",
+          "steps": [
+            { "character": "bilili", "ability": "empurrao_pesado", "text": "Empurra o banquinho até embaixo da prateleira para amortecer o pote." },
+            { "character": "ziluzinha", "ability": "derrubar_com_pata", "text": "Sobe até a prateleira alta e derruba o pote de doce com a chave dentro." },
+            { "character": "ziluzinha", "ability": "passagem_estreita", "text": "Leva a chave pela fresta e abre a despensa por dentro." }
+          ]
+        }
+      ],
+      "petiscos": [
+        { "slot": 1, "type": "conclusao", "goal": "Eliminar as 18 baratas." },
+        { "slot": 2, "type": "tempo_alvo", "max_seconds": 360 },
+        {
+          "slot": 3,
+          "type": "cuidado_ou_tesouro",
+          "any_of": [
+            { "type": "dano_maximo", "max_damage_taken": 75 },
+            { "type": "petisco_dourado", "room": "varanda", "on": "viga_varanda", "hint": "Pendurado na viga do telhado, acima do guarda-corpo." }
+          ]
+        }
+      ],
+      "dialogues": { "intro": "fase2_abertura", "outro": "fase2_encerramento", "events": ["fase2_doce_da_vo"] }
+    },
+    {
+      "id": "fase3_apartamento_moderno",
+      "order": 3,
+      "name": "Apartamento Moderno",
+      "subtitle": "Estantes suspensas e um robô com opinião própria",
+      "kind": "cacada",
+      "extensible": true,
+      "unlock_after": "fase2_casa_da_vo",
+      "map_node": { "x": 0.52, "y": 0.62, "icon": "predio" },
+      "teaches": ["distância contra a Tóxica", "Miado Sônico", "usar o robô aspirador a favor"],
+      "time_of_day": "meio-dia",
+      "footprint_m": { "width": 10, "depth": 9 },
+      "floors": [{ "id": "apartamento", "floor_y": 0, "ceiling_m": 2.6 }],
+      "removed_elements": [],
+      "forbidden_names": [],
+      "victory_spots": {
+        "ziluzinha": { "room": "sala_integrada", "on": "estante_suspensa_3" },
+        "bilili": { "room": "sala_integrada", "on": "chao" }
+      },
+      "rooms": [
+        { "id": "sala_integrada", "name": "Sala integrada", "floor_y": 0, "bounds_m": [0, 0, 5.5, 4.5] },
+        { "id": "cozinha_americana", "name": "Cozinha americana", "floor_y": 0, "bounds_m": [5.5, 0, 10, 3] },
+        { "id": "lavanderia", "name": "Lavanderia", "floor_y": 0, "bounds_m": [5.5, 3, 10, 4.5] },
+        { "id": "corredor_estreito", "name": "Corredor estreito", "floor_y": 0, "bounds_m": [0, 4.5, 10, 5.6] },
+        { "id": "escritorio", "name": "Escritório", "floor_y": 0, "bounds_m": [0, 5.6, 4.5, 9] },
+        { "id": "quarto_moderno", "name": "Quarto", "floor_y": 0, "bounds_m": [4.5, 5.6, 10, 9] }
+      ],
+      "connections": [
+        { "from": "sala_integrada", "to": "cozinha_americana", "type": "vao", "access": "ambas" },
+        { "from": "cozinha_americana", "to": "lavanderia", "type": "porta", "access": "ambas" },
+        { "from": "sala_integrada", "to": "corredor_estreito", "type": "vao", "access": "ambas" },
+        { "from": "lavanderia", "to": "corredor_estreito", "type": "fresta", "access": "ziluzinha" },
+        { "from": "corredor_estreito", "to": "escritorio", "type": "porta", "access": "ambas" },
+        { "from": "corredor_estreito", "to": "quarto_moderno", "type": "porta_emperrada", "access": "ambas", "opened_by": "desligar_o_robo" }
+      ],
+      "start": { "room": "sala_integrada" },
+      "checkpoints": ["sala_integrada", "corredor_estreito"],
+      "climbables": [
+        { "id": "sofa_modular", "name": "Sofá modular", "room": "sala_integrada", "top_m": 0.7, "from": "chao", "access": "ambas" },
+        { "id": "estante_suspensa_1", "name": "Estante suspensa 1", "room": "sala_integrada", "top_m": 1.1, "from": "sofa_modular", "access": "ambas" },
+        { "id": "estante_suspensa_2", "name": "Estante suspensa 2", "room": "sala_integrada", "top_m": 1.6, "from": "estante_suspensa_1", "access": "ambas" },
+        { "id": "estante_suspensa_3", "name": "Estante suspensa 3", "room": "sala_integrada", "top_m": 2.05, "from": "estante_suspensa_2", "access": "ambas" },
+        { "id": "ilha_cozinha", "name": "Ilha da cozinha", "room": "cozinha_americana", "top_m": 0.92, "from": "chao", "access": "ambas" },
+        { "id": "geladeira_inox", "name": "Geladeira inox", "room": "cozinha_americana", "top_m": 1.8, "from": "ilha_cozinha", "access": "ambas" },
+        { "id": "maquina_lavar", "name": "Máquina de lavar", "room": "lavanderia", "top_m": 0.88, "from": "chao", "access": "ambas" },
+        { "id": "mesa_escritorio", "name": "Mesa do escritório", "room": "escritorio", "top_m": 0.75, "from": "chao", "access": "ambas" },
+        { "id": "estante_livros", "name": "Estante de livros", "room": "escritorio", "top_m": 1.8, "from": "mesa_escritorio", "access": "ambas" },
+        { "id": "cama_box", "name": "Cama box", "room": "quarto_moderno", "top_m": 0.6, "from": "chao", "access": "ambas" },
+        { "id": "prateleira_neon", "name": "Prateleira com luz neon", "room": "quarto_moderno", "top_m": 2.05, "from": "cama_box", "access": "ziluzinha" }
+      ],
+      "props": [
+        { "id": "caneca_design", "type": "ceramica_leve", "room": "sala_integrada", "on": "estante_suspensa_1" },
+        { "id": "vaso_minimalista", "type": "ceramica_pesada", "room": "sala_integrada", "on": "estante_suspensa_2" },
+        { "id": "livro_decoracao", "type": "livro", "room": "sala_integrada", "on": "estante_suspensa_3" },
+        { "id": "almofada_cinza", "type": "macio", "room": "sala_integrada", "on": "sofa_modular" },
+        { "id": "taca", "type": "vidro", "room": "cozinha_americana", "on": "ilha_cozinha" },
+        { "id": "garrafa_termica", "type": "metal", "room": "cozinha_americana", "on": "ilha_cozinha" },
+        { "id": "xicara_espresso", "type": "ceramica_leve", "room": "cozinha_americana", "on": "ilha_cozinha" },
+        { "id": "frasco_amaciante", "type": "plastico", "room": "lavanderia", "on": "maquina_lavar" },
+        { "id": "lata_tinta", "type": "metal", "room": "lavanderia", "on": "chao" },
+        { "id": "luminaria_mesa", "type": "metal", "room": "escritorio", "on": "mesa_escritorio" },
+        { "id": "caneca_cafe_frio", "type": "ceramica_leve", "room": "escritorio", "on": "mesa_escritorio" },
+        { "id": "livro_pesado", "type": "livro", "room": "escritorio", "on": "estante_livros" },
+        { "id": "caixa_som", "type": "plastico", "room": "quarto_moderno", "on": "chao" },
+        { "id": "puff", "type": "movel_empurravel", "room": "sala_integrada", "on": "chao" }
+      ],
+      "enemies": [
+        { "enemy_id": "barata_comum", "room": "sala_integrada", "count": 3 },
+        { "enemy_id": "barata_voadora", "room": "sala_integrada", "count": 2 },
+        { "enemy_id": "barata_toxica", "room": "cozinha_americana", "count": 2 },
+        { "enemy_id": "barata_cascuda", "room": "cozinha_americana", "count": 1 },
+        { "enemy_id": "barata_entocada", "room": "lavanderia", "count": 1 },
+        { "enemy_id": "barata_toxica", "room": "lavanderia", "count": 1 },
+        { "enemy_id": "barata_comum", "room": "corredor_estreito", "count": 2 },
+        { "enemy_id": "barata_cascuda", "room": "corredor_estreito", "count": 1 },
+        { "enemy_id": "barata_entocada", "room": "escritorio", "count": 2 },
+        { "enemy_id": "barata_voadora", "room": "escritorio", "count": 1 },
+        { "enemy_id": "barata_comum", "room": "quarto_moderno", "count": 2 },
+        { "enemy_id": "barata_voadora", "room": "quarto_moderno", "count": 1 },
+        { "enemy_id": "barata_cascuda", "room": "quarto_moderno", "count": 1 },
+        { "enemy_id": "barata_toxica", "room": "quarto_moderno", "count": 1 }
+      ],
+      "enemy_total": 21,
+      "boss": null,
+      "items": {
+        "caixa_de_areia": [{ "room": "lavanderia" }],
+        "tigelas": [{ "room": "cozinha_americana" }, { "room": "quarto_moderno" }],
+        "petisquinhos": 16
+      },
+      "hazards": [
+        {
+          "id": "robo_aspirador",
+          "room": "corredor_estreito",
+          "damage": 10,
+          "speed_mps": 0.45,
+          "route": ["sala_integrada", "corredor_estreito", "escritorio", "corredor_estreito", "sala_integrada"],
+          "behavior": "Circula sem parar e empurra quem estiver na frente. Dá para montar nele, usar como plataforma móvel e deixar que aspire a nuvem tóxica. A Barrigada em cima dele o vira por 6 s."
+        }
+      ],
+      "puzzles": [
+        {
+          "id": "desligar_o_robo",
+          "name": "O robô que guarda a porta",
+          "room": "corredor_estreito",
+          "reward": "Libera o quarto, que a base do robô bloqueava.",
+          "steps": [
+            { "character": "bilili", "ability": "barrigada_sismica", "text": "Pula em cima do robô e o deixa virado por 6 s." },
+            { "character": "ziluzinha", "ability": "passagem_estreita", "text": "Entra atrás do painel e aperta o botão da base antes de ele se virar." }
+          ]
+        }
+      ],
+      "petiscos": [
+        { "slot": 1, "type": "conclusao", "goal": "Eliminar as 21 baratas." },
+        { "slot": 2, "type": "tempo_alvo", "max_seconds": 420 },
+        {
+          "slot": 3,
+          "type": "cuidado_ou_tesouro",
+          "any_of": [
+            { "type": "dano_maximo", "max_damage_taken": 90 },
+            { "type": "petisco_dourado", "room": "quarto_moderno", "on": "prateleira_neon", "hint": "Escondido no brilho rosa da prateleira neon." }
+          ]
+        }
+      ],
+      "dialogues": { "intro": "fase3_abertura", "outro": "fase3_encerramento", "events": ["fase3_robo_aspirador"] }
+    },
+    {
+      "id": "fase4_casarao_antigo",
+      "order": 4,
+      "name": "Casarão Antigo",
+      "subtitle": "Sótão, porão e interruptores no escuro",
+      "kind": "cacada",
+      "extensible": true,
+      "unlock_after": "fase3_apartamento_moderno",
+      "map_node": { "x": 0.7, "y": 0.28, "icon": "casarao" },
+      "teaches": ["usar a luz contra as Entocadas", "puzzles em dois andares ao mesmo tempo", "todos os arquétipos juntos"],
+      "time_of_day": "noite",
+      "footprint_m": { "width": 14, "depth": 6 },
+      "floors": [
+        { "id": "porao_piso", "floor_y": -2.8, "ceiling_m": 2.5 },
+        { "id": "terreo", "floor_y": 0, "ceiling_m": 3.2 },
+        { "id": "sotao_piso", "floor_y": 3.4, "ceiling_m": 2.8 }
+      ],
+      "removed_elements": [],
+      "forbidden_names": [],
+      "victory_spots": {
+        "ziluzinha": { "room": "sotao", "on": "viga_sotao" },
+        "bilili": { "room": "hall_escadaria", "on": "chao" }
+      },
+      "rooms": [
+        { "id": "hall_escadaria", "name": "Hall da escadaria", "floor_y": 0, "bounds_m": [0, 0, 7, 6] },
+        { "id": "biblioteca", "name": "Biblioteca", "floor_y": 0, "bounds_m": [7, 0, 14, 6] },
+        { "id": "porao", "name": "Porão", "floor_y": -2.8, "bounds_m": [0, 0, 8, 6] },
+        { "id": "adega", "name": "Adega", "floor_y": -2.8, "bounds_m": [8, 0, 14, 6] },
+        { "id": "sotao", "name": "Sótão", "floor_y": 3.4, "bounds_m": [1, 0, 13, 6] }
+      ],
+      "connections": [
+        { "from": "hall_escadaria", "to": "biblioteca", "type": "porta", "access": "ambas" },
+        { "from": "hall_escadaria", "to": "porao", "type": "escada", "access": "ambas" },
+        { "from": "porao", "to": "adega", "type": "porta_emperrada", "access": "ambas", "opened_by": "quadro_de_luz" },
+        { "from": "hall_escadaria", "to": "sotao", "type": "escada_recolhida", "access": "ambas", "opened_by": "lustre_da_biblioteca" },
+        { "from": "adega", "to": "sotao", "type": "monta_cargas", "access": "ambas", "opened_by": "monta_cargas" }
+      ],
+      "start": { "room": "hall_escadaria" },
+      "checkpoints": ["hall_escadaria", "porao", "sotao"],
+      "lighting": {
+        "rule": "Cômodo apagado: baratas 20% mais rápidas e Entocadas só aparecem no Faro. Acender expõe todas as Entocadas do cômodo por 4 s (evento luz_acesa).",
+        "switches": [
+          { "id": "interruptor_hall", "room": "hall_escadaria", "lights": ["hall_escadaria"], "starts_on": true },
+          { "id": "interruptor_biblioteca", "room": "biblioteca", "lights": ["biblioteca"], "starts_on": false },
+          { "id": "chave_geral", "room": "porao", "lights": ["porao", "adega"], "starts_on": false },
+          { "id": "cordinha_sotao", "room": "sotao", "lights": ["sotao"], "starts_on": false }
+        ]
+      },
+      "climbables": [
+        { "id": "aparador_hall", "name": "Aparador do hall", "room": "hall_escadaria", "top_m": 0.9, "from": "chao", "access": "ambas" },
+        { "id": "relogio_pendulo", "name": "Relógio de pêndulo", "room": "hall_escadaria", "top_m": 1.95, "from": "aparador_hall", "access": "ambas" },
+        { "id": "mesa_leitura", "name": "Mesa de leitura", "room": "biblioteca", "top_m": 0.78, "from": "chao", "access": "ambas" },
+        { "id": "estante_antiga_media", "name": "Estante antiga, meio", "room": "biblioteca", "top_m": 1.6, "from": "mesa_leitura", "access": "ambas" },
+        { "id": "estante_antiga_topo", "name": "Estante antiga, topo", "room": "biblioteca", "top_m": 2.5, "from": "estante_antiga_media", "access": "ambas" },
+        { "id": "caixotes_porao", "name": "Pilha de caixotes", "room": "porao", "top_m": 0.95, "from": "chao", "access": "ambas" },
+        { "id": "cano_porao", "name": "Cano do teto", "room": "porao", "top_m": 2.2, "from": "caixotes_porao", "access": "ziluzinha" },
+        { "id": "barril", "name": "Barril deitado", "room": "adega", "top_m": 0.8, "from": "chao", "access": "ambas" },
+        { "id": "prateleira_vinhos", "name": "Prateleira de vinhos", "room": "adega", "top_m": 1.7, "from": "barril", "access": "ambas" },
+        { "id": "bau_sotao", "name": "Baú de viagem", "room": "sotao", "top_m": 0.55, "from": "chao", "access": "ambas" },
+        { "id": "viga_sotao", "name": "Viga do sótão", "room": "sotao", "top_m": 1.95, "from": "bau_sotao", "access": "ziluzinha" }
+      ],
+      "props": [
+        { "id": "castical", "type": "metal", "room": "hall_escadaria", "on": "aparador_hall" },
+        { "id": "vaso_porcelana", "type": "ceramica_pesada", "room": "hall_escadaria", "on": "aparador_hall" },
+        { "id": "enciclopedia_1", "type": "livro", "room": "biblioteca", "on": "estante_antiga_media" },
+        { "id": "enciclopedia_2", "type": "livro", "room": "biblioteca", "on": "estante_antiga_topo" },
+        { "id": "globo_terrestre", "type": "ceramica_pesada", "room": "biblioteca", "on": "mesa_leitura" },
+        { "id": "tinteiro", "type": "vidro", "room": "biblioteca", "on": "mesa_leitura" },
+        { "id": "lata_pregos", "type": "metal", "room": "porao", "on": "caixotes_porao" },
+        { "id": "lanterna_velha", "type": "metal", "room": "porao", "on": "caixotes_porao" },
+        { "id": "garrafa_vinho_1", "type": "vidro", "room": "adega", "on": "prateleira_vinhos" },
+        { "id": "garrafa_vinho_2", "type": "vidro", "room": "adega", "on": "prateleira_vinhos" },
+        { "id": "caneca_estanho", "type": "metal", "room": "adega", "on": "barril" },
+        { "id": "boneca_antiga", "type": "ceramica_leve", "room": "sotao", "on": "bau_sotao" },
+        { "id": "chapeleira", "type": "papel", "room": "sotao", "on": "chao" },
+        { "id": "bau_pesado", "type": "movel_empurravel", "room": "sotao", "on": "chao" },
+        { "id": "caixote_pesado", "type": "movel_empurravel", "room": "porao", "on": "chao" }
+      ],
+      "enemies": [
+        { "enemy_id": "barata_comum", "room": "hall_escadaria", "count": 3 },
+        { "enemy_id": "barata_voadora", "room": "hall_escadaria", "count": 1 },
+        { "enemy_id": "barata_entocada", "room": "biblioteca", "count": 2 },
+        { "enemy_id": "barata_voadora", "room": "biblioteca", "count": 2 },
+        { "enemy_id": "barata_cascuda", "room": "biblioteca", "count": 1 },
+        { "enemy_id": "barata_cascuda", "room": "porao", "count": 2 },
+        { "enemy_id": "barata_entocada", "room": "porao", "count": 2 },
+        { "enemy_id": "barata_toxica", "room": "porao", "count": 1 },
+        { "enemy_id": "barata_toxica", "room": "adega", "count": 2 },
+        { "enemy_id": "barata_cascuda", "room": "adega", "count": 1 },
+        { "enemy_id": "barata_comum", "room": "sotao", "count": 3 },
+        { "enemy_id": "barata_voadora", "room": "sotao", "count": 2 },
+        { "enemy_id": "barata_entocada", "room": "sotao", "count": 1 },
+        { "enemy_id": "barata_cascuda", "room": "sotao", "count": 1 },
+        { "enemy_id": "barata_toxica", "room": "sotao", "count": 1 }
+      ],
+      "enemy_total": 25,
+      "boss": null,
+      "items": {
+        "caixa_de_areia": [{ "room": "porao" }, { "room": "sotao" }],
+        "tigelas": [{ "room": "hall_escadaria" }, { "room": "adega" }],
+        "petisquinhos": 18
+      },
+      "hazards": [
+        { "id": "ratoeira", "room": "adega", "damage": 12, "behavior": "Armadilha fixa, visível com a luz acesa. Dispara com peso ou com um objeto jogado em cima." }
+      ],
+      "puzzles": [
+        {
+          "id": "quadro_de_luz",
+          "name": "O quadro de luz",
+          "room": "porao",
+          "reward": "Liga a chave geral e abre a adega.",
+          "steps": [
+            { "character": "bilili", "ability": "empurrao_pesado", "text": "Segura a alavanca pesada com o corpo." },
+            { "character": "ziluzinha", "ability": "passagem_estreita", "text": "Segue o cano do teto pelo duto e encosta o fio solto enquanto a alavanca está baixa." }
+          ]
+        },
+        {
+          "id": "lustre_da_biblioteca",
+          "name": "A escada do sótão",
+          "room": "biblioteca",
+          "reward": "Baixa a escada recolhida do sótão no hall.",
+          "steps": [
+            { "character": "ziluzinha", "ability": "bote_aereo", "text": "Do topo da estante, salta no lustre e o faz balançar até soltar a corda." },
+            { "character": "bilili", "ability": "barrigada_sismica", "text": "Cai com a pança na ponta da corda e puxa a escada para baixo." }
+          ]
+        },
+        {
+          "id": "monta_cargas",
+          "name": "O monta-cargas",
+          "room": "adega",
+          "reward": "Abre o atalho entre a adega e o sótão.",
+          "steps": [
+            { "character": "ziluzinha", "ability": "pulo", "text": "Entra na cabine vazia do elevador de carga." },
+            { "character": "bilili", "ability": "empurrao_pesado", "text": "Empurra o barril para o contrapeso e manda a cabine para cima." },
+            { "character": "ziluzinha", "ability": "derrubar_com_pata", "text": "No sótão, derruba a trava e devolve a cabine para a Belinha subir." }
+          ]
+        }
+      ],
+      "petiscos": [
+        { "slot": 1, "type": "conclusao", "goal": "Eliminar as 25 baratas." },
+        { "slot": 2, "type": "tempo_alvo", "max_seconds": 540 },
+        {
+          "slot": 3,
+          "type": "cuidado_ou_tesouro",
+          "any_of": [
+            { "type": "dano_maximo", "max_damage_taken": 110 },
+            { "type": "petisco_dourado", "room": "sotao", "on": "viga_sotao", "hint": "Na viga mais escura do sótão. Aparece no Faro de Bigodes." }
+          ]
+        }
+      ],
+      "dialogues": { "intro": "fase4_abertura", "outro": "fase4_encerramento", "events": ["fase4_apagao", "fase4_monta_cargas"] }
+    },
+    {
+      "id": "fase5_covil_da_rainha",
+      "order": 5,
+      "name": "Covil da Barata Rainha",
+      "subtitle": "O salão embaixo do ralo",
+      "kind": "chefao",
+      "extensible": true,
+      "unlock_after": "fase4_casarao_antigo",
+      "map_node": { "x": 0.88, "y": 0.66, "icon": "ralo_coroa" },
+      "teaches": ["tudo o que veio antes, em três estágios"],
+      "time_of_day": "subterrâneo",
+      "footprint_m": { "width": 17, "depth": 12 },
+      "floors": [{ "id": "covil", "floor_y": 0, "ceiling_m": 5 }],
+      "removed_elements": [],
+      "forbidden_names": [],
+      "victory_spots": {
+        "ziluzinha": { "room": "salao_do_trono", "on": "trono_de_latas" },
+        "bilili": { "room": "salao_do_trono", "on": "chao" }
+      },
+      "rooms": [
+        { "id": "tunel_do_ralo", "name": "Túnel do ralo", "floor_y": 0, "bounds_m": [0, 4, 5, 8] },
+        { "id": "salao_do_trono", "name": "Salão do trono", "floor_y": 0, "bounds_m": [5, 0, 17, 12] }
+      ],
+      "connections": [{ "from": "tunel_do_ralo", "to": "salao_do_trono", "type": "vao", "access": "ambas" }],
+      "start": { "room": "tunel_do_ralo" },
+      "checkpoints": ["tunel_do_ralo", "salao_do_trono"],
+      "climbables": [
+        { "id": "cano_tunel", "name": "Cano do túnel", "room": "tunel_do_ralo", "top_m": 0.7, "from": "chao", "access": "ambas" },
+        { "id": "nicho_tunel", "name": "Nicho escondido no túnel", "room": "tunel_do_ralo", "top_m": 2.1, "from": "cano_tunel", "access": "ziluzinha" },
+        { "id": "caixote_norte", "name": "Caixote de sabão, norte", "room": "salao_do_trono", "top_m": 0.9, "from": "chao", "access": "ambas" },
+        { "id": "caixote_sul", "name": "Caixote de sabão, sul", "room": "salao_do_trono", "top_m": 0.9, "from": "chao", "access": "ambas" },
+        { "id": "trono_de_latas", "name": "Trono de latas", "room": "salao_do_trono", "top_m": 1.8, "from": "caixote_norte", "access": "ambas" },
+        { "id": "pilha_de_pratos", "name": "Pilha de pratos", "room": "salao_do_trono", "top_m": 1.7, "from": "caixote_sul", "access": "ambas" },
+        { "id": "lustre_de_talheres", "name": "Lustre de talheres", "room": "salao_do_trono", "top_m": 3.1, "from": "pilha_de_pratos", "access": "ziluzinha" }
+      ],
+      "props": [
+        { "id": "lata_1", "type": "metal", "room": "salao_do_trono", "on": "chao" },
+        { "id": "lata_2", "type": "metal", "room": "salao_do_trono", "on": "chao" },
+        { "id": "lata_3", "type": "metal", "room": "salao_do_trono", "on": "chao" },
+        { "id": "lata_4", "type": "metal", "room": "salao_do_trono", "on": "caixote_norte" },
+        { "id": "prato_lascado_1", "type": "ceramica_leve", "room": "salao_do_trono", "on": "pilha_de_pratos" },
+        { "id": "prato_lascado_2", "type": "ceramica_leve", "room": "salao_do_trono", "on": "pilha_de_pratos" },
+        { "id": "vidro_perfume", "type": "vidro", "room": "salao_do_trono", "on": "trono_de_latas" },
+        { "id": "patinho_borracha", "type": "plastico", "room": "tunel_do_ralo", "on": "chao" },
+        { "id": "caixote_solto", "type": "movel_empurravel", "room": "salao_do_trono", "on": "chao" }
+      ],
+      "enemies": [{ "enemy_id": "dona_baratona", "room": "salao_do_trono", "count": 1 }],
+      "enemy_total": 1,
+      "boss": "dona_baratona",
+      "items": {
+        "caixa_de_areia": [{ "room": "salao_do_trono" }],
+        "tigelas": [{ "room": "tunel_do_ralo" }],
+        "petisquinhos": 12
+      },
+      "hazards": [
+        { "id": "poca_de_esgoto", "room": "salao_do_trono", "damage": 4, "behavior": "Poças rasas que reduzem a velocidade em 40%. O dano é por segundo." }
+      ],
+      "puzzles": [
+        {
+          "id": "derrubar_o_lustre",
+          "name": "O lustre de talheres",
+          "room": "salao_do_trono",
+          "reward": "Dispara lustre_derrubado e encerra o voo da Baratona no estágio 2.",
+          "steps": [
+            { "character": "bilili", "ability": "empurrao_pesado", "text": "Empurra o caixote solto para perto da pilha de pratos." },
+            { "character": "ziluzinha", "ability": "bote_aereo", "text": "Sobe pela pilha e salta no lustre enquanto a Baratona está pousada nele." }
+          ]
+        }
+      ],
+      "petiscos": [
+        { "slot": 1, "type": "conclusao", "goal": "Derrotar a Dona Baratona." },
+        { "slot": 2, "type": "tempo_alvo", "max_seconds": 330 },
+        {
+          "slot": 3,
+          "type": "cuidado_ou_tesouro",
+          "any_of": [
+            { "type": "dano_maximo", "max_damage_taken": 120 },
+            { "type": "petisco_dourado", "room": "tunel_do_ralo", "on": "nicho_tunel", "hint": "No nicho escuro do túnel, antes de entrar no salão." }
+          ]
+        }
+      ],
+      "dialogues": {
+        "intro": "fase5_abertura",
+        "outro": "fase5_encerramento",
+        "events": ["chefao_estagio_2", "chefao_estagio_3", "chefao_derrota"],
+        "cutscenes": ["chefao_apresentacao"]
+      }
+    }
+  ]
+}

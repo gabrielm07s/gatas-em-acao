@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "units": { "length": "m", "time": "s", "speed": "m/s", "mass": "kg", "angle": "deg" },
+  "world": {
+    "gravity_mps2": 12.5,
+    "climb_margin_m": 0.05,
+    "energy": { "max": 100, "start": 60, "regen_per_s": 5.5, "regen_zoomies_per_s": 14 },
+    "invulnerability_after_hit_s": 1.0,
+    "swap": { "input": "swap", "cooldown_s": 0.4, "camera_blend_s": 0.25, "keeps_velocity": true, "bark_chance": 0.35, "bark_cooldown_s": 20 },
+    "knockout": {
+      "respawn_s": 4,
+      "respawn_at": "ao lado da parceira",
+      "respawn_hp_ratio": 0.6,
+      "both_down": "ultimo_checkpoint",
+      "enemies_keep_damage": true
+    }
+  },
+  "damage_types": {
+    "scratch": "Unhas em arco frontal, no chão.",
+    "grab_kick": "Agarrão em alvo único seguido de chutes. Exige alvo no chão ou apoiado em móvel.",
+    "pounce": "Bote no ar que persegue um alvo, inclusive voando.",
+    "slam": "Onda de choque no piso ou no tampo onde a gata pousa. Não atinge quem está no ar.",
+    "push": "Empurrão corporal: pouco dano, muito deslocamento. Vira baratas de barriga para cima.",
+    "prop_impact": "Objeto derrubado ou arremessado que acerta o alvo. O dano base vem de prop_types em levels.json.",
+    "sonic": "Miado Sônico em cone: quase não fere, mas desorienta e expulsa."
+  },
+  "shared_abilities": ["pulo", "derrubar_com_pata", "miado", "comer", "cavar_areia"],
+  "abilities": {
+    "pulo": {
+      "name": "Pulo",
+      "category": "traversal",
+      "input": "jump",
+      "damage_type": null,
+      "damage_by_hit": [],
+      "cooldown_s": 0,
+      "energy_cost": 0,
+      "clips": ["jump_start", "jump_air", "jump_land"],
+      "params": { "coyote_time_s": 0.1, "input_buffer_s": 0.12, "variable_height": true },
+      "flags": []
+    },
+    "derrubar_com_pata": {
+      "name": "Derrubar com a Pata",
+      "category": "interaction",
+      "input": "interact",
+      "damage_type": "prop_impact",
+      "damage_by_hit": [],
+      "cooldown_s": 0.3,
+      "energy_cost": 0,
+      "clips": ["basic_attack"],
+      "params": { "range_m": 0.55, "nudge_speed_mps": 1.6, "max_prop_mass_kg": 2.5, "nudges_before_fall": 2 },
+      "flags": ["hits_props", "makes_noise"]
+    },
+    "miado": {
+      "name": "Miado (ativa o Faro de Bigodes)",
+      "category": "utility",
+      "input": "meow_tap",
+      "damage_type": null,
+      "damage_by_hit": [],
+      "cooldown_s": 1.2,
+      "energy_cost": 0,
+      "clips": ["meow"],
+      "params": { "triggers": "faro_de_bigodes" },
+      "flags": ["interacts_with_world"]
+    },
+    "comer": {
+      "name": "Comer",
+      "category": "interaction",
+      "input": "interact",
+      "damage_type": null,
+      "damage_by_hit": [],
+      "cooldown_s": 0,
+      "energy_cost": 0,
+      "clips": ["interact_eat"],
+      "params": { "range_m": 0.5 },
+      "flags": ["roots_character"]
+    },
+    "cavar_areia": {
+      "name": "Cavar na Caixa de Areia Rosa",
+      "category": "interaction",
+      "input": "interact",
+      "damage_type": null,
+      "damage_by_hit": [],
+      "cooldown_s": 0,
+      "energy_cost": 0,
+      "clips": ["interact_litter"],
+      "params": { "range_m": 0.6, "duration_s": 1.9, "triggers": "zoomies" },
+      "flags": ["roots_character", "invulnerable"]
+    },
+    "arranhao_veloz": {
+      "name": "Arranhão Veloz",
+      "category": "basic",
+      "input": "attack",
+      "damage_type": "scratch",
+      "damage_by_hit": [13, 13, 22],
+      "cooldown_s": 0,
+      "energy_cost": 0,
+      "clips": ["basic_attack"],
+      "params": { "swing_s": 0.21, "recovery_s": 0.115, "range_m": 0.74, "arc_deg": 168 },
+      "flags": ["combo", "hits_props", "knockback_last_hit"]
+    },
+    "coelhinho": {
+      "name": "Coelhinho",
+      "category": "special",
+      "input": "special",
+      "damage_type": "grab_kick",
+      "damage_by_hit": [8, 8, 8, 8, 8, 8, 8, 60],
+      "cooldown_s": 3.5,
+      "energy_cost": 20,
+      "clips": ["special_attack"],
+      "params": { "range_m": 2.4, "kick_interval_s": 0.092, "startup_s": 0.17, "energy_refund_on_miss": 10 },
+      "flags": ["single_target", "grab", "roots_character", "interruptible_by_retaliation"]
+    },
+    "bote_aereo": {
+      "name": "Bote Aéreo",
+      "category": "special",
+      "input": "attack_in_air",
+      "damage_type": "pounce",
+      "damage_by_hit": [28],
+      "cooldown_s": 1.2,
+      "energy_cost": 0,
+      "clips": ["pounce"],
+      "params": { "range_m": 2.0, "dash_speed_mps": 7.5, "bounce_height_on_hit_m": 0.8 },
+      "flags": ["requires_airborne", "homing", "hits_airborne", "bounce_on_hit"]
+    },
+    "passagem_estreita": {
+      "name": "Passagem Estreita",
+      "category": "traversal",
+      "input": "move_into_gap",
+      "damage_type": null,
+      "damage_by_hit": [],
+      "cooldown_s": 0,
+      "energy_cost": 0,
+      "clips": ["crawl"],
+      "params": { "min_gap_width_m": 0.26, "min_gap_height_m": 0.22, "speed_multiplier": 0.55 },
+      "flags": ["exclusive_traversal"]
+    },
+    "miado_sonico_agudo": {
+      "name": "Miado Sônico (agudo)",
+      "category": "special",
+      "input": "meow_hold",
+      "damage_type": "sonic",
+      "damage_by_hit": [4],
+      "cooldown_s": 8,
+      "energy_cost": 15,
+      "clips": ["meow"],
+      "params": { "charge_s": 0.5, "range_m": 3.5, "arc_deg": 50 },
+      "flags": ["aoe", "hits_airborne", "clears_gas", "duet"]
+    },
+    "unhada_dupla": {
+      "name": "Unhada Dupla",
+      "category": "basic",
+      "input": "attack",
+      "damage_type": "scratch",
+      "damage_by_hit": [16, 16, 26],
+      "cooldown_s": 0,
+      "energy_cost": 0,
+      "clips": ["basic_attack"],
+      "params": { "swing_s": 0.27, "recovery_s": 0.17, "range_m": 0.74, "arc_deg": 168 },
+      "flags": ["combo", "hits_props", "knockback_last_hit"]
+    },
+    "barrigada_sismica": {
+      "name": "Barrigada Sísmica",
+      "category": "special",
+      "input": "special",
+      "damage_type": "slam",
+      "damage_by_hit": [75],
+      "cooldown_s": 4,
+      "energy_cost": 20,
+      "clips": ["special_attack"],
+      "params": { "radius_m": 1.08, "edge_damage": 32, "full_damage_radius_m": 0.25, "shake_radius_m": 2.2, "hop_height_m": 0.9, "recovery_s": 0.35, "max_height_diff_m": 0.45 },
+      "flags": ["aoe", "breaks_shell", "dislodges_from_furniture", "hits_props", "makes_noise", "roots_character"]
+    },
+    "empurrao_pesado": {
+      "name": "Empurrão Pesado",
+      "category": "traversal",
+      "input": "interact_hold",
+      "damage_type": "push",
+      "damage_by_hit": [10],
+      "cooldown_s": 0.8,
+      "energy_cost": 0,
+      "clips": ["push"],
+      "params": { "max_prop_mass_kg": 40, "push_speed_mps": 0.9, "knockback_mps": 4.2, "range_m": 0.5 },
+      "flags": ["moves_heavy_props", "flips_shell", "exclusive_traversal"]
+    },
+    "tapa_arremessador": {
+      "name": "Tapa Arremessador",
+      "category": "special",
+      "input": "attack_near_prop",
+      "damage_type": "prop_impact",
+      "damage_by_hit": [],
+      "cooldown_s": 0.9,
+      "energy_cost": 0,
+      "clips": ["swat"],
+      "params": { "range_m": 0.55, "launch_speed_mps": 9, "max_prop_mass_kg": 2.5, "aim_assist_deg": 18 },
+      "flags": ["requires_prop", "hits_airborne", "makes_noise"]
+    },
+    "miado_sonico_grave": {
+      "name": "Miado Sônico (grave)",
+      "category": "special",
+      "input": "meow_hold",
+      "damage_type": "sonic",
+      "damage_by_hit": [4],
+      "cooldown_s": 8,
+      "energy_cost": 15,
+      "clips": ["meow"],
+      "params": { "charge_s": 0.5, "range_m": 2.5, "arc_deg": 110 },
+      "flags": ["aoe", "hits_airborne", "clears_gas", "duet"]
+    }
+  },
+  "status_effects": {
+    "zoomies": {
+      "name": "Zoomies",
+      "source": "Caixa de Areia Rosa",
+      "duration_s": 10,
+      "litter_box_recharge_s": 25,
+      "affects": "apenas a gata que cavou",
+      "uses_character_stats": "zoomies",
+      "extra": "Contorno luminoso, rastro e regeneração de energia maior. Não altera a tabela de imunidades."
+    },
+    "faro_de_bigodes": {
+      "name": "Faro de Bigodes",
+      "source": "miado",
+      "duration_s": 4.5,
+      "radius_m": 6.5,
+      "max_height_diff_m": 1.6,
+      "always_on_when_enemies_left": 3,
+      "extra": "Marca baratas próximas, inclusive a Entocada no esconderijo, e mostra trilha até a mais perto. Marcar não expõe: a Entocada continua imune."
+    },
+    "dueto_sonico": {
+      "name": "Dueto Sônico",
+      "source": "As duas gatas soltam o Miado Sônico com até 1,2 s de diferença",
+      "window_s": 1.2,
+      "radius_m": 5,
+      "extra": "Limpa toda a nuvem tóxica no raio e dobra a duração do efeito de expor ou murchar. A IA responde sozinha ao miado carregado da jogadora."
+    }
+  },
+  "consumables": {
+    "petisquinho": { "model": "petisco.glb", "hp": 15, "energy": 30, "respawn_s": null },
+    "tigela": { "model": "tigela.glb", "hp": 40, "energy": 55, "respawn_s": 35 }
+  },
+  "animation_clips": {
+    "idle": { "loop": true, "duration_s": 3.0 },
+    "walk": { "loop": true, "duration_s": 0.8 },
+    "run": { "loop": true, "duration_s": 0.45 },
+    "jump_start": { "loop": false, "duration_s": 0.15 },
+    "jump_air": { "loop": true, "duration_s": 0.4 },
+    "jump_land": { "loop": false, "duration_s": 0.2 },
+    "basic_attack": { "loop": false, "duration_s": 1.0, "events": ["hit_1", "hit_2", "hit_3"] },
+    "special_attack": { "loop": false, "duration_s": 1.1, "events": ["impact", "recover"] },
+    "interact_eat": { "loop": false, "duration_s": 1.2, "events": ["bite"] },
+    "interact_litter": { "loop": false, "duration_s": 1.9, "events": ["dig_l", "dig_r"] },
+    "meow": { "loop": false, "duration_s": 0.7, "events": ["voice"] },
+    "hurt": { "loop": false, "duration_s": 0.35 },
+    "dialogue_talk": { "loop": true, "duration_s": 1.6 },
+    "victory": { "loop": false, "duration_s": 3.0 },
+    "crawl": { "loop": true, "duration_s": 0.9 },
+    "pounce": { "loop": false, "duration_s": 0.5, "events": ["impact"] },
+    "push": { "loop": true, "duration_s": 0.9 },
+    "swat": { "loop": false, "duration_s": 0.4, "events": ["impact"] },
+    "faint": { "loop": false, "duration_s": 1.2 },
+    "nap": { "loop": true, "duration_s": 4.0 }
+  },
+  "partner_ai": {
+    "states": ["seguir", "ajudar_no_combate", "esperar_no_ponto", "executar_papel_no_puzzle", "alcancar", "desmaiada"],
+    "follow_min_m": 0.8,
+    "follow_max_m": 3.0,
+    "teleport_distance_m": 8.0,
+    "teleport_when_stuck_s": 3.0,
+    "teleport_only_offscreen": true,
+    "damage_multiplier": 0.5,
+    "damage_taken_multiplier": 0.5,
+    "max_specials_per_10s": 1,
+    "respects_enemy_matrix": true,
+    "never_finishes_last_enemy": true,
+    "never_solves_puzzle_alone": true,
+    "puzzle_hint_delay_s": 25,
+    "damage_counts_for_petisco": false
+  },
+  "characters": [
+    {
+      "id": "ziluzinha",
+      "name": "Ziluzinha",
+      "nicknames": ["Zilu"],
+      "model": "ziluzinha.glb",
+      "stats": {
+        "hp": 90,
+        "mass_kg": 2.7,
+        "speed_mps": 3.6,
+        "jump_height_m": 1.603,
+        "ground_accel_mps2": 31,
+        "air_accel_mps2": 12,
+        "turn_rate": 18,
+        "collider_half_width_m": 0.125,
+        "collider_height_m": 0.38,
+        "ledge_grab_m": 0.3,
+        "zoomies": { "speed_mps": 5.6, "jump_height_m": 1.95 }
+      },
+      "abilities": ["arranhao_veloz", "coelhinho", "bote_aereo", "passagem_estreita", "miado_sonico_agudo"],
+      "animation_clips": [
+        "idle", "walk", "run", "jump_start", "jump_air", "jump_land", "basic_attack", "special_attack",
+        "interact_eat", "interact_litter", "meow", "hurt", "dialogue_talk", "victory", "crawl", "pounce", "faint", "nap"
+      ],
+      "victory_pose": "Pãozinho: patas recolhidas, cauda enrolada e cabeça virada de lado, esperando aplausos.",
+      "personality": {
+        "traits": ["dramática", "mandona", "preguiçosa", "cheia de pose"],
+        "voice": "Frases curtas e solenes, como quem dá entrevista. Dá ordens deitada. Trata qualquer sujeira como ofensa pessoal.",
+        "wants": "Que a casa fique impecável sem que ela precise levantar.",
+        "thinks_of_partner": "Barulhenta, sem classe e, infelizmente, útil.",
+        "never": ["tímida", "carinhosa sem ironia", "admitir que gosta da Belinha"]
+      }
+    },
+    {
+      "id": "bilili",
+      "name": "Belinha",
+      "nicknames": ["Bilili"],
+      "model": "bilili.glb",
+      "stats": {
+        "hp": 120,
+        "mass_kg": 6.0,
+        "speed_mps": 2.75,
+        "jump_height_m": 1.145,
+        "ground_accel_mps2": 17,
+        "air_accel_mps2": 7,
+        "turn_rate": 11,
+        "collider_half_width_m": 0.15,
+        "collider_height_m": 0.38,
+        "ledge_grab_m": 0.21,
+        "zoomies": { "speed_mps": 4.5, "jump_height_m": 1.39 }
+      },
+      "abilities": ["unhada_dupla", "barrigada_sismica", "empurrao_pesado", "tapa_arremessador", "miado_sonico_grave"],
+      "animation_clips": [
+        "idle", "walk", "run", "jump_start", "jump_air", "jump_land", "basic_attack", "special_attack",
+        "interact_eat", "interact_litter", "meow", "hurt", "dialogue_talk", "victory", "push", "swat", "faint", "nap"
+      ],
+      "victory_pose": "Pança para cima, patas moles no ar, já cochilando.",
+      "personality": {
+        "traits": ["preguiçosa na hora do cochilo", "elétrica na ação", "curiosa", "provocadora"],
+        "voice": "Fala rápido, emenda uma pergunta na outra e cutuca tudo, inclusive a paciência da Zilu. Apaga de sono no meio da frase quando a ação acaba.",
+        "wants": "Descobrir o que tem dentro, embaixo e atrás de tudo. Depois, dormir em cima.",
+        "thinks_of_partner": "Uma estátua metida que fica ótima quando está brava, então vale a pena irritar.",
+        "never": ["cruel", "medrosa", "obedecer de primeira"]
+      }
+    }
+  ],
+  "duo_dynamic": {
+    "summary": "As duas dividem a casa, não a opinião. Têm intriga, não se dão muito bem e só cooperam porque barata é pior.",
+    "rules": [
+      "Toda cena das duas tem pelo menos uma farpa.",
+      "A farpa mira o comportamento (pose, preguiça, bagunça, curiosidade), nunca humilha.",
+      "Elogio só sai disfarçado de reclamação.",
+      "A intriga diminui um pouco por fase, mas nunca some: na Fase 5 elas se defendem e negam em seguida."
+    ]
+  }
+}
