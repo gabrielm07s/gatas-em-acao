@@ -1,7 +1,8 @@
 """Renderiza quadros reais dos clips a partir do GLB exportado.
 
 Uso:
-  blender --background --factory-startup --python previa.py -- <gata> folha <saida.png>
+  blender --background --factory-startup --python previa.py -- <gata> folha | novos <saida.png>
+novos: clips depois do piloto, com boca e pálpebras.
   blender --background --factory-startup --python previa.py -- <gata> quadros <pasta> <clip:segundo[:azimute[:altura]]> ...
 """
 import math
@@ -21,6 +22,16 @@ FOLHA = {
     'bilili': [('idle', .75, 48, 10, 'idle  0,75 s'), ('run', .135, 78, 7, 'run  0,14 s (meio do passo)'),
                ('special_attack', .583, 62, 16, 'special_attack  0,58 s (Barrigada Sísmica)'),
                ('victory', 3.0, 62, 24, 'victory  3,00 s (pança para cima)')],
+}
+
+# depois do piloto. O sexto campo aproxima a câmera do rosto
+NOVOS = {
+    'ziluzinha': [('meow', .3, 28, 0, 'meow  0,30 s', 1), ('dialogue_talk', .62, 24, 4, 'dialogue_talk  0,62 s', 1), ('basic_attack', .67, 50, 8, 'basic_attack  0,67 s (3º golpe)'),
+                  ('walk', .3, 72, 7, 'walk  0,30 s'), ('crawl', .2, 65, 9, 'crawl  0,20 s (Passagem Estreita)'), ('pounce', .28, 68, 5, 'pounce  0,28 s (Bote Aéreo)'),
+                  ('faint', .4, 48, 8, 'faint  0,40 s'), ('nap', 1, 48, 22, 'nap')],
+    'bilili': [('meow', .25, 28, 0, 'meow  0,25 s', 1), ('dialogue_talk', .1, 24, 4, 'dialogue_talk  0,10 s', 1), ('basic_attack', .71, 50, 8, 'basic_attack  0,71 s (3º golpe)'),
+               ('walk', .3, 72, 7, 'walk  0,30 s'), ('push', .2, 68, 7, 'push  0,20 s (Empurrão Pesado)'), ('swat', .2, 32, 8, 'swat  0,20 s (Tapa Arremessador)'),
+               ('faint', 1.2, 55, 14, 'faint  1,20 s'), ('nap', 1, 50, 22, 'nap')],
 }
 
 
@@ -57,7 +68,7 @@ def scene(glb, w, h, samples):
     return s, cam
 
 
-def titulo(s, cam, title, dist):
+def titulo(s, cam, title, dist, alto=False):
     cu = bpy.data.curves.new('t', 'FONT')
     cu.body, cu.size, cu.align_x = title, .012, 'CENTER'
     o = bpy.data.objects.new('t', cu)
@@ -67,12 +78,12 @@ def titulo(s, cam, title, dist):
     cu.materials.append(m)
     o.parent = cam
     k = min(1, dist * .5 / .62)  # sempre entre a câmera e o modelo
-    o.location = (0, -.103 * k, -.62 * k)
+    o.location = (0, (.094 if alto else -.103) * k, -.62 * k)
     o.scale = (k, k, k)
     s.collection.objects.link(o)
 
 
-def shoot(s, cam, clip, t, az, el, path, title=None, aperto=1.):
+def shoot(s, cam, clip, t, az, el, path, title=None, aperto=1., rosto=0):
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     for tr in arm.animation_data.nla_tracks:
         tr.mute = True
@@ -87,6 +98,8 @@ def shoot(s, cam, clip, t, az, el, path, title=None, aperto=1.):
     P = np.array([body.matrix_world @ v.co for v in me.vertices])
     c = Vector((P.min(0) + P.max(0)) / 2)
     r = np.linalg.norm(P - np.array(c), axis=1).max()
+    if rosto:
+        c, r = arm.matrix_world @ ((arm.pose.bones['head'].head + arm.pose.bones['head'].tail) / 2) + Vector((0, 0, .015)), .105
     a, e = math.radians(az), math.radians(el)
     d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
     fov = 2 * math.atan(18 / cam.data.lens) * min(1, s.render.resolution_y / s.render.resolution_x)
@@ -95,7 +108,7 @@ def shoot(s, cam, clip, t, az, el, path, title=None, aperto=1.):
     for o in [o for o in bpy.data.objects if o.type == 'FONT']:
         bpy.data.objects.remove(o)
     if title:
-        titulo(s, cam, title, (cam.location - c).length)
+        titulo(s, cam, title, (cam.location - c).length, bool(rosto))
     s.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
     print(f'QUADRO {clip} {t:.3f}s chão {P[:, 2].min() * 1000:.1f} mm')
@@ -113,20 +126,22 @@ def main():
             az, el = (float(k[0]) if k else 80), (float(k[1]) if len(k) > 1 else 10)
             shoot(s, cam, clip, float(t), az, el, out / f'{i:03d}.png')
         return
-    w, h = 1200, 900
+    folha = NOVOS[who] if mode == 'novos' else FOLHA[who]
+    col = 4 if len(folha) > 4 else 2
+    w, h = (800, 600) if col == 4 else (1200, 900)
     s, cam = scene(glb, w, h, 32)
-    sheet = np.ones((h * 2, w * 2, 4), np.float32)
+    sheet = np.ones((h * 2, w * col, 4), np.float32)
     tmp = out.with_suffix('.tmp.png')
-    for i, (clip, t, az, el, title) in enumerate(FOLHA[who]):
-        shoot(s, cam, clip, t, az, el, tmp, title)
+    for i, (clip, t, az, el, title, *rosto) in enumerate(folha):
+        shoot(s, cam, clip, t, az, el, tmp, title, rosto=bool(rosto))
         img = bpy.data.images.load(str(tmp))
         px = np.empty(w * h * 4, np.float32)
         img.pixels.foreach_get(px)
-        y, x = (1 - i // 2) * h, (i % 2) * w
+        y, x = (1 - i // col) * h, (i % col) * w
         sheet[y:y + h, x:x + w] = px.reshape(h, w, 4)
         bpy.data.images.remove(img)
     tmp.unlink()
-    im = bpy.data.images.new('folha', w * 2, h * 2)
+    im = bpy.data.images.new('folha', w * col, h * 2)
     im.pixels.foreach_set(sheet.ravel())
     im.filepath_raw, im.file_format = str(out), 'PNG'
     im.save()

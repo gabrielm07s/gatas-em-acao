@@ -47,7 +47,7 @@ v2/game/                  só o que o Godot importa: .glb, .webp, .tscn
 | Grupo | Ossos | Origem no GLB |
 | --- | --- | --- |
 | Tronco | `root`, `pelvis`, `spine_01`, `spine_02`, `chest` | `root`, `body` |
-| Cabeça | `neck`, `head`, `jaw`, `ear_l`, `ear_r`, `lid_l`, `lid_r` | `head`, `ear_l`, `ear_r` |
+| Cabeça | `neck`, `head`, `jaw`, `ear_l`, `ear_r`, `lid_l`, `lid_r`, `lid_low_l`, `lid_low_r` | `head`, `ear_l`, `ear_r` |
 | Cauda | `tail_01` a `tail_08` | `tail_base`, `tail_mid`, `tail_tip` |
 | Patas dianteiras | `scapula`, `upper`, `lower`, `paw_f`, com `_l` e `_r` | `paw_fl`, `paw_fr` |
 | Patas traseiras | `thigh`, `shin`, `hock`, `paw_b`, com `_l` e `_r` | `paw_bl`, `paw_br` |
@@ -57,7 +57,7 @@ v2/game/                  só o que o Godot importa: .glb, .webp, .tscn
 5. Se ainda aparecer costura na corrida ou no Coelhinho, refazer a topologia só daquela junta e transferir a cor da textura.
 6. Fazer as versões reduzidas depois dos pesos, para herdarem o rig.
 
-Os pilotos rodam sem interface. A base comum é [gata.py](../v2/assets_src/characters/gata.py) e cada gata tem só juntas, pesos e clips: [Ziluzinha](../v2/assets_src/characters/ziluzinha/rig_ziluzinha.py) (33 ossos) e [Belinha](../v2/assets_src/characters/bilili/rig_bilili.py) (34, com `belly`, que balança e achata por escala). `jaw`, `lid_l` e `lid_r` entram com `meow` e `dialogue_talk`: as malhas atuais não têm boca aberta nem pálpebra. O `.blend` sai em `build/`, fora do git, pois o script o recria. `previa.py`, `valida_godot.py` e `video_godot.py`, na mesma pasta, geram a folha, conferem a importação e gravam o vídeo.
+Os pilotos rodam sem interface. A base comum é [gata.py](../v2/assets_src/characters/gata.py) e cada gata tem só juntas, pesos e clips: [Ziluzinha](../v2/assets_src/characters/ziluzinha/rig_ziluzinha.py) (38 ossos) e [Belinha](../v2/assets_src/characters/bilili/rig_bilili.py) (39, com `belly`, que balança e achata por escala). Os clips que as duas dividem ficam em [comuns.py](../v2/assets_src/characters/comuns.py). O script abre a boca cortando o pelo na linha já esculpida e acrescenta céu da boca, língua, dentes e pálpebras, com as medidas de `FACE` em cada gata. O `.blend` sai em `build/`, fora do git, pois o script o recria. `previa.py`, `valida_godot.py` e `video_godot.py`, na mesma pasta, geram a folha, conferem a importação e gravam o vídeo.
 
 As duas gatas usam **os mesmos nomes de osso**. As proporções mudam, então cada uma tem seus clips. Compartilhar um clip só vale como rascunho.
 
@@ -73,7 +73,7 @@ A lista, a duração e o loop vêm de `animation_clips` em [characters.json](dat
 | Só Belinha | `push` (Empurrão Pesado), `swat` (Tapa Arremessador) |
 
 - 60 quadros por segundo, porque durações como 0,45 s e 0,15 s não fecham em 30. Animação **no lugar**, sem deslocar o `root`. Quem move é o código.
-- `events` viram marcadores no quadro do impacto. O dano usa o tempo do JSON e a animação se ajusta a ele.
+- `events` viram marcadores no quadro do impacto. O segundo de cada um está em `clip_events`, por gata, em `characters.json`. O dano usa o tempo do JSON e a animação se ajusta a ele.
 - `basic_attack` tem três golpes em um clip, com cortes em `hit_1`, `hit_2` e `hit_3`.
 - Loop, eventos e nomes são aplicados na importação por um `EditorScenePostImport` que lê o JSON.
 - **Peso e atitude:** a Zilu para com pose e queixo erguido. A Belinha balança a barriga com atraso e nunca fica imóvel, salvo em `nap`.

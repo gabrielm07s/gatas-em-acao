@@ -34,23 +34,190 @@ def resample(line, n):
     return np.stack([np.interp(at, d, [p[k] for p in line]) for k in range(3)], 1)
 
 
-def setup(who, bones, tail_line, center, skull, tune, leg_z, hard, rigid=()):
+def setup(who, bones, tail_line, center, skull, tune, leg_z, hard, rigid=(), face=None):
     """Define a gata atual. Chamar antes de criar qualquer pose.
 
     bones: nome -> (pai, cabeça, cauda), sem a cauda. center: eixo do rolamento. skull(P): 1 onde o crânio é rígido.
     tune(W, P, IDX): correções de peso. leg_z: (início, faixa) da altura em que a suavização cresce.
+    face: medidas do olho e da linha da boca, ver FACE em cada gata.
     hard: materiais presos só à cabeça. rigid: materiais que não deformam, com o peso médio de onde estão.
     """
-    global WHO, BONES, NAMES, IDX, HEAD, TAIL_REST, CENTER, SKULL, TUNE, LEG_Z, HARD, RIGID
+    global WHO, BONES, NAMES, IDX, HEAD, TAIL_REST, CENTER, SKULL, TUNE, LEG_Z, HARD, RIGID, FACE
+    FACE = face
     WHO, CENTER, SKULL, TUNE, LEG_Z, HARD, RIGID = who, center, skull, tune, leg_z, set(hard), set(rigid)
     BONES = dict(bones)
     t = resample(tail_line, TAIL_N)
     for i, n in enumerate(TAIL):
         BONES[n] = (TAIL[i - 1] if i else 'pelvis', t[i], t[i + 1])
+    yc, zb = face['yc'], face['z'][0]
+    BONES['jaw'] = ('head', V(0, yc + .022, zb - .004), V(0, yc - .03, zb - .012))
+    for s, k in SIDES:
+        o, g = face['olho'] * V(k, 1, 1), eixos_do_olho(k)[0]
+        BONES[f'lid_{s}'], BONES[f'lid_low_{s}'] = ('head', o, o + g * .02), ('head', o, o + g * .015)
     NAMES = list(BONES)
     IDX = {n: i for i, n in enumerate(NAMES)}
     HEAD = {n: b[1] for n, b in BONES.items()}
     TAIL_REST = np.stack([unit(BONES[n][2] - BONES[n][1]) for n in TAIL])
+
+
+# ---------------------------------------------------------------- rosto: boca e pálpebras
+FACE_BONES = ('jaw', 'lid_l', 'lid_r', 'lid_low_l', 'lid_low_r')
+ABERTA = math.radians(64)  # borda da pálpebra acima e abaixo do olhar, com o olho aberto
+
+
+def eixos_do_olho(k):
+    """Olhar, lado e alto do olho do lado k."""
+    g = unit(FACE['olhar'] * V(k, 1, 1))
+    s = unit(np.cross(g, V(0, 0, 1)))
+    return g, s, np.cross(s, g)
+
+
+def linha_da_boca(P):
+    """Para cada ponto: ângulo em volta da cabeça (graus, 0 = frente), distância ao eixo, altura e raio da linha da boca ali."""
+    x, y = P[:, 0], P[:, 1] - FACE['yc']
+    az = np.degrees(np.arctan2(np.abs(x), -y))
+    return az, np.hypot(x, y), np.interp(az, FACE['az'], FACE['z']), np.interp(az, FACE['az'], FACE['raio'])
+
+
+def peso_do_queixo(az, y):
+    s = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
+    return s(49, 24, az) * s(FACE['yc'] - .001, FACE['yc'] - .014, y)
+
+
+def abre_boca(o):
+    """Corta o pelo na linha da boca já esculpida e separa os lábios. Devolve quais vértices são do queixo."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    P = np.array([v.co for v in bm.verts])
+    az, r, z, raio = linha_da_boca(P)
+    alt = P[:, 2] - z
+    for v, h in zip(bm.verts, alt):
+        v.co.z = h  # endireita a linha da boca: o corte vira um plano
+    perto = (az < 50) & (np.abs(alt) < .012) & (r > .006)
+    fs = [f for f in bm.faces if all(perto[v.index] for v in f.verts)]
+    es = {e for f in fs for e in f.edges}
+    vs = {v for f in fs for v in f.verts}
+    cut = bmesh.ops.bisect_plane(bm, geom=[*vs, *es, *fs], dist=1e-5, plane_co=(0, 0, 0), plane_no=(0, 0, 1))['geom_cut']
+    bmesh.ops.split_edges(bm, edges=[e for e in cut if isinstance(e, bmesh.types.BMEdge)])
+    # sobra de pelo dentro da boca
+    Q = np.array([v.co for v in bm.verts])
+    bm.verts.index_update()
+    az, r, z, raio = linha_da_boca(Q)
+    dentro = (az < 44) & (raio - r > .003) & (raio - r < .024) & (np.abs(Q[:, 2]) < .0035)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(dentro[v.index] for v in f.verts)], context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.verts.index_update()
+    baixo = np.array([np.mean([f.calc_center_median().z for f in v.link_faces]) < 0 for v in bm.verts])
+    Q = np.array([v.co for v in bm.verts])
+    for v, h in zip(bm.verts, linha_da_boca(Q)[2]):
+        v.co.z += h
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
+    return baixo
+
+
+def com_queixo(W, P, baixo):
+    """Passa peso da cabeça para a mandíbula abaixo da linha da boca."""
+    w = np.where(baixo, peso_do_queixo(linha_da_boca(P)[0], P[:, 1]), 0) * (P[:, 2] > FACE['z'][0] - .06)
+    m = w * W[:, IDX['head']]
+    W = W.copy()
+    W[:, IDX['jaw']] += m
+    W[:, IDX['head']] -= m
+    W[m > 0] = limit4(W[m > 0])
+    return W
+
+
+def cria_rosto(cor_ref, L=1.):
+    """Pálpebras, céu da boca, língua e dentes em um material só, com cor por vértice."""
+    VS, FS, CS, WS = [], [], [], []
+
+    def add(P, F, cor, w):
+        n = sum(len(v) for v in VS)
+        W = np.zeros((len(P), len(NAMES)))
+        for b, x in w.items():
+            W[:, IDX[b]] += x
+        VS.append(np.array(P)), CS.append(np.broadcast_to(np.array(cor, float), (len(P), 3))), WS.append(W)
+        FS.extend(tuple(i + n for i in f) for f in F)
+
+    def grade(ni, nj):
+        return [(i * nj + j, i * nj + j + 1, (i + 1) * nj + j + 1, (i + 1) * nj + j) for i in range(ni - 1) for j in range(nj - 1)]
+    # pálpebras: meia casca sobre a esfera do olho, com a borda passando pelos dois cantos
+    na, nb = max(12, int(24 * L)), max(6, int(11 * L))
+    for s, k in SIDES:
+        g, lado, alto = eixos_do_olho(k)
+        o = FACE['olho'] * V(k, 1, 1)
+        for nome, sinal, casca in ((f'lid_{s}', 1, 1.085), (f'lid_low_{s}', -1, 1.075)):
+            P, C = [], []
+            for i in range(nb):
+                e = ABERTA + (math.pi * .62) * (i / (nb - 1)) ** 1.3  # da borda para trás
+                for j in range(na):
+                    a = math.pi * j / (na - 1)
+                    d = cos(a) * lado + sin(a) * (cos(e) * g + sinal * sin(e) * alto)
+                    P.append(o + d * FACE['r'] * (casca if i else 1.065))
+                    C.append(FACE['borda'] if i < 2 else FACE['palpebra'])
+            F = grade(nb, na)
+            add(P, F if sinal * k > 0 else [f[::-1] for f in F], C, {nome: 1})
+    # céu e fundo da boca: um saco aberto só na linha dos lábios
+    na, nb = max(9, int(19 * L)), max(7, int(13 * L))
+    P, C, J = [], [], []
+    for i in range(na):
+        a = math.radians(-49 + 98 * i / (na - 1))
+        _, _, z, raio = (v[0] for v in linha_da_boca(np.array([[sin(a) * .03, FACE['yc'] - cos(a) * .03, 0]])))
+        fundo = .021 * cos(a * 90 / 49) + .0008
+        for j in range(nb):
+            f = math.pi * j / (nb - 1)
+            r = raio - .0004 - fundo * sin(f)
+            P.append(V(sin(a) * r, FACE['yc'] - cos(a) * r, z + .0030 * cos(f)))
+            C.append(V(.30, .07, .075) * (1 - .8 * sin(f)) + V(.03, .004, .006) * .8 * sin(f))
+            J.append(smooth(.35, .65, j / (nb - 1)) * peso_do_queixo(math.degrees(abs(a)), P[-1][1] - .012))
+    J = np.array(J)
+    F = grade(na, nb)
+    add(P, F, C, {'jaw': J, 'head': 1 - J})
+    # língua e dentes
+    z0, r0 = FACE['z'][0], FACE['raio'][0]
+    n = max(8, int(14 * L))
+    P = [V(.0068 * sin(e) * cos(a), FACE['yc'] - r0 + .0125 + .0100 * sin(e) * sin(a), z0 - .0052 + .0022 * cos(e) - .0010 * math.exp(-(sin(e) * cos(a) / .2) ** 2) * (cos(e) > 0))
+         for e in np.linspace(.02, math.pi - .02, n) for a in np.linspace(0, TAU, n)]
+    add(P, [f[::-1] for f in grade(n, n)], V(.62, .17, .19), {'jaw': 1})
+    for osso, graus, recuo, base, ponta in (('head', 17, .0030, .0022, -.0050), ('jaw', 13, .0042, -.0030, .0026)):
+        for k in (1, -1):
+            a = math.radians(graus * k)
+            _, _, z, raio = (v[0] for v in linha_da_boca(np.array([[sin(a) * .03, FACE['yc'] - cos(a) * .03, 0]])))
+            c = V(sin(a) * (raio - recuo), FACE['yc'] - cos(a) * (raio - recuo), z)
+            P = [c + V(.0012 * x * cos(q), .0012 * x * sin(q) + .0008 * (1 - x), base + (ponta - base) * (1 - x)) for x in (1, .7, .05) for q in np.linspace(0, TAU, 7)]
+            F = grade(3, 7)
+            add(P, F if ponta > base else [f[::-1] for f in F], V(.82, .78, .68), {osso: 1})
+    me = bpy.data.meshes.new('rosto')
+    me.from_pydata(np.vstack(VS).tolist(), [], FS)
+    o = bpy.data.objects.new('rosto', me)
+    bpy.context.collection.objects.link(o)
+    me.materials.append(material_cor('rosto', .85))
+    me.polygons.foreach_set('use_smooth', [True] * len(FS))
+    C = np.hstack([np.vstack(CS), np.ones((sum(map(len, CS)), 1))]).astype(np.float32)
+    attr = me.color_attributes.new(name='Color', type=cor_ref.data_type, domain=cor_ref.domain)
+    idx = [l.vertex_index for l in me.loops] if cor_ref.domain == 'CORNER' else range(len(C))
+    for d, i in zip(attr.data, idx):
+        d.color = C[i]
+    write_weights(o, np.vstack(WS))
+    return o
+
+
+def material_cor(nome, rough):
+    """Material fosco com a cor vinda do vértice."""
+    m = bpy.data.materials.get(nome)
+    if m:
+        return m
+    m = bpy.data.materials.new(nome)
+    m.use_nodes = True
+    nt = m.node_tree
+    n = nt.nodes['Principled BSDF']
+    n.inputs['Roughness'].default_value = rough
+    cor = nt.nodes.new('ShaderNodeVertexColor')
+    cor.layer_name = 'Color'
+    nt.links.new(cor.outputs['Color'], n.inputs['Base Color'])
+    return m
 
 
 # ---------------------------------------------------------------- malha
@@ -175,7 +342,7 @@ def make_armature():
         b.align_roll(Vector((1, 0, 0)))
         if parent:
             b.parent = arm.data.edit_bones[parent]
-        b.use_deform = n != 'root'
+        b.use_deform = n != 'root' and n not in FACE_BONES  # rosto tem peso próprio, fora do automático
     bpy.ops.object.mode_set(mode='OBJECT')
     for pb in arm.pose.bones:
         pb.rotation_mode = 'QUATERNION'
@@ -284,6 +451,7 @@ def rest():
     p = {'off': V(0, 0, 0), 'g_rot': V(0, 0, 0), 'g_off': V(0, 0, 0), 'ground': V(0), 'hold': V(0), 'seat': V(0),
          'belly': V(0, 0, 0), 'belly_s': V(0, 0, 0), 'tail': TAIL_REST.copy()}
     p |= {n: V(0, 0, 0) for n in TORSO}
+    p |= {'jaw': V(0), 'lid': V(0, 0), 'lidlow': V(0, 0)}  # boca aberta em radianos. Pálpebras (L, R) de 0 aberta a 1 fechada
     for s, k in SIDES:
         # pos: punho ou base dos dedos. ang: (pata, tarso ou escápula, abertura, guinada)
         p[f'f_{s}'], p[f'f_{s}_ang'] = HEAD[f'paw_f_{s}'].copy(), V(0, 0, 0, 0)
@@ -304,7 +472,7 @@ def pose(base=None, **kw):
             p[k] = np.stack([unit(x) for x in np.array(v).reshape(-1, 3)])
         else:
             assert k in p, k
-            p[k] = v
+            p[k] = np.full(2, v[0]) if k in ('lid', 'lidlow') and len(v) == 1 else v
     return p
 
 
@@ -356,6 +524,11 @@ def solve(p):
 
     for n in TORSO[1:]:
         fk(n, rot(*p[n]))
+    fk('jaw', rot(p['jaw'][0]))
+    for i, (s, k) in enumerate(SIDES):
+        lado = Vector(eixos_do_olho(k)[1])
+        fk(f'lid_{s}', np.array(Matrix.Rotation(-1.68 * p['lid'][i], 3, lado)))
+        fk(f'lid_low_{s}', np.array(Matrix.Rotation(1.02 * p['lidlow'][i], 3, lado)))
     if 'belly' in BONES:  # balança e achata: deslocamento e escala (0 = tamanho normal)
         fk('belly')
         H['belly'] = H['belly'] + D[BONES['belly'][0]] @ p['belly']
@@ -468,7 +641,7 @@ def bake(arm, P, W):
         act = bpy.data.actions.new(name)
         act.use_fake_user = True
         arm.animation_data.action = act
-        lows, prev = [], {}
+        lows, prev, topo = [], {}, 0
         for f in range(frames + 1):
             p = fn(f / FPS, T)
             soft = (tail_w > .5) * p['ground'][0]
@@ -488,6 +661,7 @@ def bake(arm, P, W):
                 for n in NAMES[1:]:
                     H[n] = H[n] - V(0, 0, dz)
             lows.append((z.min(), f, NAMES[W[z.argmin()].argmax()]))
+            topo = max(topo, z[tail_w < .5].max())
             S = {}
             for n in NAMES:
                 m = Matrix(D[n].tolist()).to_4x4()
@@ -511,9 +685,9 @@ def bake(arm, P, W):
                     pb.location = basis.translation
                     pb.keyframe_insert('location', frame=f)
         for ev in CLIPS[name].get('events', []):
-            t = EVENTS[name][ev]
-            act.pose_markers.new(ev).frame = round(t * FPS)
-        report[name] = (frames, min(lows), max(lows))
+            for t in EVENTS[name][ev]:
+                act.pose_markers.new(ev).frame = round(t * FPS)
+        report[name] = (frames, min(lows), max(lows), topo)
         # glTF exporta uma faixa NLA por clip
         tr = arm.animation_data.nla_tracks.new()
         tr.name = name
@@ -540,10 +714,10 @@ def export(arm, bodies, path, morph=False):
         export_vertex_color='MATERIAL', export_tangents=False, export_morph=morph)
 
 
-def main(anim, events):
-    """anim: clip -> função(t, duração). events: clip -> {evento: segundo}."""
+def main(anim):
+    """anim: clip -> função(t, duração). Os segundos dos eventos vêm de clip_events no JSON."""
     global ANIM, EVENTS
-    ANIM, EVENTS = anim, events
+    ANIM, EVENTS = anim, next(c for c in SPEC['characters'] if c['id'] == WHO)['clip_events']
     out = REPO / 'v2/game/characters' / WHO
     build = REPO / 'v2/assets_src/characters' / WHO / 'build'
     bpy.context.scene.render.fps = FPS
@@ -559,13 +733,15 @@ def main(anim, events):
     buried = drop_buried(fur, bvh)
     arm = make_armature()
     GW, _ = heat_weights(proxy, arm)
+    for n in FACE_BONES:
+        arm.data.bones[n].use_deform = True
     GE = np.array([e.vertices[:] for e in proxy.data.edges])
     bpy.data.objects.remove(proxy)
     print(f'MALHA {total} tris, {buried} enterrados removidos, guia {len(GP)} vértices, {len(BONES)} ossos')
 
     report = bake(arm, GP[::4], limit4(GW)[::4])  # amostra da guia basta para achar o chão
-    for n, (f, lo, hi) in report.items():
-        print(f'CLIP {n:15s} {f:4d} quadros  mais baixo {lo[0] * 1000:6.1f} mm (quadro {lo[1]}, {lo[2]})  mais alto {hi[0] * 1000:6.1f} mm')
+    for n, (f, lo, hi, topo) in report.items():
+        print(f'CLIP {n:15s} {f:4d} quadros  mais baixo {lo[0] * 1000:6.1f} mm (quadro {lo[1]}, {lo[2]})  mais alto {hi[0] * 1000:6.1f} mm  altura sem cauda {topo * 1000:.0f} mm')
 
     for n in ANIM:
         m, q, where = stretch(GP, limit4(GW), GE, n)
@@ -581,8 +757,9 @@ def main(anim, events):
         keep = min(tri_count(b), int(target * .22))
         decimate(b, keep)
         decimate(a, target - tri_count(b))
-        for o in (a, b):
-            write_weights(o, transfer(coords(o.data), bvh, tris, GW, GP))
+        baixo = abre_boca(a)
+        write_weights(a, com_queixo(transfer(coords(a.data), bvh, tris, GW, GP), coords(a.data), baixo))
+        write_weights(b, transfer(coords(b.data), bvh, tris, GW, GP))
         # Olhos, focinho e bigodes seguem só o crânio. Orelhas e almofadas ficam com o peso da pele.
         vs = {v for f in b.data.polygons if b.data.materials[f.material_index].name in HARD for v in f.vertices}
         W = read_weights(b)
@@ -591,7 +768,7 @@ def main(anim, events):
             vs = list({v for f in b.data.polygons if b.data.materials[f.material_index].name == m for v in f.vertices})
             W[vs] = limit4(W[vs].mean(0, keepdims=True))
         write_weights(b, W)
-        body = join([a, b], name)
+        body = join([a, b, cria_rosto(a.data.color_attributes['Color'], .6 if suffix else 1)], name)
         white = body.data.color_attributes.get('Color')
         for f in body.data.polygons:  # o Godot multiplica COLOR_0 pelo albedo
             f.use_smooth = True
@@ -612,9 +789,9 @@ def main(anim, events):
     bpy.ops.wm.save_as_mainfile(filepath=str(build / f'{WHO}.blend'))
 
 
-def run(anim, events):
+def run(anim):
     try:
-        main(anim, events)
+        main(anim)
     except Exception:
         import traceback
         traceback.print_exc()

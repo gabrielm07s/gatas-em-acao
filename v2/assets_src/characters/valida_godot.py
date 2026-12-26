@@ -12,7 +12,6 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-PILOTO = ['idle', 'run', 'jump_start', 'jump_air', 'jump_land', 'special_attack', 'victory']
 GD = '''extends SceneTree
 func _initialize():
 	var cfg = JSON.parse_string(FileAccess.get_file_as_string("res://cfg.json"))
@@ -126,9 +125,10 @@ def main():
                 malhas=['corpo', 'coroa', 'carapaca_inteira', 'carapaca_rachada', 'asas'])
             files[REPO / f'v2/game/enemies/{who}_carapaca_solta{suf}.glb'] = dict(solta=True, malhas=['metade_l', 'metade_r', 'tampinha'])
     else:
-        dur = ler('characters')['animation_clips']
+        d = ler('characters')
+        dur, gata = d['animation_clips'], next(c for c in d['characters'] if c['id'] == who)
         for g in sorted((REPO / 'v2/game/characters' / who).glob('*.glb')):
-            files[g] = dict(clips={c: dur[c]['duration_s'] for c in PILOTO}, tronco='pelvis', altura=[.4, .5], malhas=[])
+            files[g] = dict(clips={c: dur[c]['duration_s'] for c in gata['animation_clips']}, tronco='pelvis', altura=[.4, .5], malhas=[])
     godot = sys.argv[2] if len(sys.argv) > 2 else find_godot()
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)

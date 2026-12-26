@@ -1,6 +1,7 @@
 """Vídeo dos clips tocados no Godot, em velocidade real e em câmera lenta.
 
-Uso: python v2/assets_src/characters/video_godot.py <ziluzinha | bilili | baratas | dona_baratona> <saida.mp4>
+Uso: python v2/assets_src/characters/video_godot.py <ziluzinha | bilili | baratas | dona_baratona> <saida.mp4> [--novos]
+--novos: nas gatas, só os clips que vieram depois do piloto, com boca e pálpebras.
 O Godot grava os quadros (precisa de tela, não roda --headless) e o Blender monta o MP4.
 """
 import json
@@ -28,6 +29,20 @@ CENAS = [
     ('special_attack  ({especial}, 3x mais lento)', ['special_attack'], 1 / 3, 62, None, .4),
     ('victory', ['victory'], 1, 48, 14, 1),
 ]
+# clips depois do piloto. de: 'corpo' ou 'rosto', a distância da câmera
+CENAS_NOVAS = [
+    ('walk', ['walk'] * 3, 1, 70, 8, 0, 'corpo'), ('walk  (3x mais lento)', ['walk'], 1 / 3, 70, 8, 0, 'corpo'),
+    ('basic_attack', ['basic_attack'], 1, 48, 10, .2, 'corpo'), ('basic_attack  (3x mais lento)', ['basic_attack'], 1 / 3, 48, 10, .2, 'corpo'),
+    ('meow', ['meow', 'meow'], 1, 32, 2, 0, 'rosto'), ('meow  (3x mais lento)', ['meow'], 1 / 3, 32, 2, 0, 'rosto'),
+    ('dialogue_talk', ['dialogue_talk'] * 2, 1, 26, 4, 0, 'rosto'), ('interact_eat', ['interact_eat'], 1, 58, 10, .2, 'corpo'),
+    ('interact_litter', ['interact_litter'], 1, 50, 12, .2, 'corpo'), ('hurt  (3x mais lento)', ['hurt'], 1 / 3, 50, 8, 0, 'corpo'),
+]
+CENAS_PROPRIAS = {
+    'ziluzinha': [('crawl  (Passagem Estreita)', ['crawl'] * 3, 1, 65, 10, 0, 'corpo'), ('jump_air + pounce  (Bote Aéreo, 2x mais lento)', ['jump_air', 'pounce', 'jump_air'], .5, 70, 6, 0, 'corpo')],
+    'bilili': [('push  (Empurrão Pesado)', ['push'] * 3, 1, 70, 8, 0, 'corpo'), ('swat  (Tapa Arremessador)', ['swat'], 1, 40, 10, .3, 'corpo'), ('swat  (4x mais lento)', ['swat'], .25, 40, 10, .3, 'corpo')],
+}
+CENAS_FIM = [('faint', ['faint'], 1, 55, 14, .6, 'corpo'), ('nap', ['nap'], 1, 50, 22, 0, 'corpo'), ('idle, com piscada', ['idle'], 1, 28, 4, 0, 'rosto'),
+             ('special_attack, agora com rosto  (2x mais lento)', ['special_attack'], .5, 62, 14, .2, 'corpo'), ('victory, agora com rosto', ['victory'], 1, 48, 18, .4, 'corpo')]
 # baratas: título, clips, velocidade, quem aparece, segundos parados no fim, estado (nada, 'quebra' ou 'murcha')
 CINCO = ['barata_comum', 'barata_alada', 'barata_cascuda', 'barata_entocada', 'barata_toxica']
 VOO = ['takeoff'] + ['fly'] * 8 + ['land']
@@ -102,6 +117,8 @@ func _ready():
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 28)
 	label.add_theme_color_override("font_color", Color(.12, .1, .1))
+	label.add_theme_color_override("font_outline_color", Color(.95, .92, .86))
+	label.add_theme_constant_override("outline_size", 8)
 	add_child(label)
 func _process(_d):
 	i += 1
@@ -192,17 +209,19 @@ def timeline(who):
     dur = {k: v['duration_s'] for k, v in spec['animation_clips'].items()}
     cat = next(c for c in spec['characters'] if c['id'] == who)
     especial = next(spec['abilities'][a]['name'] for a in cat['abilities'] if 'special_attack' in spec['abilities'][a]['clips'])
-    for title, seq, speed, az, el, hold in CENAS:
+    cenas = CENAS_NOVAS + CENAS_PROPRIAS[who] + CENAS_FIM if '--novos' in sys.argv else CENAS
+    for title, seq, speed, az, el, hold, *de in cenas:
         el = {'ziluzinha': 22, 'bilili': 5}[who] if el is None else el  # rolando, de cima. De pança, rente ao chão
         total = sum(dur[c] for c in seq)
         for i in range(round((total / speed + hold) * FPS)):
             clip, t = passo(seq, dur, min(i / FPS * speed, total))
-            out.append([title.format(especial=especial), [[who, 0, clip, t, 0, 0, 0]], az, el, 2.75, .215, -.08])
+            out.append([title.format(especial=especial), [[who, 0, clip, t, 0, 0, 0]], az, el, *((1.35, .285, .10) if de == ['rosto'] else (2.75, .215, -.08))])
     return out
 
 
 def main():
-    who, out = sys.argv[1], Path(sys.argv[2]).resolve()
+    who, out, *extra = [x for x in sys.argv[1:] if x != '--novos']
+    out = Path(out).resolve()
     frames = timeline(who)
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
@@ -236,8 +255,8 @@ def main():
         (d / 'monta.py').write_text(MONTA, encoding='utf8')
         subprocess.run([BLENDER, '-b', '--factory-startup', '--python', str(d / 'monta.py'), '--', str(d / 'quadros'), str(out),
                         str(W), str(H), str(FPS), str(len(frames))], capture_output=True, timeout=300, check=True)
-        if len(sys.argv) > 3:  # guarda os quadros para revisão
-            shutil.copytree(d / 'quadros', sys.argv[3], dirs_exist_ok=True)
+        if extra:  # guarda os quadros para revisão
+            shutil.copytree(d / 'quadros', extra[0], dirs_exist_ok=True)
     print(f'{out.name}: {len(frames) / FPS:.1f} s, {out.stat().st_size / 1e6:.1f} MB')
 
 

@@ -12,7 +12,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.dont_write_bytecode = True
+import comuns  # noqa: E402
 import gata as G  # noqa: E402
+from comuns import anda, pisca  # noqa: E402
 from gata import SIDES, SPEC, TAIL_N, V, bump, pose, smooth, sway, tail_arc, track, unit  # noqa: E402
 
 BARRIGADA = SPEC['abilities']['barrigada_sismica']
@@ -77,8 +79,12 @@ def skull(P):
     return np.clip((-.172 - P[:, 1]) / .025, 0, 1) * np.clip((P[:, 2] - .254) / .02, 0, 1)
 
 
+# Medidas do modelo: olho L (centro, raio, olhar) e linha da boca por ângulo em volta de (0, yc)
+FACE = dict(olho=V(.02156, -.2136, .31316), r=.01288, olhar=V(.2595, -.9630, .0735), yc=-.205, az=[0, 10, 20, 30, 40, 50],
+            z=[.2875, .2845, .2835, .2835, .2860, .2885], raio=[.0368, .0368, .0357, .0324, .0301, .0289],
+            palpebra=V(.016, .015, .018), borda=V(.070, .062, .066))
 G.setup('bilili', BONES, TAIL_LINE, V(0, .02, .16), skull, tune, (.005, .045),
-        ['nose', 'eye_green', 'eye_iris', 'eye_pupil', 'eye_glint', 'whisker'], rigid=['bell'])
+        ['nose', 'eye_green', 'eye_iris', 'eye_pupil', 'eye_glint', 'whisker'], rigid=['bell'], face=FACE)
 TAIL_REST = G.TAIL_REST
 
 
@@ -103,7 +109,7 @@ def clip_idle(t, T):
     tw2 = bump(t, 2.05, .04) + bump(t, 2.2, .04)
     p['ear_l'], p['ear_r'] = V(0, .3 * tw, -.25 * tw), V(0, -.3 * tw2, .25 * tw2)
     p['tail'] = sway(TAIL_REST, lambda x: .3 * sin(2 * a - 1.8 * x) + .25 * x * sin(4 * a - 2 * x))  # ponta inquieta
-    return p
+    return pisca(pisca(p, t, 1.30, .045), t, 1.48, .045)
 
 
 def clip_run(t, T):
@@ -114,7 +120,7 @@ def clip_run(t, T):
     p = pose(off=(0, .004 * flex, -.012 + .032 * lift), pelvis=(-.13 * flex - .07 * c(.1), 0, .05 * c(.15)),
              spine_01=(.09 * flex, 0, 0), spine_02=(.09 * flex, 0, 0), chest=(.05 * flex + .08 * c(.45), 0, -.05 * c(.55)),
              neck=(.06 - .05 * flex, 0, 0), head=(-.05 - .08 * flex - .04 * c(.45), 0, .04 * c(.2)),
-             ear_l=(-.25 - .08 * c(.4), 0, 0), ear_r=(-.25 - .08 * c(.4), 0, 0))
+             ear_l=(-.25 - .08 * c(.4), 0, 0), ear_r=(-.25 - .08 * c(.4), 0, 0), jaw=.20 + .06 * c(.45))
     # A pança atrasa em relação ao corpo e bate embaixo duas vezes por ciclo
     lag = cos(2 * TAU * (ph - .1) - 1.1)
     p['belly'] = V(.008 * c(.3), .008 * c(.6), .003 + .009 * lag)
@@ -190,13 +196,13 @@ def clip_jump_land(t, T):
 # Barrigada Sísmica: abre as quatro patas no ar e cai de pança.
 STAR = pose(off=(0, 0, .115), pelvis=(-.05, 0, 0), spine_01=(-.05, 0, 0), spine_02=(-.05, 0, 0), chest=(-.05, 0, 0), neck=(-.12, 0, 0),
             head=(-.15, 0, 0), ear_l=(.1, .1, 0), ear_r=(.1, -.1, 0), f=(.105, -.16, .175), f_ang=(-.35, -.15, 1.2, .7),
-            b=(.106, .17, .15), b_ang=(.4, .2, .9, .7), belly=(0, 0, -.01), belly_s=(.03, .02, .1), tail=tail_arc(.6, 1.2))
+            b=(.106, .17, .15), b_ang=(.4, .2, .9, .7), belly=(0, 0, -.01), belly_s=(.03, .02, .1), tail=tail_arc(.6, 1.2), jaw=.42)
 FALL = pose(STAR, off=(0, 0, .03), pelvis=(.03, 0, 0), f=(.108, -.15, .125), b=(.108, .16, .095), belly=(0, 0, .008), belly_s=(.03, .02, -.03),
             ear_l=(.35, .1, 0), ear_r=(.35, -.1, 0), tail=tail_arc(.9, 1.5))
 SPLAT = pose(off=(0, 0, -.092), pelvis=(.02, 0, 0), spine_01=(.03, 0, 0), spine_02=(.02, 0, 0), chest=(.02, 0, 0), neck=(.1, 0, 0), head=(.1, 0, 0),
              ear_l=(-.35, .2, 0), ear_r=(-.35, -.2, 0), f=(.112, -.155, .034), f_ang=(0, -.1, 1.2, .9), b=(.114, .15, .02), b_ang=(.1, -.45, 1, .6),
-             belly_s=(.4, .2, -.6), tail=tail_arc(-.1, .1))
-SETTLE = pose(SPLAT, off=(0, 0, -.076), neck=(-.05, 0, 0), head=(-.08, 0, 0), belly_s=(.27, .14, -.42), tail=tail_arc(0, .5))
+             belly_s=(.4, .2, -.6), tail=tail_arc(-.1, .1), lid=1, lidlow=.7, jaw=.22)
+SETTLE = pose(SPLAT, off=(0, 0, -.076), neck=(-.05, 0, 0), head=(-.08, 0, 0), belly_s=(.27, .14, -.42), tail=tail_arc(0, .5), lid=.15, jaw=.18)
 
 
 def clip_special_attack(t, T):
@@ -215,7 +221,7 @@ ROLL = .2 - math.pi  # negativo: a pança passa virada para o lado L, o da câme
 LIMP = pose(pelvis=(.2, 0, 0), spine_01=(.08, 0, 0), spine_02=(.08, 0, 0), chest=(.1, 0, 0), neck=(.2, -.3, 0), head=(.16, -.55, -.25),
             ear_l=(-.1, .1, 0), ear_r=(-.1, -.1, 0), f=(.062, -.128, .05), f_ang=(1.3, -.05, .8, .3), b=(.078, .135, .034),
             b_ang=(.6, .1, 1.0, .4), belly=(0, 0, .006), belly_s=(.1, .05, -.1), g_rot=(0, 0, ROLL), hold=1, ground=1,
-            tail=tail_arc(-.1, -.08, -.5, -1.7))  # cauda largada para o lado da câmera
+            tail=tail_arc(-.1, -.08, -.5, -1.7), lid=1, lidlow=.6, jaw=.14)  # cauda largada para o lado da câmera
 SIDE = pose(CROUCH, off=(0, 0, 0), g_rot=(0, 0, -1.45), f=(.055, -.15, .05), f_ang=(.4, -.1, .3, 0), b=(.066, .13, .035), b_ang=(.4, .2, .3, 0),
             hold=1, ground=1, tail=tail_arc(0, .2), belly=(-.012, 0, 0), belly_s=(0, 0, 0))
 
@@ -238,8 +244,49 @@ def clip_victory(t, T):
     return p
 
 
-ANIM = {'idle': clip_idle, 'run': clip_run, 'jump_start': clip_jump_start, 'jump_air': clip_jump_air,
+def clip_push(t, T):
+    """Empurrão Pesado: patas e testa no objeto, traseiras cavando o chão."""
+    a = TAU * t / T
+    forca = cos(2 * a - .4)
+    p = pose(off=(.004 * sin(a), -.016 - .005 * forca, -.018), pelvis=(.10, .05 * sin(a), .05 * cos(a)), spine_01=(.03, 0, 0), chest=(-.02, -.04 * sin(a), 0), neck=(.22, 0, 0),
+             head=(.24 + .03 * forca, .03 * sin(a), .04 * sin(a)), ear_l=(-.45, .15, 0), ear_r=(-.45, -.15, 0), f=(.056, -.196, .098), f_ang=(-1.0, -.30, .45, 0),
+             lid=.72 + .2 * forca, lidlow=.55, jaw=.10 + .05 * forca)
+    anda(p, t / T, .085, .024, .60, quais='b', recuo=.030)
+    for s, k in SIDES:  # trava na ponta dos dedos
+        p[f'b_{s}_ang'] = p[f'b_{s}_ang'] + V(.12, .25, .1, 0)
+    p['belly'], p['belly_s'] = V(.007 * sin(a - .8), .004 * forca, .003 * forca), V(-.03, -.02, .05) * cos(2 * a - 1.4)
+    p['tail'] = sway(tail_arc(.4, 1.2), lambda x: .2 * sin(a - 2 * x) + .06 * sin(TAU * 7 * t / T))
+    return p
+
+
+def clip_swat(t, T):
+    """Tapa Arremessador: recua o ombro e gira o corpo inteiro no objeto."""
+    hit = comuns.eventos('bilili')['swat']['impact'][0]
+    arma = pose(STAND, off=(-.008, .014, -.014), pelvis=(-.05, -.08, 0), chest=(-.10, -.26, -.12), neck=(0, .10, 0), head=(.04, .18, -.10), ear_l=(-.2, 0, 0), ear_r=(-.2, 0, 0), lid=.35, lidlow=.2,
+                tail=tail_arc(.3, .8, 0, .5))
+    bate = pose(STAND, off=(.010, -.016, -.006), pelvis=(-.02, .10, 0), chest=(-.04, .30, .12), neck=(0, -.06, 0), head=(.02, -.12, .14), jaw=.34, lid=0, belly=(.012, 0, 0), tail=tail_arc(.4, 1, 0, -.6))
+    segue = pose(bate, chest=(0, .38, .12), jaw=.26)
+    for q, pos, ang in ((arma, (-.116, -.128, .158), (-.4, .1, 1.1, 0)), (bate, (.012, -.234, .112), (.1, -.4, .6, 0)), (segue, (.066, -.186, .100), (.4, -.2, .4, 0))):
+        q['f_r'], q['f_r_ang'] = V(*pos), V(*ang)
+    p = track([(0, STAND), (hit - .08, arma), (hit, bate), (hit + .06, segue), (T, STAND)])(t)
+    p['belly'] = p['belly'] + V(.02 * wobble(t, hit, 6, 9), 0, 0)
+    return p
+
+
+def clip_nap(t, T):
+    """Barriga para cima, roncando de boca aberta. Aqui ela fica imóvel."""
+    a = TAU * t / T
+    br = sin(2 * a - 1.2)
+    p = pose(LIMP)
+    p['belly'], p['belly_s'] = p['belly'] + V(0, 0, -.007 * br), p['belly_s'] + V(.03, .02, .1) * br
+    p['jaw'] = p['jaw'] + .07 * br
+    p['f_l_ang'] = p['f_l_ang'] + V(.35, 0, 0, 0) * (bump(t, 2.5, .06) + .7 * bump(t, 2.68, .06))  # corre no sonho
+    p['ear_r'] = p['ear_r'] + V(0, -.25, .25) * bump(t, 1.2, .05)
+    return p
+
+
+ANIM = comuns.clips(STAND, False) | {'push': clip_push, 'swat': clip_swat, 'nap': clip_nap, 'idle': clip_idle, 'run': clip_run, 'jump_start': clip_jump_start, 'jump_air': clip_jump_air,
         'jump_land': clip_jump_land, 'special_attack': clip_special_attack, 'victory': clip_victory}
 
 if __name__ == '__main__':
-    G.run(ANIM, {'special_attack': {'impact': IMPACTO, 'recover': IMPACTO + BARRIGADA['params']['recovery_s']}})
+    G.run(ANIM)

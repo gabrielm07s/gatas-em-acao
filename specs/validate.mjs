@@ -39,6 +39,11 @@ for (const c of C.characters) {
     for (const clip of ab.clips) ok(c.animation_clips.includes(clip), `${c.id}: ${a} usa clip ${clip} fora da lista`);
   }
   for (const clip of c.animation_clips) ok(C.animation_clips[clip], `${c.id}: clip ${clip} não catalogado`);
+  for (const clip of c.animation_clips)
+    for (const ev of C.animation_clips[clip]?.events ?? []) {
+      const at = c.clip_events?.[clip]?.[ev];
+      ok(at?.length && at.every((t) => t >= 0 && t <= C.animation_clips[clip].duration_s), `${c.id}: evento ${clip}.${ev} sem segundo válido em clip_events`);
+    }
   for (const clip of ['idle', 'walk', 'run', 'jump_start', 'jump_air', 'jump_land', 'basic_attack', 'special_attack',
     'interact_eat', 'interact_litter', 'meow', 'hurt', 'dialogue_talk', 'victory'])
     ok(c.animation_clips.includes(clip), `${c.id}: falta o clip obrigatório ${clip}`);

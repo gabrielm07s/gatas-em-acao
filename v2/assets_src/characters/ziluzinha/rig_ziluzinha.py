@@ -12,7 +12,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.dont_write_bytecode = True
+import comuns  # noqa: E402
 import gata as G  # noqa: E402
+from comuns import anda, pisca  # noqa: E402
 from gata import CLIPS, SIDES, SPEC, TAIL_N, V, bump, pose, rot, smooth, sway, tail_arc, track, unit  # noqa: E402
 
 COELHINHO = SPEC['abilities']['coelhinho']
@@ -70,13 +72,17 @@ def skull(P):
     return np.clip((-.15 - P[:, 1]) / .025, 0, 1) * np.clip((P[:, 2] - .256) / .02, 0, 1)
 
 
+# Medidas do modelo: olho L (centro, raio, olhar) e linha da boca por ângulo em volta de (0, yc)
+FACE = dict(olho=V(.0184, -.1922, .3094), r=.0116, olhar=V(.2616, -.9626, .070), yc=-.185, az=[0, 10, 20, 30, 40, 50],
+            z=[.2855, .2820, .2810, .2825, .2855, .2870], raio=[.0346, .0343, .0316, .0284, .0252, .0244],
+            palpebra=V(.016, .013, .013), borda=V(.075, .052, .045))
 G.setup('ziluzinha', BONES, TAIL_LINE, V(0, .01, .205), skull, tune, (.06, .06),
-        ['nose_black', 'eye_lime', 'eye_iris2', 'eye_pupil', 'eye_glint', 'whisker_grey'])
+        ['nose_black', 'eye_lime', 'eye_iris2', 'eye_pupil', 'eye_glint', 'whisker_grey'], face=FACE)
 TAIL_REST = G.TAIL_REST
 
 
 # ---------------------------------------------------------------- clips
-STAND = pose(neck=(-.05, 0, 0), head=(-.02, 0, 0))  # queixo erguido: é a pose dela
+STAND = pose(neck=(-.05, 0, 0), head=(-.02, 0, 0), lid=.16)  # queixo erguido e pálpebra a meio: é a pose dela
 
 
 def clip_idle(t, T):
@@ -90,7 +96,7 @@ def clip_idle(t, T):
     p['ear_l'] = V(-.05 * br, .32 * tw, -.3 * tw)
     p['ear_r'] = V(0, .12 * bump(t, 2.2, .16), .24 * bump(t, 2.2, .16))
     p['tail'] = sway(TAIL_REST, lambda x: .34 * sin(a - 1.5 * x))
-    return p
+    return pisca(p, t, 2.55, .07)
 
 
 def clip_run(t, T):
@@ -176,13 +182,13 @@ def clip_jump_land(t, T):
 # Deitada de costas: coluna em C, queixo no peito, patas da frente abraçando.
 CURL = dict(pelvis=(-.34, 0, 0), spine_01=(.42, 0, 0), spine_02=(.42, 0, 0), chest=(.36, 0, 0), neck=(.5, 0, 0),
             head=(.52, 0, 0), ear_l=(-.55, .2, 0), ear_r=(-.55, -.2, 0), f=(.024, -.125, .098),
-            f_ang=(1.2, -.1, .9, -.4), tail=tail_arc(-.35, -.6, 0, .5), ground=1, hold=1)
+            f_ang=(1.2, -.1, .9, -.4), tail=tail_arc(-.35, -.6, 0, .5), ground=1, hold=1, jaw=.26, lid=.3, lidlow=.35)
 ROLL = 2.86  # 164 graus: levemente de lado, para a câmera ver barriga e patas
 TUCK = pose(**CURL, b=(.05, .06, .1), b_ang=(-.1, -.45, .5, 0), g_rot=(0, 0, ROLL))
 KICK = pose(**CURL, b=(.036, .1, -.03), b_ang=(.3, .35, .1, 0), g_rot=(0, 0, ROLL))
 LUNGE = pose(off=(0, -.03, .012), pelvis=(-.12, 0, 0), spine_01=(-.05, 0, 0), chest=(.05, 0, 0), neck=(.05, 0, 0), head=(-.05, 0, 0),
              ear_l=(-.45, 0, 0), ear_r=(-.45, 0, 0), f=(.045, -.215, .12), f_ang=(-.2, -.4, .3, 0), b=(.04, .17, .025),
-             b_ang=(.45, .6, .1, 0), tail=tail_arc(0, .3), ground=0)
+             b_ang=(.45, .6, .1, 0), tail=tail_arc(0, .3), ground=0, jaw=.34, lid=.1)
 HALF = pose(LUNGE, g_rot=(0, 0, ROLL * .52), b=(.04, .08, .06), b_ang=(.2, 0, .2, 0), f=(.03, -.18, .1),
             spine_01=(.12, 0, 0), spine_02=(.12, 0, 0), chest=(.15, 0, 0), neck=(.2, 0, 0), head=(.2, 0, 0), ground=1)
 
@@ -222,7 +228,7 @@ def loaf_tail():
 
 LOAF = pose(off=(0, .0, -.12), pelvis=(-.03, 0, 0), spine_01=(.06, 0, 0), spine_02=(0, 0, 0), chest=(-.03, 0, 0),
             neck=(-.06, .3, 0), head=(.04, .55, .1), ear_l=(-.06, 0, 0), ear_r=(-.06, 0, 0),
-            f=(.024, -.128, .026), f_ang=(2.9, 0, .3, -.25), b=(.064, .088, .017), b_ang=(0, -1.05, 1.1, .1), tail=loaf_tail(), seat=1)
+            f=(.024, -.128, .026), f_ang=(2.9, 0, .3, -.25), b=(.064, .088, .017), b_ang=(0, -1.05, 1.1, .1), tail=loaf_tail(), seat=1, lid=.58)
 
 
 def clip_victory(t, T):
@@ -234,16 +240,50 @@ def clip_victory(t, T):
     br = sin(TAU * (t - 1.0) / 1.5) * k
     p['spine_01'] = p['spine_01'] + V(.012 * br, 0, 0)
     p['chest'] = p['chest'] + V(-.02 * br, 0, 0)
+    pisca(p, t, 1.75, .09)
     p['head'] = p['head'] + V(-.05 * bump(t, 2.3, .35), 0, 0)  # empina o queixo e espera os aplausos
     p['ear_l'] = p['ear_l'] + V(0, .2, -.2) * (bump(t, 2.05, .05) + bump(t, 2.2, .05))
     p['off'][0] += .006 * sin(TAU * t / .5) * smooth(.4, .6, t) * (1 - smooth(1.0, 1.3, t))  # ajeita o quadril
     return p
 
 
-ANIM = {'idle': clip_idle, 'run': clip_run, 'jump_start': clip_jump_start, 'jump_air': clip_jump_air,
+def clip_crawl(t, T):
+    """Passagem Estreita: barriga no chão, orelhas coladas, cotovelos acima das costas. Cabe em 22 cm."""
+    a = TAU * t / T
+    p = pose(off=(.005 * sin(a), 0, -.102 + .002 * cos(2 * a)), pelvis=(-.02, .07 * sin(a), .05 * cos(a)), spine_01=(.03, -.06 * sin(a), 0), spine_02=(.03, -.05 * sin(a), 0),
+             chest=(.10, -.03 * sin(a), -.06 * cos(a)), neck=(.70, .04 * sin(a), 0), head=(-.58, .05 * sin(a), 0), ear_l=(-.95, .35, 0), ear_r=(-.95, -.35, 0), lid=.22, lidlow=.2)
+    anda(p, t / T, .095, .022, .66, abre=.75)
+    p['tail'] = sway(tail_arc(-.30, .02), lambda x: .22 * sin(a - 2 * x))
+    return p
+
+
+def clip_pounce(t, T):
+    """Bote Aéreo: recolhe, estica as garras no impacto e volta ao salto."""
+    hit = comuns.eventos('ziluzinha')['pounce']['impact'][0]
+    junta = pose(AIR, off=(0, .012, .026), pelvis=(-.22, 0, 0), spine_01=(.14, 0, 0), spine_02=(.12, 0, 0), neck=(-.02, 0, 0), head=(.02, 0, 0), ear_l=(-.5, 0, 0), ear_r=(-.5, 0, 0),
+                 f=(.040, -.130, .165), f_ang=(.4, -.1, .5, 0), b=(.040, .130, .085), b_ang=(.4, .1, .3, 0), lid=.25, lidlow=.3)
+    crava = pose(AIR, off=(0, -.016, .012), pelvis=(.10, 0, 0), spine_01=(-.05, 0, 0), spine_02=(-.05, 0, 0), chest=(.06, 0, 0), neck=(-.05, 0, 0), head=(-.16, 0, 0),
+                 ear_l=(-.6, 0, 0), ear_r=(-.6, 0, 0), f=(.044, -.238, .118), f_ang=(-.35, -.45, .35, 0), b=(.040, .245, .115), b_ang=(1.1, .9, .1, 0), jaw=.40, lid=.08,
+                 tail=tail_arc(.2, .8))
+    return track([(0, AIR), (hit - .14, junta), (hit, crava), (hit + .06, crava), (T, AIR)])(t)
+
+
+# Sono de pose: o pãozinho desmonta e o queixo pousa nas patas
+SONO = pose(LOAF, off=(0, 0, -.124), chest=(.04, 0, 0), neck=(.46, .22, 0), head=(.10, .30, .16), ear_l=(-.18, .05, 0), ear_r=(-.18, -.05, 0), lid=1, lidlow=.55)
+
+
+def clip_nap(t, T):
+    a = TAU * t / T
+    br = sin(2 * a)
+    p = pose(SONO)
+    p['spine_01'], p['chest'] = p['spine_01'] + V(.050 * br, 0, 0), p['chest'] + V(-.060 * br, 0, 0)
+    p['neck'], p['head'] = p['neck'] + V(.040 * br, 0, 0), p['head'] + V(-.020 * br, 0, .02 * sin(a))
+    p['ear_l'] = p['ear_l'] + V(0, .25, -.2) * (bump(t, 2.6, .05) + .6 * bump(t, 2.75, .05))
+    return p
+
+
+ANIM = comuns.clips(STAND, True) | {'crawl': clip_crawl, 'pounce': clip_pounce, 'nap': clip_nap, 'idle': clip_idle, 'run': clip_run, 'jump_start': clip_jump_start, 'jump_air': clip_jump_air,
         'jump_land': clip_jump_land, 'special_attack': clip_special_attack, 'victory': clip_victory}
 
 if __name__ == '__main__':
-    par = COELHINHO['params']
-    last = par['startup_s'] + (len(COELHINHO['damage_by_hit']) - 1) * par['kick_interval_s']
-    G.run(ANIM, {'special_attack': {'impact': par['startup_s'], 'recover': last}})
+    G.run(ANIM)
