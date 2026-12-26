@@ -1,0 +1,801 @@
+{
+  "schema_version": 1,
+  "events": {
+    "passo_ceramica": {
+      "category": "passos",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/passos/passo_ceramica_1.wav",
+        "res://audio/sfx/passos/passo_ceramica_2.wav",
+        "res://audio/sfx/passos/passo_ceramica_3.wav"
+      ],
+      "duration_s": [
+        0.064,
+        0.061,
+        0.062
+      ],
+      "volume_db": -12,
+      "pitch_scale": [
+        0.92,
+        1.08
+      ],
+      "loop": false
+    },
+    "passo_madeira": {
+      "category": "passos",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/passos/passo_madeira_1.wav",
+        "res://audio/sfx/passos/passo_madeira_2.wav",
+        "res://audio/sfx/passos/passo_madeira_3.wav"
+      ],
+      "duration_s": [
+        0.138,
+        0.137,
+        0.138
+      ],
+      "volume_db": -12,
+      "pitch_scale": [
+        0.92,
+        1.08
+      ],
+      "loop": false
+    },
+    "passo_tapete_sofa": {
+      "category": "passos",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/passos/passo_tapete_sofa_1.wav",
+        "res://audio/sfx/passos/passo_tapete_sofa_2.wav",
+        "res://audio/sfx/passos/passo_tapete_sofa_3.wav"
+      ],
+      "duration_s": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "volume_db": -12,
+      "pitch_scale": [
+        0.9,
+        1.1
+      ],
+      "loop": false
+    },
+    "miado_ziluzinha": {
+      "category": "gatas",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/gatas/miado_ziluzinha.wav"
+      ],
+      "duration_s": [
+        0.334
+      ],
+      "volume_db": -3,
+      "pitch_scale": [
+        0.97,
+        1.05
+      ],
+      "loop": false
+    },
+    "miado_bilili": {
+      "category": "gatas",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/gatas/miado_bilili.wav"
+      ],
+      "duration_s": [
+        0.514
+      ],
+      "volume_db": -3,
+      "pitch_scale": [
+        0.95,
+        1.05
+      ],
+      "loop": false
+    },
+    "ronronar": {
+      "category": "gatas",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/gatas/ronronar.wav"
+      ],
+      "duration_s": [
+        3.0
+      ],
+      "volume_db": -6,
+      "pitch_scale": [
+        0.95,
+        1.05
+      ],
+      "loop": false
+    },
+    "comer_tigela": {
+      "category": "gatas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/gatas/comer_tigela.wav"
+      ],
+      "duration_s": [
+        0.59
+      ],
+      "volume_db": -8,
+      "pitch_scale": [
+        0.94,
+        1.06
+      ],
+      "loop": false
+    },
+    "cavar_areia": {
+      "category": "gatas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/gatas/cavar_areia.wav"
+      ],
+      "duration_s": [
+        1.603
+      ],
+      "volume_db": -8,
+      "pitch_scale": [
+        0.96,
+        1.04
+      ],
+      "loop": false
+    },
+    "zoomies": {
+      "category": "gatas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/gatas/zoomies.wav"
+      ],
+      "duration_s": [
+        0.859
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        1.0,
+        1.0
+      ],
+      "loop": false
+    },
+    "troca_personagem": {
+      "category": "gatas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/gatas/troca_personagem.wav"
+      ],
+      "duration_s": [
+        0.397
+      ],
+      "volume_db": -6,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "loop": false
+    },
+    "pulo": {
+      "category": "movimento",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/movimento/pulo.wav"
+      ],
+      "duration_s": [
+        0.14
+      ],
+      "volume_db": -10,
+      "pitch_scale": [
+        0.94,
+        1.08
+      ],
+      "loop": false
+    },
+    "pouso": {
+      "category": "movimento",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/movimento/pouso.wav"
+      ],
+      "duration_s": [
+        0.14
+      ],
+      "volume_db": -10,
+      "pitch_scale": [
+        0.92,
+        1.08
+      ],
+      "loop": false
+    },
+    "miado_sonico_agudo": {
+      "category": "gatas",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/gatas/miado_sonico_agudo.wav"
+      ],
+      "duration_s": [
+        1.195
+      ],
+      "volume_db": -2,
+      "pitch_scale": [
+        0.98,
+        1.03
+      ],
+      "loop": false
+    },
+    "miado_sonico_grave": {
+      "category": "gatas",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/gatas/miado_sonico_grave.wav"
+      ],
+      "duration_s": [
+        0.912
+      ],
+      "volume_db": -2,
+      "pitch_scale": [
+        0.97,
+        1.03
+      ],
+      "loop": false
+    },
+    "dueto_sonico": {
+      "category": "gatas",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/gatas/dueto_sonico.wav"
+      ],
+      "duration_s": [
+        1.695
+      ],
+      "volume_db": 0,
+      "pitch_scale": [
+        1.0,
+        1.0
+      ],
+      "loop": false
+    },
+    "bote_aereo": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/bote_aereo.wav"
+      ],
+      "duration_s": [
+        0.378
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        0.95,
+        1.06
+      ],
+      "loop": false
+    },
+    "empurrao_pesado": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/empurrao_pesado.wav"
+      ],
+      "duration_s": [
+        0.7
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        0.94,
+        1.06
+      ],
+      "loop": false
+    },
+    "tapa_arremessador": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/tapa_arremessador.wav"
+      ],
+      "duration_s": [
+        0.368
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        0.94,
+        1.08
+      ],
+      "loop": false
+    },
+    "baratona_investida": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_investida.wav"
+      ],
+      "duration_s": [
+        1.9
+      ],
+      "volume_db": -2,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "loop": false
+    },
+    "baratona_pisao": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_pisao.wav"
+      ],
+      "duration_s": [
+        0.8
+      ],
+      "volume_db": -1,
+      "pitch_scale": [
+        0.96,
+        1.03
+      ],
+      "loop": false
+    },
+    "baratona_rasante": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_rasante.wav"
+      ],
+      "duration_s": [
+        1.599
+      ],
+      "volume_db": -3,
+      "pitch_scale": [
+        0.97,
+        1.03
+      ],
+      "loop": false
+    },
+    "baratona_chuva_de_tampinhas": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_chuva_de_tampinhas.wav"
+      ],
+      "duration_s": [
+        1.55
+      ],
+      "volume_db": -3,
+      "pitch_scale": [
+        0.97,
+        1.04
+      ],
+      "loop": false
+    },
+    "baratona_chilique": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_chilique.wav"
+      ],
+      "duration_s": [
+        2.2
+      ],
+      "volume_db": -1,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "loop": false
+    },
+    "baratona_gas_condominial": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_gas_condominial.wav"
+      ],
+      "duration_s": [
+        2.771
+      ],
+      "volume_db": -2,
+      "pitch_scale": [
+        0.98,
+        1.02
+      ],
+      "loop": false
+    },
+    "unhada_arranhao": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/unhada_arranhao.wav"
+      ],
+      "duration_s": [
+        0.183
+      ],
+      "volume_db": -6,
+      "pitch_scale": [
+        0.9,
+        1.12
+      ],
+      "loop": false
+    },
+    "barrigada_sismica": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/barrigada_sismica.wav"
+      ],
+      "duration_s": [
+        1.387
+      ],
+      "volume_db": 0,
+      "pitch_scale": [
+        0.95,
+        1.03
+      ],
+      "loop": false
+    },
+    "coelhinho": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/coelhinho.wav"
+      ],
+      "duration_s": [
+        0.943
+      ],
+      "volume_db": -3,
+      "pitch_scale": [
+        0.96,
+        1.06
+      ],
+      "loop": false
+    },
+    "dano_gata": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/dano_gata.wav"
+      ],
+      "duration_s": [
+        0.26
+      ],
+      "volume_db": -4,
+      "pitch_scale": [
+        0.92,
+        1.1
+      ],
+      "loop": false
+    },
+    "bloqueio_carapaca": {
+      "category": "combate",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/combate/bloqueio_carapaca.wav"
+      ],
+      "duration_s": [
+        0.297
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        0.94,
+        1.06
+      ],
+      "loop": false
+    },
+    "barata_patinhas": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/barata_patinhas.wav"
+      ],
+      "duration_s": [
+        0.4
+      ],
+      "volume_db": -14,
+      "pitch_scale": [
+        0.9,
+        1.15
+      ],
+      "loop": true
+    },
+    "barata_asas": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/barata_asas.wav"
+      ],
+      "duration_s": [
+        0.5
+      ],
+      "volume_db": -12,
+      "pitch_scale": [
+        0.92,
+        1.08
+      ],
+      "loop": true
+    },
+    "barata_nuvem_toxica": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/barata_nuvem_toxica.wav"
+      ],
+      "duration_s": [
+        3.999
+      ],
+      "volume_db": -6,
+      "pitch_scale": [
+        0.95,
+        1.05
+      ],
+      "loop": false
+    },
+    "barata_abate": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/barata_abate.wav"
+      ],
+      "duration_s": [
+        0.236
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        0.88,
+        1.15
+      ],
+      "loop": false
+    },
+    "baratona_rugido": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_rugido.wav"
+      ],
+      "duration_s": [
+        1.5
+      ],
+      "volume_db": -1,
+      "pitch_scale": [
+        0.97,
+        1.03
+      ],
+      "loop": false
+    },
+    "baratona_quebra_estagio": {
+      "category": "baratas",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/baratas/baratona_quebra_estagio.wav"
+      ],
+      "duration_s": [
+        1.449
+      ],
+      "volume_db": -1,
+      "pitch_scale": [
+        1.0,
+        1.0
+      ],
+      "loop": false
+    },
+    "prop_clink": {
+      "category": "objetos",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/objetos/prop_clink.wav"
+      ],
+      "duration_s": [
+        0.598
+      ],
+      "volume_db": -6,
+      "pitch_scale": [
+        0.92,
+        1.1
+      ],
+      "loop": false
+    },
+    "prop_crash": {
+      "category": "objetos",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/objetos/prop_crash.wav"
+      ],
+      "duration_s": [
+        0.625
+      ],
+      "volume_db": -3,
+      "pitch_scale": [
+        0.92,
+        1.08
+      ],
+      "loop": false
+    },
+    "prop_clang": {
+      "category": "objetos",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/objetos/prop_clang.wav"
+      ],
+      "duration_s": [
+        1.099
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        0.93,
+        1.07
+      ],
+      "loop": false
+    },
+    "prop_plastic": {
+      "category": "objetos",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/objetos/prop_plastic.wav"
+      ],
+      "duration_s": [
+        0.237
+      ],
+      "volume_db": -7,
+      "pitch_scale": [
+        0.9,
+        1.12
+      ],
+      "loop": false
+    },
+    "prop_paper": {
+      "category": "objetos",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/objetos/prop_paper.wav"
+      ],
+      "duration_s": [
+        0.192
+      ],
+      "volume_db": -10,
+      "pitch_scale": [
+        0.9,
+        1.12
+      ],
+      "loop": false
+    },
+    "prop_thud": {
+      "category": "objetos",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/objetos/prop_thud.wav"
+      ],
+      "duration_s": [
+        0.448
+      ],
+      "volume_db": -3,
+      "pitch_scale": [
+        0.9,
+        1.08
+      ],
+      "loop": false
+    },
+    "prop_scrape": {
+      "category": "objetos",
+      "bus": "SFX",
+      "files": [
+        "res://audio/sfx/objetos/prop_scrape.wav"
+      ],
+      "duration_s": [
+        0.796
+      ],
+      "volume_db": -8,
+      "pitch_scale": [
+        0.92,
+        1.08
+      ],
+      "loop": false
+    },
+    "ui_clique": {
+      "category": "ui",
+      "bus": "UI",
+      "files": [
+        "res://audio/sfx/ui/ui_clique.wav"
+      ],
+      "duration_s": [
+        0.047
+      ],
+      "volume_db": -8,
+      "pitch_scale": [
+        1.0,
+        1.0
+      ],
+      "loop": false
+    },
+    "dialogo_blip_ziluzinha": {
+      "category": "ui",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/ui/dialogo_blip_ziluzinha.wav"
+      ],
+      "duration_s": [
+        0.07
+      ],
+      "volume_db": -10,
+      "pitch_scale": [
+        0.95,
+        1.08
+      ],
+      "loop": false
+    },
+    "dialogo_blip_bilili": {
+      "category": "ui",
+      "bus": "Voice",
+      "files": [
+        "res://audio/sfx/ui/dialogo_blip_bilili.wav"
+      ],
+      "duration_s": [
+        0.085
+      ],
+      "volume_db": -10,
+      "pitch_scale": [
+        0.92,
+        1.1
+      ],
+      "loop": false
+    },
+    "petisco_coleta": {
+      "category": "ui",
+      "bus": "UI",
+      "files": [
+        "res://audio/sfx/ui/petisco_coleta.wav"
+      ],
+      "duration_s": [
+        0.479
+      ],
+      "volume_db": -5,
+      "pitch_scale": [
+        1.0,
+        1.0
+      ],
+      "loop": false
+    },
+    "fanfarra_petisco_1": {
+      "category": "ui",
+      "bus": "UI",
+      "files": [
+        "res://audio/sfx/ui/fanfarra_petisco_1.wav"
+      ],
+      "duration_s": [
+        0.44
+      ],
+      "volume_db": -4,
+      "pitch_scale": [
+        1.0,
+        1.0
+      ],
+      "loop": false
+    },
+    "fanfarra_petisco_2": {
+      "category": "ui",
+      "bus": "UI",
+      "files": [
+        "res://audio/sfx/ui/fanfarra_petisco_2.wav"
+      ],
+      "duration_s": [
+        1.42
+      ],
+      "volume_db": -4,
+      "pitch_scale": [
+        1.0,
+        1.0
+      ],
+      "loop": false
+    },
+    "fanfarra_petisco_3": {
+      "category": "ui",
+      "bus": "UI",
+      "files": [
+        "res://audio/sfx/ui/fanfarra_petisco_3.wav"
+      ],
+      "duration_s": [
+        1.7
+      ],
+      "volume_db": -4,
+      "pitch_scale": [
+        1.0,
+        1.0
+      ],
+      "loop": false
+    }
+  }
+}
