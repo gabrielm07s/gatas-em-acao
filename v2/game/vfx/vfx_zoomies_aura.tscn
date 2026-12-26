@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/vfx.gd" id="1_wd5wb"]
+[ext_resource type="Shader" path="res://vfx/shaders/anel.gdshader" id="2_gswbc"]
+[ext_resource type="Script" path="res://vfx/peca.gd" id="3_bn2ha"]
+[ext_resource type="Shader" path="res://vfx/shaders/particula.gdshader" id="4_qrsff"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rh2mm"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_gswbc")
+shader_parameter/cor_miolo = Color(1, 0.8, 0.3, 0.3)
+shader_parameter/cor_borda = Color(1, 0.45, 0.75, 0.85)
+shader_parameter/brilho = 1.4
+shader_parameter/espessura = 0.3
+shader_parameter/enche = 0.2
+shader_parameter/tracos = null
+shader_parameter/some = null
+shader_parameter/arco_deg = null
+shader_parameter/de_frente = null
+shader_parameter/progresso = null
+shader_parameter/opacidade = null
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_q18x5"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ymvep"]
+render_priority = 0
+shader = ExtResource("4_qrsff")
+shader_parameter/forma = 0
+shader_parameter/brilho = 1.3
+shader_parameter/de_frente = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_uw1ag"]
+material = SubResource("ShaderMaterial_ymvep")
+size = Vector2(0.17, 0.17)
+
+[sub_resource type="Curve" id="Curve_kjlgk"]
+_data = [Vector2(0, 0.7), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_bfl46"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.45, 0.75, 0.55, 1, 0.75, 0.35, 0.3, 1, 0.8, 0.3, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_12j7s"]
+render_priority = 0
+shader = ExtResource("4_qrsff")
+shader_parameter/forma = 1
+shader_parameter/brilho = 1.05
+shader_parameter/de_frente = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_1yxlw"]
+material = SubResource("ShaderMaterial_12j7s")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="Curve" id="Curve_xd8ad"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_iwapb"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.85, 0.35, 1, 1, 0.85, 0.35, 1, 1, 0.85, 0.35, 0)
+
+[node name="zoomies_aura" type="Node3D" unique_id=342471717]
+script = ExtResource("1_wd5wb")
+duracao = 10.0
+em_loop = true
+saida = 0.5
+
+[node name="patas" type="MeshInstance3D" parent="." unique_id=622769761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("ShaderMaterial_rh2mm")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_q18x5")
+script = ExtResource("3_bn2ha")
+vida = 0.8
+periodo = 0.8
+de = 0.12
+ate = 0.36
+
+[node name="rastro" type="CPUParticles3D" parent="." unique_id=204952742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, -0.05)
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.45
+lifetime_randomness = 0.25
+mesh = SubResource("QuadMesh_uw1ag")
+emission_shape = 3
+emission_box_extents = Vector3(0.09, 0.1, 0.14)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_max = 0.1
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_kjlgk")
+color_ramp = SubResource("Gradient_bfl46")
+metadata/atraso = 0.0
+
+[node name="brilhos" type="CPUParticles3D" parent="." unique_id=1050076649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.5
+lifetime_randomness = 0.25
+mesh = SubResource("QuadMesh_1yxlw")
+emission_shape = 3
+emission_box_extents = Vector3(0.15, 0.15, 0.2)
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.45
+damping_min = 1.5
+damping_max = 1.5
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.7
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_xd8ad")
+color_ramp = SubResource("Gradient_iwapb")
+metadata/atraso = 0.0

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "convencoes": "Frente = +Z. duration_s de efeito em loop é o tempo que o jogo o mantém ligado antes do stop(). Chame configura(config) antes de play().",
+  "effects": {
+    "barrigada": { "scene": "res://vfx/vfx_barrigada.tscn", "duration_s": 0.9, "mode": "one_shot", "origem": "chão, centro do pouso", "dispara": "barrigada_sismica, evento impact" },
+    "arranhao": { "scene": "res://vfx/vfx_arranhao.tscn", "duration_s": 0.34, "mode": "one_shot", "origem": "pés da gata, filha dela", "dispara": "hit_1..hit_3; alterne {\"espelhado\": true}" },
+    "coelhinho": { "scene": "res://vfx/vfx_coelhinho.tscn", "duration_s": 0.98, "mode": "one_shot", "origem": "chão, no alvo agarrado", "dispara": "coelhinho, evento impact" },
+    "bloqueio_carapaca": { "scene": "res://vfx/vfx_bloqueio_carapaca.tscn", "duration_s": 0.45, "mode": "one_shot", "origem": "ponto de contato na carapaça", "dispara": "golpe direto com multiplicador 0" },
+    "zoomies_aura": { "scene": "res://vfx/vfx_zoomies_aura.tscn", "duration_s": 10, "mode": "loop", "origem": "pés da gata, filha dela", "dispara": "início do buff; stop() no fim" },
+    "areia_cavar": { "scene": "res://vfx/vfx_areia_cavar.tscn", "duration_s": 1.9, "mode": "one_shot", "origem": "pés da gata, filha dela", "dispara": "começo de interact_litter; stop() se interromper" },
+    "miado_sonico": { "scene": "res://vfx/vfx_miado_sonico.tscn", "duration_s": 1.1, "mode": "one_shot", "origem": "pés da gata, virado como ela", "dispara": "Miado Sônico agudo (Ziluzinha)" },
+    "miado_sonico_grave": { "scene": "res://vfx/vfx_miado_sonico.tscn", "duration_s": 1.1, "mode": "one_shot", "origem": "pés da gata, virado como ela", "dispara": "Miado Sônico grave (Belinha)", "config": { "raio": 2.5, "arco_deg": 110 } },
+    "dueto_sonico": { "scene": "res://vfx/vfx_miado_sonico.tscn", "duration_s": 1.1, "mode": "one_shot", "origem": "ponto entre as duas gatas", "dispara": "Dueto Sônico", "config": { "raio": 5, "arco_deg": 360 } },
+    "faro_bigodes": { "scene": "res://vfx/vfx_faro_bigodes.tscn", "duration_s": 4.5, "mode": "one_shot", "origem": "pés da gata, sem herdar a rotação dela", "dispara": "miado curto; configura({\"direcao\": alvo - gata})" },
+    "nuvem_toxica": { "scene": "res://vfx/vfx_nuvem_toxica.tscn", "duration_s": 4, "mode": "one_shot", "origem": "chão, centro da nuvem", "dispara": "raio 1,4 m por padrão; {\"raio\": 0.5} no respingo, 0.6 no envenenamento; stop() no Dueto" },
+    "barata_abate": { "scene": "res://vfx/vfx_barata_abate.tscn", "duration_s": 0.7, "mode": "one_shot", "origem": "chão, na barata", "dispara": "morte de barata" },
+    "baratona_quebra_estagio": { "scene": "res://vfx/vfx_baratona_quebra_estagio.tscn", "duration_s": 1.7, "mode": "one_shot", "origem": "chão, no centro da Dona Baratona", "dispara": "troca de estágio e derrota" },
+    "petisco_coleta": { "scene": "res://vfx/vfx_petisco_coleta.tscn", "duration_s": 0.8, "mode": "one_shot", "origem": "base do item", "dispara": "pegar petisquinho" },
+    "petisco_dourado": { "scene": "res://vfx/vfx_petisco_coleta.tscn", "duration_s": 0.8, "mode": "one_shot", "origem": "base do item", "dispara": "pegar o Petisco Dourado", "config": { "dourado": true } }
+  }
+}
