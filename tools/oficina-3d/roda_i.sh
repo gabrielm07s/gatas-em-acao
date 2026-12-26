@@ -1,0 +1,2 @@
+(node barata.mjs comum & node barata.mjs voadora & node itens.mjs areia & node itens.mjs tigela & node itens.mjs petiscos & wait)
+(node glb.mjs saida/barata_comum glb/barata.glb Barata barata; node glb.mjs saida/barata_voadora glb/barata_voadora.glb BarataVoadora barata; node glb.mjs saida/areia glb/caixa_de_areia.glb CaixaDeAreia areia; node glb.mjs saida/tigela glb/tigela_de_racao.glb TigelaDeRacao tigela; node glb.mjs saida/petiscos glb/petiscos.glb Petiscos petiscos) | cut -c1-110
