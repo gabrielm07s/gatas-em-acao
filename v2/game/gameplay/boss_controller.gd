@@ -1,5 +1,7 @@
 extends "res://gameplay/enemy_actor.gd"
 
+signal acted(event: Dictionary)
+
 const HUD := preload("res://ui/boss/boss_hud.tscn")
 var machine := BossStateMachine.new()
 var bar
@@ -12,6 +14,7 @@ var speed := 0.0
 var action_time := 0.0
 var rush := 0.0
 var charging := false
+var stance := "" ## defense state, also known by a co-op guest
 
 
 func start(host, db: SpecDatabase, config: Dictionary) -> void:
@@ -35,8 +38,9 @@ func start(host, db: SpecDatabase, config: Dictionary) -> void:
 	stage.hud.modo_chefao(true)
 	stage.get_node("Overlay").move_child(stage.dialogue.box, -1)
 	machine.setup(db, sheet.id)
-	machine.boss_event.connect(_event)
-	machine.start()
+	if not combat.guest:
+		machine.boss_event.connect(_event)
+		machine.start()
 
 
 func present() -> void:
@@ -91,21 +95,29 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel") or (event is InputEventScreenTouch and event.pressed):
 		get_viewport().set_input_as_handled()
 		if pan.is_running():
-			pan.kill()
-			_conversation()
+			combat.stage.dialogue.skip_intro()
+
+
+func hurry() -> void:
+	if presenting:
+		pan.kill()
+		_conversation()
 
 
 func finish_intro() -> void:
-	intro.queue_free()
+	if intro:
+		intro.queue_free()
 	combat.stage.rig.camera.make_current()
 	bar.mostra_barra()
-	machine.finish_intro()
+	if not combat.guest:
+		machine.finish_intro()
 
 
 func accept(result: Dictionary) -> void:
 	if machine.apply_result(result) and machine.get_phase() == "combat":
 		for key in result.hits:
 			bar.define_golpes(key, result.hits[key])
+		acted.emit({"type": "hits", "hits": result.hits})
 
 
 func _event(event: Dictionary) -> void:
@@ -113,6 +125,7 @@ func _event(event: Dictionary) -> void:
 	match event.type:
 		"stage_started":
 			speed = event.speed_mps
+			stance = event.state
 			parts(event.state, event.stage)
 			bar.define_defesa(event.state)
 			if event.dialogue:
@@ -120,11 +133,12 @@ func _event(event: Dictionary) -> void:
 		"damaged":
 			bar.define_vida(event.hp_total)
 		"state_changed":
+			stance = event.to
 			parts(event.to, event.stage)
 			bar.define_defesa(event.to)
 		"window_opened":
 			_clear_attack()
-			play("fall" if machine.get_state() == "caida" else "flipped")
+			play("fall" if stance == "caida" else "flipped")
 		"window_closed":
 			play("idle")
 		"stage_broken", "defeated":
@@ -147,7 +161,8 @@ func _event(event: Dictionary) -> void:
 					combat.add_child(shell)
 					shell.position = position
 		"attack_telegraph":
-			aim = stage.active.position
+			aim = event.get("aim", combat.quarry(position).position)
+			event.aim = aim
 			var dir: Vector3 = aim - position
 			rotation.y = atan2(dir.x, dir.z)
 			action_time = event.telegraph_s
@@ -157,9 +172,15 @@ func _event(event: Dictionary) -> void:
 			_attack(event)
 		"summon":
 			play("summon")
+			if combat.guest:
+				return
 			var alive: int = combat.enemies.filter(func(e): return e.sheet.id == event.enemy_id).size()
 			for i in mini(event.count, event.max_alive - alive):
 				combat.spawn(event.enemy_id, position + Vector3.RIGHT.rotated(Vector3.UP, i * 2.1))
+		"hits":
+			for key in event.hits:
+				bar.define_golpes(key, event.hits[key])
+	acted.emit(event)
 
 
 func _clear_attack() -> void:
@@ -217,7 +238,7 @@ func advance(dt: float) -> void:
 	rush -= dt
 	var flying := machine.get_state() == "voando"
 	var exposed := machine.get_state() in ["rachada", "caida", "sem_folego"]
-	var direction: Vector3 = combat.stage.active.position - position
+	var direction: Vector3 = combat.quarry(position).position - position
 	velocity = Vector3.ZERO
 	if not exposed and action_time <= 0:
 		if rush > 0:
@@ -263,4 +284,5 @@ func _cap(point: Vector3) -> void:
 	visual.mesh = mesh
 	item.add_child(visual)
 	combat.stage.get_node("House/objetos").add_child(item)
+	combat.stage.world.track(item)
 	item.get_tree().create_timer(25, false).timeout.connect(item.queue_free)

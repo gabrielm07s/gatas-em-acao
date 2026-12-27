@@ -2,9 +2,13 @@ extends Node3D
 
 signal sound_played(event: String)
 
+const PERSONAL := ["zoomies_aura", "faro_bigodes"] ## each device draws these from the cat's state
+
 var sounds: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/sfx_manifest.json")).events
 var effects: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://vfx/vfx_manifest.json")).effects
 var _assets := {}
+var outbox = null ## co-op host: what the other device still has to play. null when there is none
+var actor ## cat whose own device already plays this, so it is not relayed
 
 
 func _asset(path: String) -> Resource:
@@ -31,6 +35,8 @@ func sound(event: String, at: Vector3) -> void:
 	player.finished.connect(player.queue_free)
 	player.play()
 	sound_played.emit(event)
+	if outbox != null and actor == null:
+		outbox.append([event, at])
 
 
 func effect(event: String, cat: Node3D, attached := false, options := {}) -> Node3D:
@@ -45,4 +51,6 @@ func effect(event: String, cat: Node3D, attached := false, options := {}) -> Nod
 		fx.global_transform = cat.global_transform
 	fx.configura(entry.get("config", options))
 	fx.play()
+	if outbox != null and actor == null and event not in PERSONAL:
+		outbox.append([event, fx, cat, attached, options])
 	return fx

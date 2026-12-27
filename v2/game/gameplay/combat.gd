@@ -20,11 +20,14 @@ var scent := 0.0
 var _ping := 0.0
 var _last_meow := {}
 var _pounce := {}
+var guest := false
+var _serial := 0
 
 
 func setup(host, db: SpecDatabase) -> void:
 	stage = host
 	fx = host.fx
+	guest = host.guest
 	data = db.get_enemy_data()
 	resolver.setup(db)
 	for cat in [stage.active, stage.partner]:
@@ -53,6 +56,8 @@ func spawn(id: String, pos: Vector3):
 	var actor = Enemy.instantiate()
 	add_child(actor)
 	actor.setup(self, Kit.por_id(data.enemies, id), pos + Vector3.UP * 0.01)
+	actor.net_id = _serial
+	_serial += 1
 	enemies.append(actor)
 	return actor
 
@@ -68,6 +73,19 @@ func visible_to(a, b) -> bool:
 	var up := Vector3.UP * 0.14
 	var ray := PhysicsRayQueryParameters3D.create(a.global_position + up, b.global_position + up, 1)
 	return stage.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func other(cat):
+	return stage.partner if cat == stage.active else stage.active
+
+
+## The cat an enemy goes after: always one played by a person.
+func quarry(from: Vector3):
+	if not stage.remote or stage.partner.down > 0:
+		return stage.active
+	if stage.active.down > 0:
+		return stage.partner
+	return stage.active if from.distance_squared_to(stage.active.position) <= from.distance_squared_to(stage.partner.position) else stage.partner
 
 
 func nearest(cat, reach: float):
@@ -96,16 +114,21 @@ func _cast(cat, key: String) -> void:
 
 
 func _impact(cat, key: String, beat: String) -> void:
+	fx.actor = null
 	if stage.finished or beat == "recover":
 		return
 	var ability: Dictionary = stage.spec.abilities[key]
 	var params: Dictionary = ability.params
 	if key == "miado":
+		if stage.remote and cat == stage.partner:
+			return # The Faro belongs to whoever meowed: the other device draws it.
 		if boss:
 			fx.effect("faro_bigodes", cat, false, {"direcao": boss.position - cat.position})
 		scent = stage.spec.status_effects.faro_de_bigodes.duration_s
 		_ping = 0
 		return
+	if guest:
+		return # Damage waits for the host.
 	if not ability.damage_type or ability.damage_type == "prop_impact":
 		return # Damage is applied when the launched body reaches the enemy.
 	var attack := key
@@ -114,13 +137,13 @@ func _impact(cat, key: String, beat: String) -> void:
 	var arc: float = params.get("arc_deg", 360)
 	if ability.damage_type == "sonic":
 		var duet: Dictionary = stage.spec.status_effects.dueto_sonico
-		var other = stage.partner if cat == stage.active else stage.active
-		if stage.elapsed - _last_meow.get(other, -10.0) <= duet.window_s:
+		var friend = other(cat)
+		if stage.elapsed - _last_meow.get(friend, -10.0) <= duet.window_s:
 			attack = "dueto_sonico"
 			_last_meow.clear()
 			reach = duet.radius_m
 			arc = 360
-			origin = cat.position.lerp(other.position, 0.5)
+			origin = cat.position.lerp(friend.position, 0.5)
 			fx.sound(attack, origin)
 			fx.effect(attack, cat).global_position = origin
 			for gas in clouds.duplicate():
@@ -130,8 +153,8 @@ func _impact(cat, key: String, beat: String) -> void:
 					clouds.erase(gas)
 		else:
 			_last_meow[cat] = stage.elapsed
-			if cat == stage.active:
-				other.perform(other.ability_for("meow_hold"))
+			if cat == stage.active and not stage.remote:
+				friend.perform(friend.ability_for("meow_hold"))
 	var candidates := targets()
 	if key == "bote_aereo":
 		var prey = _pounce.get(cat)
@@ -192,6 +215,7 @@ func resolve(enemy, hit: Dictionary, cat) -> Dictionary:
 
 
 func _launch(cat, body: RigidBody3D) -> void:
+	fx.actor = null
 	var material: Dictionary = stage.world.props[body.get_meta("prop_type")]
 	shots[body] = {"cat":cat, "last":body.position, "left":3.0, "hit":[]}
 	for enemy in enemies:
@@ -234,6 +258,8 @@ func killed(enemy) -> void:
 
 
 func cloud(pos: Vector3, radius: float, seconds: float, dps := 4.0) -> void:
+	if guest:
+		return
 	var gas = fx.effect("nuvem_toxica", stage.active, false, {"raio":radius})
 	gas.global_position = pos
 	clouds.append({"pos":pos, "radius":radius, "left":seconds, "tick":1.0, "fx":gas, "dps":dps})
@@ -241,9 +267,9 @@ func cloud(pos: Vector3, radius: float, seconds: float, dps := 4.0) -> void:
 
 
 func hurt(cat, amount: float) -> void:
-	if stage.locked or cat.down > 0 or protection[cat] > 0:
+	if guest or stage.locked or cat.down > 0 or protection[cat] > 0:
 		return
-	if cat == stage.active:
+	if cat == stage.active or stage.remote:
 		damage += minf(amount, cat.hp)
 	else:
 		amount *= stage.spec.partner_ai.damage_taken_multiplier
@@ -259,7 +285,7 @@ func hurt(cat, amount: float) -> void:
 	stage.dialogue.bark("gata_desmaiou")
 	if stage.active.down and stage.partner.down:
 		stage.retry.emit()
-	elif cat == stage.active:
+	elif cat == stage.active and not stage.remote:
 		stage.swap_left = 0
 		stage.swap()
 
@@ -271,12 +297,12 @@ func update(dt: float) -> void:
 		if cat.down > 0:
 			cat.down = maxf(0, cat.down - dt)
 			if cat.down == 0:
-				cat.position = player.position
+				cat.position = other(cat).position
 				cat.hp = cat.stats.hp * stage.spec.world.knockout.respawn_hp_ratio
 				cat.reset_physics_interpolation()
 	var limit: int = data.rules.max_simultaneous_attackers_low_hp if player.hp <= data.rules.low_hp_threshold else data.rules.max_simultaneous_attackers
 	for enemy in enemies.duplicate():
-		enemy.tick(dt, player, limit > 0)
+		enemy.tick(dt, quarry(enemy.position), limit > 0)
 		if enemy.windup > 0:
 			limit -= 1
 	_projectiles(dt)
@@ -293,6 +319,12 @@ func update(dt: float) -> void:
 	if boss:
 		boss.advance(dt)
 	else:
+		_scent(dt)
+
+
+## Co-op guest: only its own Faro runs here.
+func mirror(dt: float) -> void:
+	if not boss:
 		_scent(dt)
 
 

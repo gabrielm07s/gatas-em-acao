@@ -1,10 +1,9 @@
 #include "boss_state_machine.hpp"
 #include "combat_resolver.hpp"
+#include "lan_sync_manager.hpp"
 #include "progress_manager.hpp"
 #include "spec_database.hpp"
 
-// Included so the Stage D contracts are compiled on every platform.
-#include "stage_d/lan_sync_manager.hpp"
 #include "partner_ai.hpp"
 #include "pet_controller.hpp"
 
@@ -22,6 +21,7 @@ static void initialize_gatas_core(ModuleInitializationLevel p_level) {
 		GDREGISTER_CLASS(gatas_core::ProgressManager);
 		GDREGISTER_CLASS(gatas_core::d1::PetController);
 		GDREGISTER_CLASS(gatas_core::d1::PartnerAI);
+		GDREGISTER_CLASS(gatas_core::d3::LanSyncManager);
 	}
 }
 
