@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+var polish := preload("res://gameplay/actor_feedback.gd").new()
 var sheet: Dictionary
 var target: Dictionary
 var spawn: Vector3
@@ -53,6 +54,7 @@ func load_model() -> void:
 		file = file.replace(".glb", "_mobile.glb")
 	model = load("res://enemies/" + file).instantiate()
 	add_child(model)
+	polish.setup(self, model, 0.28 if sheet.has("speed_mps") else 1.1)
 	anim = model.find_children("*", "AnimationPlayer", true, false).front()
 	for clip in sheet.animation_clips:
 		if clip in ["idle", "run", "walk", "fly", "flipped", "stunned", "held"]:
@@ -61,6 +63,7 @@ func load_model() -> void:
 
 
 func play(clip: String) -> void:
+	anim.speed_scale = 1.0
 	if anim.current_animation != clip:
 		anim.play(clip, 0.06)
 
@@ -103,6 +106,8 @@ func accept(result: Dictionary) -> void:
 	if result.morreu:
 		fade()
 		combat.killed(self)
+	elif result.estado_novo == result.estado_anterior and result.duracao_estado_s > 0:
+		state_left = result.duracao_estado_s
 	elif result.estado_novo != result.estado_anterior:
 		_set_state(result.estado_novo, result.duracao_estado_s)
 		if result.carapaca_quebrou:
@@ -112,9 +117,13 @@ func accept(result: Dictionary) -> void:
 
 ## Co-op guest: draws what the host simulated.
 func mirror(pose: Transform3D, clip: String) -> void:
-	var moving := global_position.distance_squared_to(pose.origin) > 0.000004
+	var travel := (pose.origin - global_position).slide(Vector3.UP).length()
+	var moving := travel > 0.002
 	global_transform = pose
 	play(clip)
+	if clip in ["walk", "run"]:
+		var base: float = sheet.speed_mps.patrol if clip == "walk" else sheet.speed_mps.chase
+		anim.speed_scale = clampf(travel / maxf(0.001, get_physics_process_delta_time() * base), 0.7, 2.2)
 	_sound(target.state == "voando", moving or target.state == "voando")
 
 
@@ -194,6 +203,13 @@ func tick(dt: float, cat, can_attack: bool) -> void:
 	if captor:
 		_follow_paws()
 		return
+	if polish.pause_left > 0:
+		var pause := minf(polish.pause_left, dt)
+		polish.pause_left -= pause
+		dt -= pause
+		if dt <= 0:
+			anim.speed_scale = 0
+			return
 	if state_left > 0:
 		state_left -= dt
 		if state_left <= 0:
@@ -268,3 +284,6 @@ func tick(dt: float, cat, can_attack: bool) -> void:
 	if rate > 0:
 		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 1 - exp(-12 * dt))
 	move_and_slide()
+	if anim.current_animation in ["walk", "run"]:
+		var base_clip_speed: float = speed.patrol if anim.current_animation == "walk" else speed.chase
+		anim.speed_scale = clampf(get_real_velocity().slide(Vector3.UP).length() / maxf(0.1, base_clip_speed), 0.7, 2.2)

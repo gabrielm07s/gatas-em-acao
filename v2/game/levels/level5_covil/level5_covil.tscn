@@ -974,6 +974,7 @@ shape = SubResource("BoxShape3D_7p7a4")
 [node name="perigos" type="Node3D" parent="." unique_id=877647301]
 
 [node name="poca_de_esgoto" type="Area3D" parent="perigos" unique_id=314193687]
+collision_mask = 2
 metadata/id = "poca_de_esgoto"
 metadata/damage = 4.0
 metadata/lentidao = 0.4
@@ -1120,6 +1121,7 @@ transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 1.05, 0, 7.2)
 [node name="comodos" type="Node3D" parent="." unique_id=1260377463]
 
 [node name="tunel_do_ralo" type="Area3D" parent="comodos" unique_id=692218722]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Túnel do ralo"
 
@@ -1128,6 +1130,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.95, 6)
 shape = SubResource("BoxShape3D_myo8y")
 
 [node name="salao_do_trono" type="Area3D" parent="comodos" unique_id=1828433988]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Salão do trono"
 
@@ -1420,11 +1423,11 @@ metadata/fov = 48.0
 metadata/alvo = Vector3(6.4, 0.26, 5.95)
 
 [node name="vitoria_camera" type="Marker3D" parent="marcadores/cutscene" unique_id=1864132577]
-transform = Transform3D(0.9158692, -0.08185758, 0.39304316, 0, 0.97899354, 0.20389119, -0.40147677, -0.18673766, 0.89663, 12.7, 2.05, 5.55)
+transform = Transform3D(0.936329, -0.088487, 0.339791, 0, 0.967724, 0.252011, -0.351123, -0.235966, 0.906108, 12.9, 2.35, 6.7)
 gizmo_extents = 0.15
 metadata/shot = "vitoria"
 metadata/fov = 50.0
-metadata/alvo = Vector3(11.1, 1.22, 1.9)
+metadata/alvo = Vector3(11.1, 1.015, 1.9)
 
 [node name="lightmap" type="LightmapGI" parent="." unique_id=1805959801]
 bounces = 4

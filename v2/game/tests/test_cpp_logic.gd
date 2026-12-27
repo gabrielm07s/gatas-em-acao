@@ -180,6 +180,8 @@ func _toxica() -> void:
 	var sonic := _resolve("miado_sonico", "barata_toxica")
 	_check(sonic.estado_novo == "murcha" and _near(sonic.duracao_estado_s, 5.0), "sonic withers")
 	_check(_near(_resolve("dueto_sonico", "barata_toxica").duracao_estado_s, 10.0), "duet doubles the effect")
+	_check(_near(_resolve("dueto_sonico", "barata_toxica", "murcha").duracao_estado_s, 10.0), "duet renews wither")
+	_check(_near(_resolve("dueto_sonico", "barata_entocada", "exposta").duracao_estado_s, 8.0), "duet renews exposure")
 	_check(not _resolve("coelhinho", "barata_toxica", "murcha").repelido_por_toxina, "withered is safe to touch")
 
 

@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "language": "pt-BR",
+  "line_key": "Chave de tradução e de voz: <id do bloco>.<índice da linha>, começando em 0.",
+  "speakers": [
+    { "id": "ziluzinha", "name": "Ziluzinha", "portrait_set": "retrato_ziluzinha", "side": "esquerda" },
+    { "id": "bilili", "name": "Belinha", "portrait_set": "retrato_bilili", "side": "direita" },
+    { "id": "dona_baratona", "name": "Dona Baratona", "portrait_set": "retrato_dona_baratona", "side": "direita" }
+  ],
+  "emotions": ["neutra", "pose", "brava", "ofendida", "sono", "animada", "provocando", "curiosa", "assustada", "orgulhosa"],
+  "rules": {
+    "max_chars_per_line": 110,
+    "advance": "Toque ou botão de pulo avança. Segurar por 1 s pula a cena.",
+    "barks": "Falas curtas sem travar o controle. No máximo uma na tela, sem repetir a última do mesmo grupo.",
+    "coop": "O host escolhe a fala e envia o id. Qualquer jogador avança. Pular exige os dois ou 5 s de espera."
+  },
+  "scenes": {
+    "fase1_abertura": {
+      "trigger": "inicio_da_fase",
+      "lines": [
+        { "speaker": "ziluzinha", "emotion": "ofendida", "text": "Parem tudo. Tem uma barata no MEU tapete." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Seu? Você só deita nele pra reclamar da vida." },
+        { "speaker": "ziluzinha", "emotion": "pose", "text": "Eu não reclamo. Eu supervisiono. Deitada." },
+        { "speaker": "bilili", "emotion": "curiosa", "text": "Olha, ela mexe a anteninha! Posso cutucar? Vou cutucar." },
+        { "speaker": "ziluzinha", "emotion": "brava", "text": "Belinha, não se atreva a cutu..." },
+        { "speaker": "bilili", "emotion": "animada", "text": "Cutuquei! Saíram mais catorze." },
+        { "speaker": "ziluzinha", "emotion": "sono", "text": "E eu que ia começar a sesta mais cedo hoje." }
+      ]
+    },
+    "fase1_porta_banheiro": {
+      "trigger": "puzzle_visto:porta_do_banheiro",
+      "lines": [
+        { "speaker": "bilili", "emotion": "curiosa", "text": "Emperrou. O que será que tem aí dentro? Areia? Barata? Barata na areia?" },
+        { "speaker": "ziluzinha", "emotion": "pose", "text": "Eu passo por baixo. Alguém aqui manteve a cintura." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "E alguém aqui abre a porta de verdade. Vai, cintura." }
+      ]
+    },
+    "fase1_encerramento": {
+      "trigger": "fase_concluida",
+      "lines": [
+        { "speaker": "ziluzinha", "emotion": "orgulhosa", "text": "Acabou. Podem aplaudir. Aceito sentados mesmo." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Você passou meia fase fazendo pose no encosto do sofá." },
+        { "speaker": "ziluzinha", "emotion": "pose", "text": "Aquilo era estratégia. E o sol estava ótimo." },
+        { "speaker": "bilili", "emotion": "curiosa", "text": "Uai, tem rastro de patinha indo pra casa da vó." },
+        { "speaker": "ziluzinha", "emotion": "assustada", "text": "Ai, não. A vó aperta a minha bochecha." }
+      ]
+    },
+    "fase2_abertura": {
+      "trigger": "inicio_da_fase",
+      "lines": [
+        { "speaker": "bilili", "emotion": "animada", "text": "Cheiro de pão de queijo! Cheiro de doce! Cheiro de... casca?" },
+        { "speaker": "ziluzinha", "emotion": "ofendida", "text": "Barata de armadura. Na casa dos outros. Que falta de modos." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Eu quebro a casca e você faz carinho com o pé." },
+        { "speaker": "ziluzinha", "emotion": "brava", "text": "É chute, Belinha. Chama-se chute." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Carinho forte, então." }
+      ]
+    },
+    "fase2_doce_da_vo": {
+      "trigger": "puzzle_visto:doce_da_vo",
+      "lines": [
+        { "speaker": "bilili", "emotion": "curiosa", "text": "A chave da despensa está dentro do pote de doce. Quem guarda chave no doce?" },
+        { "speaker": "ziluzinha", "emotion": "neutra", "text": "Quem conhece você." },
+        { "speaker": "bilili", "emotion": "orgulhosa", "text": "Justo. Sobe lá e derruba, que de lamber cuido eu." }
+      ]
+    },
+    "fase2_encerramento": {
+      "trigger": "fase_concluida",
+      "lines": [
+        { "speaker": "bilili", "emotion": "animada", "text": "Despensa salva! A vó vai encher a gente de comida." },
+        { "speaker": "ziluzinha", "emotion": "ofendida", "text": "A mim. Você já comeu três broas, que eu vi." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Foram cinco. Nas outras duas você estava de olho fechado." },
+        { "speaker": "ziluzinha", "emotion": "pose", "text": "Eu estava descansando a beleza." },
+        { "speaker": "bilili", "emotion": "curiosa", "text": "Olha pra onde elas foram: apartamento com robô. ROBÔ, Zilu!" }
+      ]
+    },
+    "fase3_abertura": {
+      "trigger": "inicio_da_fase",
+      "lines": [
+        { "speaker": "ziluzinha", "emotion": "pose", "text": "Finalmente um lugar à minha altura. Luz indireta. Estante suspensa. Silêncio." },
+        { "speaker": "bilili", "emotion": "animada", "text": "TEM UM DISCO QUE ANDA SOZINHO!" },
+        { "speaker": "ziluzinha", "emotion": "brava", "text": "Você não vai montar em eletrodoméstico." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Vou montar duas vezes. Uma por mim, outra por você." },
+        { "speaker": "ziluzinha", "emotion": "assustada", "text": "E aquela verde, inchada? Eu não abraço aquilo. Eu tenho pelagem." },
+        { "speaker": "bilili", "emotion": "curiosa", "text": "Joga uma caneca nela. Caneca resolve quase tudo." }
+      ]
+    },
+    "fase3_robo_aspirador": {
+      "trigger": "puzzle_visto:desligar_o_robo",
+      "lines": [
+        { "speaker": "ziluzinha", "emotion": "ofendida", "text": "Ele estacionou na frente da porta. Tirem esse disco daqui." },
+        { "speaker": "bilili", "emotion": "animada", "text": "Eu caio de barriga nele e você aperta o botão. Seis segundos!" },
+        { "speaker": "ziluzinha", "emotion": "pose", "text": "Seis? Em três eu aperto e ainda faço pose." }
+      ]
+    },
+    "fase3_encerramento": {
+      "trigger": "fase_concluida",
+      "lines": [
+        { "speaker": "bilili", "emotion": "animada", "text": "Dei nome pra ele. Agora é o Roberto." },
+        { "speaker": "ziluzinha", "emotion": "ofendida", "text": "Você batizou um aspirador e até hoje erra o meu nome completo." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Seu nome completo é Zilu Chatinha da Silva." },
+        { "speaker": "ziluzinha", "emotion": "brava", "text": "Próxima casa. Agora. E sem o Roberto." },
+        { "speaker": "bilili", "emotion": "sono", "text": "Tchau, Roberto... ele era tão quentinho..." }
+      ]
+    },
+    "fase4_abertura": {
+      "trigger": "inicio_da_fase",
+      "lines": [
+        { "speaker": "ziluzinha", "emotion": "pose", "text": "Está escuro, e eu sou preta. Se eu sumir, chorem bonito." },
+        { "speaker": "bilili", "emotion": "neutra", "text": "Zilu, a gente enxerga no escuro. A gente é gato." },
+        { "speaker": "ziluzinha", "emotion": "ofendida", "text": "Me deixa ter o meu momento." },
+        { "speaker": "bilili", "emotion": "curiosa", "text": "Ouviu? Rangeu lá em cima. E lá embaixo! Vamos nos dois ao mesmo tempo!" },
+        { "speaker": "ziluzinha", "emotion": "assustada", "text": "Um de cada vez. E você na frente, que faz mais barulho." }
+      ]
+    },
+    "fase4_apagao": {
+      "trigger": "puzzle_visto:quadro_de_luz",
+      "lines": [
+        { "speaker": "bilili", "emotion": "curiosa", "text": "Eu seguro a alavanca e você mexe no fio?" },
+        { "speaker": "ziluzinha", "emotion": "assustada", "text": "Por que a parte do choque é minha?" },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Porque seu pelo já vive arrepiado. Ninguém vai notar." }
+      ]
+    },
+    "fase4_monta_cargas": {
+      "trigger": "puzzle_visto:monta_cargas",
+      "lines": [
+        { "speaker": "ziluzinha", "emotion": "orgulhosa", "text": "Um elevador particular. Eu sabia que esta casa tinha classe." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "É de carga, Zilu. Está escrito: carga." },
+        { "speaker": "ziluzinha", "emotion": "brava", "text": "Empurra o barril e guarda a leitura para você." }
+      ]
+    },
+    "fase4_encerramento": {
+      "trigger": "fase_concluida",
+      "lines": [
+        { "speaker": "bilili", "emotion": "animada", "text": "Você pulou na minha frente quando aquela voou! Você me salvou!" },
+        { "speaker": "ziluzinha", "emotion": "ofendida", "text": "Eu tropecei. Na sua direção. Com elegância." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Tá bom, heroína." },
+        { "speaker": "ziluzinha", "emotion": "brava", "text": "Repete isso e eu volto para o sótão sozinha." },
+        { "speaker": "bilili", "emotion": "curiosa", "text": "Zilu... o ralo do porão está cantando." }
+      ]
+    },
+    "fase5_abertura": {
+      "trigger": "inicio_da_fase",
+      "lines": [
+        { "speaker": "ziluzinha", "emotion": "ofendida", "text": "Esgoto. Eu, num esgoto. Isto vai para as minhas memórias." },
+        { "speaker": "bilili", "emotion": "animada", "text": "Tem um trono! De lata! Quem senta num trono de lata?" },
+        { "speaker": "ziluzinha", "emotion": "pose", "text": "Alguém com autoestima e zero gosto. Vamos resolver." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Vamos? Você disse VAMOS. Anotei." }
+      ]
+    },
+    "chefao_estagio_2": {
+      "trigger": "chefao_estagio:2",
+      "lines": [
+        { "speaker": "dona_baratona", "emotion": "brava", "text": "Quebraram a minha carapaça de festa! Agora eu vou descer do salto. Subindo!" },
+        { "speaker": "bilili", "emotion": "curiosa", "text": "Ela voa?! Ninguém avisou que ela voa!" },
+        { "speaker": "ziluzinha", "emotion": "pose", "text": "Eu também. Observe e aprenda." }
+      ]
+    },
+    "chefao_estagio_3": {
+      "trigger": "chefao_estagio:3",
+      "lines": [
+        { "speaker": "dona_baratona", "emotion": "ofendida", "text": "Chega! Vou soltar tudo o que eu guardei desde a última assembleia!" },
+        { "speaker": "ziluzinha", "emotion": "assustada", "text": "Isso é gás? Belinha, me diz que isso é gás dela." },
+        { "speaker": "bilili", "emotion": "animada", "text": "Mia comigo! Bem alto! Finge que acabou a ração!" }
+      ]
+    },
+    "chefao_derrota": {
+      "trigger": "chefao_derrotado",
+      "lines": [
+        { "speaker": "dona_baratona", "emotion": "ofendida", "text": "Isto não fica assim. Eu vou registrar na ata!" },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Registra que foi de barrigada." },
+        { "speaker": "ziluzinha", "emotion": "brava", "text": "Registra que foi de COELHINHO. Com letra bonita." }
+      ]
+    },
+    "fase5_encerramento": {
+      "trigger": "fase_concluida",
+      "lines": [
+        { "speaker": "bilili", "emotion": "animada", "text": "A gente venceu! A gente é uma dupla!" },
+        { "speaker": "ziluzinha", "emotion": "pose", "text": "Somos uma solista e um acompanhamento barulhento." },
+        { "speaker": "bilili", "emotion": "provocando", "text": "Você gritou \"larga a minha Belinha\" no terceiro estágio." },
+        { "speaker": "ziluzinha", "emotion": "ofendida", "text": "Era o eco do esgoto. Distorce tudo." },
+        { "speaker": "bilili", "emotion": "sono", "text": "Aham. Posso dormir encostada em você?" },
+        { "speaker": "ziluzinha", "emotion": "sono", "text": "Cinco minutos. E se contar para alguém, eu nego." }
+      ]
+    }
+  },
+  "cutscenes": {
+    "chefao_apresentacao": {
+      "trigger": "entrar_no_salao_do_trono",
+      "locks_control": true,
+      "skippable": true,
+      "on_end": "mostrar_barra_do_chefao",
+      "steps": [
+        { "type": "camera", "shot": "plano_geral", "target": "salao_do_trono", "duration_s": 2.0, "note": "A porta de grade cai atrás das gatas. Só o trono está iluminado." },
+        { "type": "sfx", "id": "salto_alto_ecoando", "duration_s": 1.2 },
+        { "type": "camera", "shot": "travelling_baixo", "target": "dona_baratona", "duration_s": 2.4, "note": "Sobe das patas até a coroa de tampinha, em contra-luz." },
+        { "type": "dialogue", "speaker": "dona_baratona", "emotion": "ofendida", "text": "Quem deixou entrar GATO no meu condomínio?" },
+        { "type": "camera", "shot": "zoom_seco", "target": "dona_baratona", "duration_s": 0.4 },
+        { "type": "banner", "title": "DONA BARATONA", "subtitle": "A Rainha do Ralo", "duration_s": 2.2 },
+        { "type": "camera", "shot": "plano_dupla", "target": "gatas", "duration_s": 0.6 },
+        { "type": "dialogue", "speaker": "bilili", "emotion": "curiosa", "text": "Zilu, ela tem coroa, trono e pose. É sua parente?" },
+        { "type": "dialogue", "speaker": "ziluzinha", "emotion": "ofendida", "text": "A minha pose é natural. Aquilo ali é laquê." },
+        { "type": "dialogue", "speaker": "dona_baratona", "emotion": "brava", "text": "Insolentes! Duzentos milhões de anos de linhagem e eu ouço isso de duas almofadas!" },
+        { "type": "dialogue", "speaker": "bilili", "emotion": "provocando", "text": "Ela chamou você de almofada." },
+        { "type": "dialogue", "speaker": "ziluzinha", "emotion": "brava", "text": "Agora é pessoal. Fica do meu lado e não me envergonha." },
+        { "type": "animation", "target": "dona_baratona", "clip": "roar", "duration_s": 1.4 },
+        { "type": "ui", "action": "encher_barra_do_chefao", "duration_s": 1.0, "note": "Os três segmentos enchem em sequência no topo da tela." }
+      ]
+    }
+  },
+  "barks": {
+    "troca_para_ziluzinha": {
+      "trigger": "troca_de_personagem:ziluzinha",
+      "variants": [
+        [
+          { "speaker": "ziluzinha", "emotion": "pose", "text": "Com licença. Chegou a competente." },
+          { "speaker": "bilili", "emotion": "provocando", "text": "Onde? Só vejo você." }
+        ],
+        [{ "speaker": "ziluzinha", "emotion": "brava", "text": "Sai da frente, Belinha. Você está no meu ângulo." }],
+        [
+          { "speaker": "ziluzinha", "emotion": "sono", "text": "Eu estava quase dormindo. Isso vai ter custo." },
+          { "speaker": "bilili", "emotion": "provocando", "text": "Em pé e de boca aberta? Bonito, viu." }
+        ],
+        [{ "speaker": "ziluzinha", "emotion": "ofendida", "text": "Tudo eu, tudo eu. Que elenco fraco." }],
+        [{ "speaker": "ziluzinha", "emotion": "orgulhosa", "text": "Observe. É assim que se faz sem derrubar a casa." }]
+      ]
+    },
+    "troca_para_bilili": {
+      "trigger": "troca_de_personagem:bilili",
+      "variants": [
+        [
+          { "speaker": "bilili", "emotion": "animada", "text": "Minha vez! O que é aquilo? E aquilo? Posso empurrar?" },
+          { "speaker": "ziluzinha", "emotion": "sono", "text": "Acabou o meu sossego." }
+        ],
+        [{ "speaker": "bilili", "emotion": "provocando", "text": "Descansa, Zilu. Pose também cansa, né?" }],
+        [
+          { "speaker": "bilili", "emotion": "sono", "text": "Cinco minutinhos... tá, tá, acordei! ACORDEI!" },
+          { "speaker": "ziluzinha", "emotion": "ofendida", "text": "E acordou o quarteirão junto." }
+        ],
+        [{ "speaker": "bilili", "emotion": "animada", "text": "Segura a coroa aí, princesa. Vou de barriga." }],
+        [{ "speaker": "bilili", "emotion": "curiosa", "text": "Deixa comigo! O que era mesmo pra fazer?" }]
+      ]
+    },
+    "derrubou_objeto_ziluzinha": {
+      "trigger": "objeto_derrubado:ziluzinha",
+      "variants": [
+        [{ "speaker": "ziluzinha", "emotion": "pose", "text": "Caiu sozinho. A gravidade anda péssima." }],
+        [{ "speaker": "ziluzinha", "emotion": "orgulhosa", "text": "Não combinava com a decoração." }],
+        [
+          { "speaker": "bilili", "emotion": "provocando", "text": "Ah, quando é você, pode?" },
+          { "speaker": "ziluzinha", "emotion": "pose", "text": "Quando sou eu, é curadoria." }
+        ]
+      ]
+    },
+    "derrubou_objeto_bilili": {
+      "trigger": "objeto_derrubado:bilili",
+      "variants": [
+        [{ "speaker": "bilili", "emotion": "curiosa", "text": "Eu só queria saber se quebrava. Quebra." }],
+        [
+          { "speaker": "bilili", "emotion": "animada", "text": "Opa! Tem outro? Quero ver de novo!" },
+          { "speaker": "ziluzinha", "emotion": "ofendida", "text": "Eu não conheço essa gata." }
+        ],
+        [{ "speaker": "bilili", "emotion": "provocando", "text": "Zilu, era o seu preferido, né? ERA." }]
+      ]
+    },
+    "caixa_de_areia_ziluzinha": {
+      "trigger": "caixa_de_areia:ziluzinha",
+      "variants": [
+        [{ "speaker": "ziluzinha", "emotion": "ofendida", "text": "Virem o rosto. Todos. Você também, Belinha." }],
+        [{ "speaker": "ziluzinha", "emotion": "animada", "text": "Areia rosa. Enfim, alguém me entende. SAI DA FRENTE!" }]
+      ]
+    },
+    "caixa_de_areia_bilili": {
+      "trigger": "caixa_de_areia:bilili",
+      "variants": [
+        [
+          { "speaker": "bilili", "emotion": "animada", "text": "ZOOMIES! Zoomies zoomies zoomies!" },
+          { "speaker": "ziluzinha", "emotion": "neutra", "text": "Dez segundos. Só mais dez segundos disso." }
+        ],
+        [{ "speaker": "bilili", "emotion": "animada", "text": "Tô leve! Tô veloz! Tô batendo nos móveis!" }]
+      ]
+    },
+    "gata_desmaiou": {
+      "trigger": "gata_desmaiou",
+      "variants": [
+        [{ "speaker": "ziluzinha", "emotion": "pose", "text": "Digam ao sofá... que eu o amei..." }],
+        [{ "speaker": "bilili", "emotion": "sono", "text": "Vou só deitar aqui um pouquinho..." }]
+      ]
+    },
+    "combo_da_dupla": {
+      "trigger": "combo_da_dupla",
+      "variants": [
+        [
+          { "speaker": "bilili", "emotion": "animada", "text": "A gente combinou isso?" },
+          { "speaker": "ziluzinha", "emotion": "pose", "text": "Não. E não vai acontecer de novo." }
+        ],
+        [{ "speaker": "ziluzinha", "emotion": "orgulhosa", "text": "Aceitável, Belinha. Não se acostume." }]
+      ]
+    },
+    "dica_barata_comum": {
+      "trigger": "primeiro_encontro:barata_comum",
+      "variants": [[{ "speaker": "bilili", "emotion": "animada", "text": "Elas correm quando eu preparo a barriga! Encurrala no canto!" }]]
+    },
+    "dica_barata_cascuda": {
+      "trigger": "primeiro_encontro:barata_cascuda",
+      "variants": [[{ "speaker": "ziluzinha", "emotion": "ofendida", "text": "A unha escorregou. Belinha, quebra essa casca ou vira ela de costas." }]]
+    },
+    "dica_barata_voadora": {
+      "trigger": "primeiro_encontro:barata_voadora",
+      "variants": [[{ "speaker": "bilili", "emotion": "provocando", "text": "Zilu, pula nela! Ou eu jogo uma caneca. Prefiro a caneca." }]]
+    },
+    "dica_barata_entocada": {
+      "trigger": "primeiro_encontro:barata_entocada",
+      "variants": [[{ "speaker": "ziluzinha", "emotion": "neutra", "text": "Tem antena naquela fresta. Barulho a tira de lá. Barulho é com você." }]]
+    },
+    "dica_barata_toxica": {
+      "trigger": "primeiro_encontro:barata_toxica",
+      "variants": [[{ "speaker": "bilili", "emotion": "curiosa", "text": "Essa fede! Não abraça! Joga alguma coisa ou mia bem forte!" }]]
+    }
+  }
+}

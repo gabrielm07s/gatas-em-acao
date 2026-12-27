@@ -40,6 +40,7 @@ func setup(host, db: SpecDatabase) -> void:
 		cat.cast.connect(_cast)
 		protection[cat] = 0.0
 	stage.world.combat_enabled = true
+	stage.world.combat = self
 	stage.world.launched.connect(_launch)
 	stage.world.golden_found.connect(func(): golden = true)
 	if stage.level.boss:
@@ -61,6 +62,9 @@ func spawn(id: String, pos: Vector3):
 	var actor = Enemy.instantiate()
 	add_child(actor)
 	actor.setup(self, Kit.por_id(data.enemies, id), pos + Vector3.UP * 0.01)
+	var region := stage.get_node_or_null("House/navegacao/navegacao_baratas") as NavigationRegion3D
+	if region and region.enabled:
+		actor.agent.navigation_layers = region.navigation_layers
 	actor.net_id = _serial
 	_serial += 1
 	enemies.append(actor)
@@ -75,9 +79,7 @@ func targets() -> Array:
 
 
 func visible_to(a, b) -> bool:
-	var up := Vector3.UP * 0.14
-	var ray := PhysicsRayQueryParameters3D.create(a.global_position + up, b.global_position + up, 1)
-	return stage.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+	return stage.world.visible_to(a, b)
 
 
 func other(cat):
@@ -105,7 +107,8 @@ func nearest(cat, reach: float):
 
 func _cast(cat, key: String) -> void:
 	if key == "barrigada_sismica":
-		var group := enemies.filter(func(e): return e.sheet.id == "barata_comum" and e.position.distance_to(cat.position) <= 1.6)
+		var group := targets().filter(func(e):
+			return e.sheet.id == "barata_comum" and e.position.distance_to(cat.position) <= 1.6 and visible_to(cat, e))
 		if group.size() >= 3:
 			for enemy in group:
 				enemy.flee = 0.35
@@ -171,6 +174,10 @@ func _impact(cat, key: String, beat: String) -> void:
 		var diff: Vector3 = enemy.position - origin
 		var distance := diff.length()
 		var allowance := 0.55 if enemy == boss else 0.1
+		if key == "barrigada_sismica":
+			if absf(diff.y) > params.max_height_diff_m:
+				continue
+			allowance = 0.0
 		if distance > reach + allowance or not visible_to(cat, enemy):
 			continue
 		if arc < 360 and cat.basis.z.dot(diff.slide(Vector3.UP).normalized()) < cos(deg_to_rad(arc * 0.5)):
@@ -263,6 +270,10 @@ func resolve(enemy, hit: Dictionary, cat) -> Dictionary:
 			cat.action = ""
 			cat.velocity = away * 4.0 + Vector3.UP * 1.8
 			cloud(enemy.position, response.radius_m, 4.0 if response.effect == "nuvem_toxica" else 0.7)
+	if result.dano_aplicado > 0 and hit.get("golpe") in ["ataque_basico", "arranhao_veloz", "unhada_dupla", "bote_aereo", "objeto_arremessado"]:
+		enemy.polish.hit(enemy.global_position - cat.global_position)
+		if hit.golpe != "objeto_arremessado":
+			cat.polish.pause_left = cat.polish.HIT_STOP
 	enemy.accept(result)
 	return result
 
@@ -322,6 +333,8 @@ func cloud(pos: Vector3, radius: float, seconds: float, dps := 4.0) -> void:
 func hurt(cat, amount: float) -> void:
 	if guest or stage.locked or cat.down > 0 or protection[cat] > 0:
 		return
+	if cat.action != "" and "invulnerable" in stage.spec.abilities[cat.action].get("flags", []):
+		return
 	if cat == stage.active or stage.remote:
 		damage += minf(amount, cat.hp)
 	else:
@@ -333,6 +346,9 @@ func hurt(cat, amount: float) -> void:
 		cat.animation.play("hurt", 0.05)
 		return
 	cat.down = stage.spec.world.knockout.respawn_s
+	stage.world.cancel_eating(cat)
+	cat.clear_buffs()
+	cat.animation.speed_scale = 1.0
 	if cat == _kicker:
 		end_grab(true)
 	cat.animation.play("faint")

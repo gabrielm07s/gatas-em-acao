@@ -505,6 +505,7 @@ transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 1.6, -0.3, 7.3)
 [node name="comodos" type="Node3D" parent="." unique_id=206949668]
 
 [node name="cozinha_antiga" type="Area3D" parent="comodos" unique_id=109590758]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Cozinha antiga"
 
@@ -513,6 +514,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 1.45, 2.25)
 shape = SubResource("BoxShape3D_87dwu")
 
 [node name="despensa" type="Area3D" parent="comodos" unique_id=168941755]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Despensa"
 
@@ -521,6 +523,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 1.45, 1.3)
 shape = SubResource("BoxShape3D_o16bm")
 
 [node name="varanda" type="Area3D" parent="comodos" unique_id=1077826991]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Varanda"
 
@@ -529,6 +532,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.45, 5.5)
 shape = SubResource("BoxShape3D_y5hyj")
 
 [node name="quintalzinho" type="Area3D" parent="comodos" unique_id=234387587]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Quintalzinho"
 
@@ -539,7 +543,8 @@ shape = SubResource("BoxShape3D_bbvyq")
 [node name="perigos" type="Node3D" parent="." unique_id=1609312878]
 
 [node name="chapa_quente" type="Area3D" parent="perigos" unique_id=83755917]
-monitoring = false
+collision_mask = 2
+monitoring = true
 monitorable = false
 metadata/damage = 6.0
 
@@ -568,7 +573,7 @@ metadata/character = "ziluzinha"
 metadata/on = "guarda_corpo"
 
 [node name="vitoria_bilili" type="Marker3D" parent="marcadores/gatas" unique_id=1218123745]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.78, 2.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.27, 0.78, 2.52)
 gizmo_extents = 0.15
 metadata/character = "bilili"
 metadata/on = "mesa_da_vo"
@@ -616,7 +621,7 @@ metadata/enemy_id = "barata_cascuda"
 metadata/room = "cozinha_antiga"
 
 [node name="barata_entocada_06" type="Marker3D" parent="marcadores/baratas" unique_id=1638966225]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0, 0.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0, 0.59)
 gizmo_extents = 0.15
 metadata/enemy_id = "barata_entocada"
 metadata/room = "despensa"
@@ -688,7 +693,7 @@ metadata/enemy_id = "barata_cascuda"
 metadata/room = "quintalzinho"
 
 [node name="barata_entocada_18" type="Marker3D" parent="marcadores/baratas" unique_id=1685382616]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.72, -0.3, 7.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.45, -0.3, 7.65)
 gizmo_extents = 0.15
 metadata/enemy_id = "barata_entocada"
 metadata/room = "quintalzinho"

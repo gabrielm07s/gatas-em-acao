@@ -12,6 +12,8 @@ var house: Node3D
 var fx
 var props: Dictionary
 var combat_enabled := false
+var combat
+const TREAT := preload("res://items/petisco.glb")
 var items := {}
 var unlocked := false
 var opened := false
@@ -48,6 +50,9 @@ func setup(stage: Node3D, level: Dictionary, types: Dictionary, feedback: Node3D
 			if connection.get("opened_by") == puzzle.id:
 				_setup_gate(puzzle.mechanism, connection.to, level)
 	opened = door == null
+	var crate := house.get_node_or_null("objetos/caixote_solto")
+	if crate:
+		_blockers[crate] = 0.0
 	for furniture in level.climbables:
 		if furniture.access != "ambas":
 			_access[furniture.id] = furniture.access
@@ -72,6 +77,9 @@ func track(body: RigidBody3D) -> void:
 	var id := _body_serial
 	_body_serial += 1
 	bodies[id] = body
+	if body.mass <= 2.5:
+		body.continuous_cd = true
+		get_parent().rig.ignore_prop(body)
 	body.tree_exiting.connect(func(): bodies.erase(id))
 	if guest:
 		body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -171,18 +179,33 @@ func _guard(body: StaticBody3D) -> void:
 
 
 func _treat(marker: Marker3D) -> void:
-	var mesh := MeshInstance3D.new()
-	var snack := CylinderMesh.new()
-	snack.top_radius = 0.048
-	snack.bottom_radius = 0.06
-	snack.height = 0.04
-	snack.radial_segments = 6
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("ffcb32") if marker.name == "petisco_dourado" else Color("dc8739")
-	snack.material = mat
-	mesh.mesh = snack
-	mesh.position.y = 0.035
-	marker.add_child(mesh)
+	var snack := TREAT.instantiate()
+	marker.add_child(snack)
+	if marker.name == "petisco_dourado":
+		var gold := StandardMaterial3D.new()
+		gold.albedo_color = Color("ffcb32")
+		gold.metallic = 0.5
+		for mesh in snack.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = gold
+
+
+func visible_to(a: Node3D, b: Node3D) -> bool:
+	var exclude: Array[RID] = []
+	for actor in [a, b]:
+		if actor is CollisionObject3D:
+			exclude.append(actor.get_rid())
+	for height in [0.06, 0.18]:
+		var up := Vector3.UP * float(height)
+		var ray := PhysicsRayQueryParameters3D.create(a.global_position + up, b.global_position + up, 1, exclude)
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			return true
+	return false
+
+
+func cancel_eating(cat: Cat) -> void:
+	if _eating.has(cat):
+		items[_eating[cat]].wait = 0.0
+		_eating.erase(cat)
 
 
 func attach(cat: Cat) -> void:
@@ -196,6 +219,11 @@ func attach(cat: Cat) -> void:
 
 func _physics_process(dt: float) -> void:
 	stun_left = maxf(0.0, stun_left - dt)
+	# Bound separation impulses when a door pushes a small prop against a corner.
+	if not guest:
+		for body: RigidBody3D in bodies.values():
+			if not body.freeze and not body.sleeping and body.continuous_cd and body.linear_velocity.length_squared() > 121:
+				body.linear_velocity = body.linear_velocity.limit_length(11.0)
 	for item in items.values():
 		if item.wait > 0:
 			item.wait = maxf(0, item.wait - dt)
@@ -276,7 +304,7 @@ func _slam(cat: Cat, key: String, params: Dictionary) -> void:
 		return
 	if _robot and not opened and cat.id == _trigger.get_meta("character") and key == _trigger.get_meta("ability"):
 		var offset := cat.global_position - _robot.global_position
-		if absf(offset.y) <= params.max_height_diff_m and offset.length() <= params.radius_m:
+		if absf(offset.y) <= params.max_height_diff_m and offset.length() <= params.radius_m and visible_to(cat, _robot):
 			stun_left = _gate.stun_s
 	if _rope_ready and _locked_rooms.has(_stairs_room):
 		var rope := _marker(_stairs.rope)
@@ -433,9 +461,12 @@ func _impact(cat: Cat, key: String, beat: String) -> void:
 				fx.sound(key, pos)
 				fx.effect("barrigada", cat)
 				_slam(cat, key, params)
+				var stage := get_parent()
+				if stage.active.global_position.distance_to(pos) <= params.shake_radius_m:
+					stage.rig.shake_left = 0.2
 				for body: RigidBody3D in house.get_node("objetos").get_children():
 					var offset := body.global_position - pos
-					if absf(offset.y) <= params.max_height_diff_m and offset.length() <= params.radius_m:
+					if absf(offset.y) <= params.max_height_diff_m and offset.length() <= params.radius_m and visible_to(cat, body):
 						_launch(cat, body, 3.5, true)
 		"coelhinho":
 			if beat == "impact":
@@ -478,7 +509,22 @@ func _launch(cat: Cat, body: RigidBody3D, speed: float, lift: bool) -> void:
 	direction.y = 0
 	direction = direction.normalized() if direction.length_squared() > 0.001 else cat.basis.z
 	if lift:
-		direction = (direction + Vector3.UP * 0.32).normalized()
+		var lift_ratio := 0.32
+		if cat.action == "tapa_arremessador" or is_equal_approx(speed, cat.data.abilities.tapa_arremessador.params.launch_speed_mps):
+			lift_ratio = 0.075
+			if combat:
+				var best := cos(deg_to_rad(cat.data.abilities.tapa_arremessador.params.aim_assist_deg))
+				var forward := direction
+				for enemy in combat.targets():
+					var offset: Vector3 = enemy.global_position - body.global_position
+					if absf(offset.y) > 0.45 or offset.length() > 4.0:
+						continue
+					var aim := offset.slide(Vector3.UP).normalized()
+					var score := forward.dot(aim)
+					if score >= best and visible_to(body, enemy):
+						best = score
+						direction = aim
+		direction = (direction + Vector3.UP * lift_ratio).normalized()
 	if body.name == _gate.get("key_prop", ""):
 		_key_found = true
 	launched.emit(cat, body)

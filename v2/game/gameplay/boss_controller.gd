@@ -14,6 +14,11 @@ var speed := 0.0
 var action_time := 0.0
 var rush := 0.0
 var charging := false
+var chandelier: StaticBody3D
+var perch: Marker3D
+var perched_left := 0.0
+var chandelier_fell := false
+var rush_damage := 0.0
 var stance := "" ## defense state, also known by a co-op guest
 
 
@@ -31,6 +36,12 @@ func start(host, db: SpecDatabase, config: Dictionary) -> void:
 		var bounds: Array = room.bounds_m
 		position = Vector3((bounds[0] + bounds[2]) / 2, room.floor_y, (bounds[1] + bounds[3]) / 2)
 	spawn = position
+	chandelier = stage.get_node_or_null("House/colisores/lustre_de_talheres")
+	if chandelier:
+		perch = stage.get_node("House/marcadores/puzzles/derrubar_o_lustre_pouso")
+		if not combat.guest:
+			for cat in [stage.active, stage.partner]:
+				cat.cast.connect(_chandelier_cast)
 	load_model()
 	parts("carapaca", 1)
 	bar = HUD.instantiate()
@@ -41,6 +52,40 @@ func start(host, db: SpecDatabase, config: Dictionary) -> void:
 	if not combat.guest:
 		machine.boss_event.connect(_event)
 		machine.start()
+
+
+func _perch() -> void:
+	if not chandelier or chandelier_fell or combat.guest or stance != "voando":
+		return
+	perched_left = 5.0
+	position = perch.position + Vector3.UP * 0.03
+	velocity = Vector3.ZERO
+	play("idle")
+
+
+func _chandelier_cast(cat, key: String) -> void:
+	if perched_left <= 0 or machine.get_stage() != 2 or machine.get_state() != "voando":
+		return
+	var house := combat.stage.get_node("House") as Node3D
+	var jump := house.get_node("marcadores/puzzles/derrubar_o_lustre_salto")
+	var crate := house.get_node("objetos/caixote_solto")
+	var goal := house.get_node("marcadores/objetos/destino_caixote_solto")
+	if key != jump.get_meta("ability") or cat.id != jump.get_meta("character"):
+		return
+	if cat.position.distance_to(jump.position) > 1.2 or crate.position.distance_to(goal.position) > 0.3:
+		return
+	_event({"type": "chandelier_fell"})
+	combat.resolve(self, {"event":"lustre_derrubado"}, cat)
+
+
+func _drop_chandelier() -> void:
+	if not chandelier or chandelier_fell:
+		return
+	chandelier_fell = true
+	perched_left = 0
+	chandelier.get_node("forma_1").set_deferred("disabled", true)
+	var tween := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(chandelier, "position:y", chandelier.get_meta("y_no_chao"), 0.45)
 
 
 func present() -> void:
@@ -123,9 +168,13 @@ func accept(result: Dictionary) -> void:
 func _event(event: Dictionary) -> void:
 	var stage = combat.stage
 	match event.type:
+		"chandelier_fell":
+			_drop_chandelier()
 		"stage_started":
 			speed = event.speed_mps
 			stance = event.state
+			if event.stage == 2:
+				_perch()
 			parts(event.state, event.stage)
 			bar.define_defesa(event.state)
 			if event.dialogue:
@@ -137,6 +186,7 @@ func _event(event: Dictionary) -> void:
 			parts(event.to, event.stage)
 			bar.define_defesa(event.to)
 		"window_opened":
+			perched_left = 0
 			_clear_attack()
 			play("fall" if stance == "caida" else "flipped")
 		"window_closed":
@@ -171,6 +221,7 @@ func _event(event: Dictionary) -> void:
 		"attack_hit":
 			_attack(event)
 		"summon":
+			_perch()
 			play("summon")
 			if combat.guest:
 				return
@@ -193,19 +244,29 @@ func _clear_attack() -> void:
 
 func _warn(id: String) -> void:
 	warning = MeshInstance3D.new()
-	var disk := CylinderMesh.new()
-	disk.height = 0.015
-	disk.top_radius = 1.1 if id in ["investida", "rasante", "chuva_de_tampinhas"] else 2.6
-	disk.bottom_radius = disk.top_radius
 	var mat := StandardMaterial3D.new()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = Color(1, 0.14, 0.03, 0.38)
-	disk.material = mat
-	warning.mesh = disk
+	warning.material_override = mat
+	warning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	combat.add_child(warning)
-	warning.position = aim if disk.top_radius < 2 else position
-	warning.position.y = spawn.y + 0.035
+	if id in ["investida", "rasante"]:
+		var stripe := BoxMesh.new()
+		var delta := (aim - position).slide(Vector3.UP)
+		var length := maxf(delta.length(), 2.1)
+		stripe.size = Vector3(1.1, 0.004, length)
+		warning.mesh = stripe
+		warning.rotation.y = atan2(delta.x, delta.z)
+		warning.position = position + warning.basis.z * length * 0.5
+	else:
+		var disk := CylinderMesh.new()
+		disk.height = 0.004
+		disk.top_radius = 1.1 if id == "chuva_de_tampinhas" else 2.6
+		disk.bottom_radius = disk.top_radius
+		warning.mesh = disk
+		warning.position = aim if id == "chuva_de_tampinhas" else position
+	warning.position.y = spawn.y + 0.004
 
 
 func _attack(event: Dictionary) -> void:
@@ -216,12 +277,15 @@ func _attack(event: Dictionary) -> void:
 		combat.cloud(position, 2.6, 4.0, event.damage)
 		return
 	if id in ["investida", "rasante"]:
-		rush = 0.42
+		rush = maxf(0.42, (aim - position).slide(Vector3.UP).length() / 5.0)
+		rush_damage = event.damage
 		charging = id == "investida"
 		play("run" if id == "investida" else "fly_attack")
+		return
 	if id == "chuva_de_tampinhas":
 		for i in 3:
-			_cap(aim + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 3) * 0.52)
+			_cap(aim + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 3) * 0.52, event.damage)
+		return
 	for cat in [combat.stage.active, combat.stage.partner]:
 		var struck: bool = cat.position.distance_to(aim) < 1.1
 		if id in ["pisao", "chilique"]:
@@ -231,11 +295,19 @@ func _attack(event: Dictionary) -> void:
 
 
 func advance(dt: float) -> void:
+	if perched_left > 0:
+		perched_left = maxf(0, perched_left - dt)
+		if perched_left == 0:
+			# Clear the edge of the chandelier before descending into the next dive.
+			position += (spawn - position).slide(Vector3.UP).normalized() * 1.25
+		return
 	machine.step(dt)
 	if machine.get_phase() != "combat":
 		return
 	action_time -= dt
 	rush -= dt
+	if perched_left > 0:
+		return
 	var flying := machine.get_state() == "voando"
 	var exposed := machine.get_state() in ["rachada", "caida", "sem_folego"]
 	var direction: Vector3 = combat.quarry(position).position - position
@@ -253,6 +325,10 @@ func advance(dt: float) -> void:
 		play("stunned")
 	velocity.y = clampf((spawn.y + (0.85 if flying and rush <= 0 else 0.0) - position.y) * 6, -4, 3)
 	move_and_slide()
+	if rush > 0:
+		for cat in [combat.stage.active, combat.stage.partner]:
+			if position.distance_to(cat.position) <= 0.65:
+				combat.hurt(cat, rush_damage)
 	if rush > 0 and charging:
 		for index in get_slide_collision_count():
 			var body = get_slide_collision(index).get_collider()
@@ -261,11 +337,17 @@ func advance(dt: float) -> void:
 				break
 
 
-func _cap(point: Vector3) -> void:
+func _cap(point: Vector3, damage: float) -> void:
 	var item := RigidBody3D.new()
 	item.set_meta("prop_type", "metal")
 	item.mass = 0.18
-	item.position = point + Vector3.UP * 1.8
+	item.position = Vector3(point.x, spawn.y + 1.8, point.z)
+	item.continuous_cd = true
+	if not combat.guest:
+		item.contact_monitor = true
+		item.max_contacts_reported = 4
+		item.collision_mask = 3
+		item.body_entered.connect(_land_cap.bind(item, damage), CONNECT_ONE_SHOT)
 	var shape := CollisionShape3D.new()
 	var disk := CylinderShape3D.new()
 	disk.radius = 0.09
@@ -286,3 +368,13 @@ func _cap(point: Vector3) -> void:
 	combat.stage.get_node("House/objetos").add_child(item)
 	combat.stage.world.track(item)
 	item.get_tree().create_timer(25, false).timeout.connect(item.queue_free)
+
+
+func _land_cap(body: Node, cap: RigidBody3D, damage: float) -> void:
+	cap.set_deferred("contact_monitor", false)
+	cap.set_deferred("collision_mask", 1)
+	if combat.shots.has(cap) or dead or combat.stage.finished:
+		return
+	for cat in [combat.stage.active, combat.stage.partner]:
+		if cat == body or cat.global_position.distance_to(cap.global_position) <= 0.42:
+			combat.hurt(cat, damage)

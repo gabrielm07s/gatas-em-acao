@@ -12,9 +12,9 @@ const Moldura := preload("res://ui/hud/moldura.gd")
 
 const LETRAS_POR_SEGUNDO := 45.0
 const SEGURAR_PARA_PULAR := 1.0
-const BALAO := Vector2(560, 120)
+const BALAO := Vector2(560, 146)
 const BUSTO := 164.0  # no banter o busto salta por cima da moldura
-const CAIXA_ALTURA := 196.0
+const CAIXA_ALTURA := 236.0
 const RETRATO := 330.0
 
 var modo := ""
@@ -360,7 +360,7 @@ func _ajusta() -> void:
 	_balao_retrato.position = Vector2(10.0 if esquerda else BALAO.x - BUSTO - 10.0, BALAO.y - BUSTO - 10.0)
 	_balao_placa.position = Vector2(BUSTO - 30.0 if esquerda else BALAO.x - BUSTO + 30.0 - _balao_placa.size.x, -30)
 	# área livre ao lado do busto, centrada na altura da caixa
-	_area_balao = Rect2(BUSTO + 8.0 if esquerda else 14.0, 12, BALAO.x - BUSTO - 22.0, BALAO.y - 24.0)
+	_area_balao = Rect2(BUSTO + 12.0 if esquerda else 26.0, 26, BALAO.x - BUSTO - 38.0, BALAO.y - 52.0)
 	_balao_texto.position = _area_balao.position
 	_balao_texto.size = _area_balao.size
 	_balao.queue_redraw()
@@ -372,10 +372,10 @@ func _ajusta() -> void:
 	_caixa.position = Vector2(margem.x + 24, size.y - CAIXA_ALTURA - 24)
 	_caixa.size = Vector2(largura - 48, CAIXA_ALTURA)
 	var recuo := RETRATO - 6  # espaço da caixa coberto pelo retrato, mais a folga
-	_texto.position = Vector2(recuo if esquerda else 35.0, 40)
-	_texto.size = Vector2(_caixa.size.x - recuo - 35, CAIXA_ALTURA - 80)
-	_dica.position = Vector2(_texto.position.x, CAIXA_ALTURA - 36)
-	_barra_pular.position = Vector2(_texto.position.x + _texto.size.x - 160, CAIXA_ALTURA - 32)
+	_texto.position = Vector2(recuo if esquerda else 35.0, 60)
+	_texto.size = Vector2(_caixa.size.x - recuo - 35, CAIXA_ALTURA - 120)
+	_dica.position = Vector2(_texto.position.x, CAIXA_ALTURA - 54)
+	_barra_pular.position = Vector2(_texto.position.x + _texto.size.x - 160, CAIXA_ALTURA - 48)
 	_barra_pular.size = Vector2(160, 12)
 	_retrato.position = Vector2(margem.x if esquerda else size.x - margem.y - RETRATO, size.y - RETRATO - 24)
 	_placa.size = Vector2(250, 0)

@@ -28,6 +28,9 @@ func _init() -> void:
 	_check(db.get_levels()[0].has("id") and db.get_dialogues().has("scenes"), "data exposed")
 	_check(db.get_data_hash() == _expected_hash(spec_dir), "hash matches LF SHA-256")
 
+	var packaged: RefCounted = ClassDB.instantiate("SpecDatabase")
+	_check(packaged.load_from("res://data") and packaged.get_data_hash() == db.get_data_hash(), "export data matches specs/data")
+
 	# Same content with CRLF and with LF must give the same hash.
 	for eol in ["\n", "\r\n"]:
 		var dir := _copy(spec_dir, eol)

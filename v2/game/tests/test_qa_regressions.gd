@@ -1,5 +1,5 @@
 extends SceneTree
-# Regressões da auditoria de QA: P0-01 a P0-04, P1-01, P1-02 e P2-02.
+# Regressões da auditoria de QA: P0 e polimento da Etapa E.
 # Teste: godot_console --headless --path v2/game --fixed-fps 60 -s res://tests/test_qa_regressions.gd
 # SCRIPT ERROR no log também reprova: rode por aqui e confira que a contagem é zero.
 
@@ -64,6 +64,15 @@ func open_level(id: String) -> void:
 	zilu = stage.partner
 	stage.dialogue.box.pular()
 	await frames(4)
+	for branch in ["comodos", "perigos"]:
+		var group = stage.get_node_or_null("House/" + branch)
+		if group:
+			for area in group.get_children():
+				if area is Area3D:
+					check(area.collision_mask == 2, "P1-12 " + str(area.name))
+	for body in stage.world.bodies.values():
+		if body.mass <= 2.5:
+			check(body.continuous_cd and body.get_rid() in stage.rig._ignore, "P1-13/14 " + str(body.name))
 
 
 ## Tira as baratas da fase do caminho, sem matar: a fase não pode acabar no meio do teste.
@@ -83,19 +92,33 @@ func run() -> void:
 	await process_frame
 	scaling()
 	await open_level("fase1_casa_araxa")
+	check_spawn("barata_comum_14")
 	await clear_enemies()
 	await rabbit()
 	await projectiles()
+	await polish()
 	app.progress.record("fase1_casa_araxa", {"completed": true})
 	await open_level("fase2_casa_da_vo")
+	check_spawn("barata_entocada_06")
+	check_spawn("barata_entocada_18")
+	check(stage.get_node("House/perigos/chapa_quente").monitoring, "P1-12 chapa monitora")
+	var spot := stage.get_node("House/marcadores/gatas/vitoria_bilili") as Marker3D
+	check(Vector2(spot.position.x, spot.position.z).distance_to(Vector2(2.72, 2.54)) > 0.27, "P1-18 vitória fora do bolo")
 	await door_level2()
 	app.progress.record("fase2_casa_da_vo", {"completed": true})
 	await open_level("fase3_apartamento_moderno")
+	var nav := stage.get_node("House/navegacao/navegacao_baratas") as NavigationRegion3D
+	check(nav.enabled and nav.navigation_layers == 2 and fight.enemies.all(func(e): return e.agent.navigation_layers == 2), "P1-11 navegação das baratas")
 	await door_level3()
 	app.progress.record("fase3_apartamento_moderno", {"completed": true})
 	await open_level("fase4_casarao_antigo")
 	await door_level4()
+	app.progress.record("fase4_casarao_antigo", {"completed":true})
+	await open_level("fase5_covil_da_rainha")
+	await final_boss()
 	app.queue_free()
+	await process_frame
+	await layouts()
 	await process_frame
 	check(log_errors.scripts.is_empty(), "nenhum SCRIPT ERROR: %s" % [log_errors.scripts.slice(0, 3)])
 	OS.delay_msec(150)
@@ -444,3 +467,208 @@ func door_level4() -> void:
 		check(reachable(Vector3(7, -2.8, 3), enemy), "P0-02 adega %s" % enemy.spawn)
 	for enemy in inside("sotao"):
 		check(reachable(Vector3(6, 0, 3), enemy), "P0-02 sótão %s" % enemy.spawn)
+
+
+func check_spawn(id: String) -> void:
+	var point: Vector3 = stage.get_node("House/marcadores/baratas/" + id).global_position
+	var query := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.065
+	query.shape = ball
+	query.collision_mask = 1
+	query.transform.origin = point + Vector3.UP * 0.077
+	var space: PhysicsDirectSpaceState3D = stage.get_world_3d().direct_space_state
+	var hit := space.intersect_shape(query, 1)
+	check(hit.is_empty(), "P1-11 spawn livre %s %s" % [id, hit])
+	var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.04, point - Vector3.UP * 0.1, 1))
+	check(not floor_hit.is_empty(), "P1-11 piso de " + id)
+
+
+func polish() -> void:
+	only(bel)
+	var world = stage.world
+	var origin := Vector3(3.6, 0.01, 2.1)
+	place(bel, origin)
+	await frames(6)
+	var marker: Marker3D = world.items.keys().filter(func(m): return world.items[m].kind == "petisquinho")[0]
+	check(marker.get_child(0).scene_file_path.ends_with("petisco.glb"), "P1-18 modelo do petisco")
+	world._eating[bel] = marker
+	world.items[marker].wait = -1.0
+	bel.activate_zoomies()
+	fight.protection[bel] = 0.0
+	fight.hurt(bel, 999)
+	check(bel.zoomies == 0 and bel._aura == null and bel._sand == null, "P1-03 KO limpa efeitos")
+	check(not world._eating.has(bel) and world.items[marker].wait == 0, "P1-07 KO libera petisco")
+	bel.down = 0
+	bel.hp = bel.stats.hp
+	only(bel)
+	place(bel, origin)
+	await frames(6)
+	fight.protection[bel] = 0.0
+	check(bel.perform("cavar_areia"), "P1-08 inicia escavação")
+	fight.hurt(bel, 50)
+	check(bel.hp == bel.stats.hp, "P1-08 invulnerável ao cavar")
+	await frames(120)
+	bel.clear_buffs()
+	for sample in [["barata_entocada", 8.0], ["barata_toxica", 10.0]]:
+		var enemy = fight.spawn(sample[0], origin + Vector3.BACK)
+		fight.resolve(enemy, {"golpe":"miado_sonico_grave"}, bel)
+		fight.resolve(enemy, {"golpe":"dueto_sonico"}, zilu)
+		check(enemy.state_left == sample[1], "P1-06 dueto " + sample[0])
+	await clear_enemies()
+
+	var body := RigidBody3D.new()
+	body.mass = 0.18
+	body.freeze = true
+	body.set_meta("prop_type", "metal")
+	body.position = origin + Vector3(0, 0.09, 0.34)
+	var shape := CollisionShape3D.new()
+	shape.shape = SphereShape3D.new()
+	shape.shape.radius = 0.06
+	body.add_child(shape)
+	stage.get_node("House/objetos").add_child(body)
+	world.track(body)
+	var prey = fight.spawn("barata_comum", body.position + Vector3(0.28, -0.09, 1.35))
+	prey.target.hp = 90.0
+	prey.stunned = 1.0
+	place(bel, origin)
+	await frames(3)
+	world._impact(bel, "tapa_arremessador", "impact")
+	await frames(1)
+	check(body.linear_velocity.x > 0 and body.linear_velocity.y < 1.0, "P1-04 mira e elevação")
+	await frames(14)
+	check(prey.target.hp == 60.0, "P1-04 acerta a 1,38 m")
+	body.queue_free()
+	await clear_enemies()
+
+	var wall := StaticBody3D.new()
+	var box := CollisionShape3D.new()
+	box.shape = BoxShape3D.new()
+	box.shape.size = Vector3(1.2, 1, 0.08)
+	wall.add_child(box)
+	wall.position = origin + Vector3(0, 0.45, 0.48)
+	stage.add_child(wall)
+	var prop := RigidBody3D.new()
+	prop.set_meta("prop_type", "metal")
+	prop.freeze = true
+	prop.position = origin + Vector3(0, 0, 0.78)
+	stage.get_node("House/objetos").add_child(prop)
+	var low = fight.spawn("barata_comum", prop.position)
+	low.stunned = 1.0
+	place(bel, origin)
+	await frames(3)
+	world._impact(bel, "barrigada_sismica", "impact")
+	fight._impact(bel, "barrigada_sismica", "impact")
+	check(prop.freeze and low.target.hp == 30.0, "P1-05 parede protege objeto e barata")
+	check(stage.rig.shake_left > 0, "P1-05 tremor")
+	stage.rig.yaw = 0
+	await frames(24)
+	check(stage.rig.arm.get_hit_length() < 0.85 and stage.rig.rotation.x < stage.rig.pitch, "P1-13 pitch no aperto")
+	wall.free()
+	prop.queue_free()
+	await frames(2)
+	low.position = origin + Vector3.UP * 0.72
+	fight._impact(bel, "barrigada_sismica", "impact")
+	check(low.target.hp == 30.0, "P1-05 limite de altura")
+	fight.resolve(low, {"golpe":"unhada_dupla", "combo":0}, bel)
+	check(low.polish.pause_left == 0.035 and low.polish._flash > 0, "P1-16 pausa local e flash")
+	await frames(8)
+	check(low.polish.pause_left <= 0 and low.polish._flash == 0, "P1-16 retoma movimento")
+	await clear_enemies()
+	check(bel.polish._shadow.visible, "P1-17 sombra no chão")
+	check(zilu.polish._material.get_shader_parameter("rim") > 0.0, "P1-17 contorno da Zilu")
+	var previous: float = stage.rig.camera.position.z
+	var worst := 0.0
+	for i in 40:
+		stage.rig.yaw += 0.14
+		await physics_frame
+		worst = maxf(worst, absf(previous - stage.rig.camera.position.z))
+		previous = stage.rig.camera.position.z
+	check(worst <= 0.151, "P1-13 retração limitada a 0,15 m por quadro a 60 Hz")
+
+
+func final_boss() -> void:
+	var boss = fight.boss
+	boss.hurry()
+	stage.dialogue.box.pular()
+	await frames(4)
+	boss._clear_attack()
+	boss.aim = Vector3(8, 0, 6)
+	boss._warn("rasante")
+	check(boss.warning.mesh is BoxMesh and boss.warning.position.y <= boss.spawn.y + 0.0041, "P1-09/17 faixa rente ao chão")
+	var shot := stage.get_node("House/marcadores/cutscene/vitoria_camera") as Marker3D
+	var cam := Camera3D.new()
+	shot.add_child(cam)
+	cam.fov = shot.get_meta("fov")
+	for id in ["bilili", "ziluzinha"]:
+		var spot: Vector3 = stage.get_node("House/marcadores/gatas/vitoria_" + id).global_position
+		for height in [0.0, 0.55]:
+			check(cam.is_position_in_frustum(spot + Vector3.UP * float(height)), "P1-18 vitória enquadra " + id)
+	cam.queue_free()
+	place(bel, Vector3(7.8, 0.02, 6))
+	place(zilu, Vector3(6.1, 0.02, 6))
+	fight.protection[bel] = 0
+	boss.aim = bel.position - Vector3.RIGHT * 0.52
+	var hp: float = bel.hp
+	boss._attack({"attack_id":"chuva_de_tampinhas", "damage":10})
+	await frames(12)
+	check(bel.hp == hp, "P1-09 sem dano antecipado")
+	await frames(28)
+	check(bel.hp == hp - 10, "P1-09 dano no impacto %.1f" % bel.hp)
+	for i in 2:
+		fight.resolve(boss, {"golpe":"barrigada_sismica"}, bel)
+	for i in 20:
+		if boss.machine.get_phase() != "combat":
+			break
+		fight.resolve(boss, {"golpe":"coelhinho"}, zilu)
+	await frames(186)
+	stage.dialogue.box.pular()
+	check(boss.machine.get_stage() == 2 and boss.perched_left > 0, "P1-09 pouso no lustre")
+	place(bel, Vector3(15.18, 0.02, 6.95))
+	await frames(4)
+	check(stage.world.interact(bel, true), "P1-09 empurra caixote do lustre")
+	await frames(35)
+	only(zilu)
+	place(zilu, Vector3(13.99, 1.72, 9.31))
+	check(zilu.perform("bote_aereo"), "P1-09 bote no lustre")
+	await frames(33)
+	check(boss.chandelier_fell and boss.machine.get_state() == "caida", "P1-09 lustre abre janela do Estágio 2")
+
+
+func layouts() -> void:
+	var view := SubViewport.new()
+	view.size = Vector2i(1280, 720)
+	root.add_child(view)
+	var hud = load("res://ui/hud/game_hud.tscn").instantiate()
+	var box = load("res://ui/dialogue/dialogue_box.tscn").instantiate()
+	hud.toque_ativo = true
+	view.add_child(hud)
+	view.add_child(box)
+	await process_frame
+	box.toca_bark("dica_barata_cascuda")
+	await create_timer(0.5).timeout
+	var bubble: Rect2 = box._balao.get_global_rect()
+	var attack: Rect2 = hud.toque.visuais[&"attack"].get_global_rect()
+	check(attack.position.x - bubble.end.x >= 16, "P1-19 folga do Ataque")
+	check(box._area_balao.position.y >= 26 and bubble.size.y - box._area_balao.end.y >= 26, "P1-19 margem do balão")
+	box.toca_cena("fase1_abertura")
+	await process_frame
+	check(box._texto.position.x >= 26 and box._caixa.size.y - box._dica.get_rect().end.y >= 26, "P1-19 margem da cutscene")
+	view.queue_free()
+	var wide := SubViewport.new()
+	wide.size = Vector2i(1600, 720)
+	root.add_child(wide)
+	var map = load("res://world_map/world_map.tscn").instantiate()
+	wide.add_child(map)
+	await process_frame
+	for i in [-1, 0, 2, 4]:
+		if i < 0:
+			map.ve_bairro()
+		else:
+			map.seleciona(i)
+		await create_timer(1.6).timeout
+		for marker in map.hud._marcadores:
+			if marker.botao.visible:
+				check(Rect2(0, 0, 1600, 720).encloses(marker.botao.get_rect()), "P1-19 marcador na tela")
+	wide.queue_free()
+	await process_frame

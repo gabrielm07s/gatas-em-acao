@@ -31,6 +31,8 @@ var _jump_clip := 0.0
 var _stride := 0.0
 var _air_time := 0.0
 var _surface := ""
+var polish := preload("res://gameplay/actor_feedback.gd").new()
+var _sand: Node3D
 var _aura
 var _model: Node3D
 
@@ -53,6 +55,7 @@ func setup(character: Dictionary, spec: Dictionary, feedback: Node3D) -> void:
 	var file := id + "_mobile.glb" if OS.has_feature("mobile") else str(sheet.model)
 	_model = load("res://characters/%s/%s" % [id, file]).instantiate()
 	add_child(_model)
+	polish.setup(self, _model, 0.62, id == "ziluzinha")
 	animation = _model.find_children("*", "AnimationPlayer", true, false).front()
 	for clip in sheet.animation_clips:
 		var anim := animation.get_animation(clip)
@@ -77,6 +80,15 @@ func set_crawl(enabled: bool) -> void:
 	shape.radius = minf(stats.collider_half_width_m, gap.min_gap_height_m * 0.48) if enabled else stats.collider_half_width_m
 	shape.height = gap.min_gap_height_m - 0.002 if enabled else stats.collider_height_m
 	$Body.position.y = shape.height * 0.5
+
+
+func clear_buffs() -> void:
+	zoomies = 0.0
+	for effect in [_aura, _sand]:
+		if is_instance_valid(effect):
+			effect.stop()
+	_aura = null
+	_sand = null
 
 
 func activate_zoomies() -> void:
@@ -113,10 +125,11 @@ func perform(key: String) -> bool:
 	_clip = skill.clips[0]
 	_beats = sheet.clip_events.get(_clip, {})
 	_slam = key == "barrigada_sismica"
+	animation.speed_scale = 1.0
 	animation.play(_clip, 0.06)
 	if key == "cavar_areia":
 		fx.sound(key, global_position)
-		fx.effect("areia_cavar", self, true)
+		_sand = fx.effect("areia_cavar", self, true)
 	elif key == "empurrao_pesado":
 		fx.sound(key, global_position)
 		impact.emit(self, key, "push")
@@ -147,6 +160,14 @@ func _advance_action(dt: float) -> void:
 func tick(move: Vector2, yaw: float, buttons: int, dt: float) -> void:
 	if down > 0:
 		return
+	if polish.pause_left > 0:
+		var pause := minf(polish.pause_left, dt)
+		polish.pause_left -= pause
+		dt -= pause
+		if dt <= 0:
+			animation.speed_scale = 0.0
+			return
+	animation.speed_scale = 1.0
 	for key in cooldown:
 		cooldown[key] = maxf(0, cooldown[key] - dt)
 	if zoomies > 0:
@@ -181,7 +202,7 @@ func tick(move: Vector2, yaw: float, buttons: int, dt: float) -> void:
 
 func _locomotion(dt: float) -> void:
 	_jump_clip -= dt
-	var speed := get_real_velocity().length()
+	var speed := get_real_velocity().slide(Vector3.UP).length()
 	if not is_on_floor():
 		_air_time += dt
 	else:
@@ -214,7 +235,10 @@ func _locomotion(dt: float) -> void:
 		elif speed < 0.1:
 			_play("idle")
 		else:
-			_play("run" if speed > 2.25 else "walk")
+			var running := speed > 2.25
+			_play("run" if running else "walk")
+			var base_clip_speed: float = stats.speed_mps if running else 1.65
+			animation.speed_scale = clampf(speed / base_clip_speed, 0.7, 2.2)
 
 
 func _footstep() -> String:
