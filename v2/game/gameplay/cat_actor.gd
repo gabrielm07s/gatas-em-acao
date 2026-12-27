@@ -25,6 +25,8 @@ var _elapsed := 0.0
 var _clip := ""
 var _beats := {}
 var _slam := false
+var casts := 0
+var guest := false ## co-op guest: the host grants and ends the Zoomies
 var _jump_clip := 0.0
 var _stride := 0.0
 var _air_time := 0.0
@@ -86,6 +88,15 @@ func activate_zoomies() -> void:
 	fx.sound("zoomies", global_position)
 
 
+## Co-op guest: follows the host's timer.
+func mirror_zoomies(left: float) -> void:
+	if left > 0 and zoomies <= 0:
+		_aura = fx.effect("zoomies_aura", self, true)
+	elif left <= 0 and zoomies > 0 and is_instance_valid(_aura):
+		_aura.stop()
+	zoomies = left
+
+
 func perform(key: String) -> bool:
 	if down > 0 or key == "" or action != "" or crawling or cooldown.get(key, 0.0) > 0:
 		return false
@@ -97,6 +108,7 @@ func perform(key: String) -> bool:
 	energy -= skill.energy_cost
 	cooldown[key] = skill.cooldown_s
 	action = key
+	casts = (casts + 1) & 255
 	_elapsed = 0.0
 	_clip = skill.clips[0]
 	_beats = sheet.clip_events.get(_clip, {})
@@ -127,7 +139,7 @@ func _advance_action(dt: float) -> void:
 	if action == "cavar_areia":
 		duration = data.abilities[action].params.duration_s
 	if _elapsed + 0.000001 >= duration:
-		if action == "cavar_areia":
+		if action == "cavar_areia" and not guest:
 			activate_zoomies()
 		action = ""
 

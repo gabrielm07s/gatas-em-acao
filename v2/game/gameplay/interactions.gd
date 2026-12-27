@@ -20,6 +20,9 @@ var push: Marker3D
 var door: AnimatableBody3D
 var _access := {}
 var _eating := {}
+var guest := false ## co-op guest: plays the gesture, the host decides what it does
+var bodies := {} ## network id -> loose object
+var _body_serial := 0
 
 
 func setup(stage: Node3D, level: Dictionary, types: Dictionary, feedback: Node3D) -> void:
@@ -39,6 +42,8 @@ func setup(stage: Node3D, level: Dictionary, types: Dictionary, feedback: Node3D
 			var body := house.get_node("colisores").find_child(furniture.id, true, false)
 			if body is StaticBody3D:
 				_guard(body)
+	for body in house.get_node("objetos").get_children():
+		track(body)
 	for marker in house.get_node("marcadores/itens").get_children():
 		var kind := "petisquinho"
 		if marker.name == "caixa_de_areia":
@@ -48,6 +53,47 @@ func setup(stage: Node3D, level: Dictionary, types: Dictionary, feedback: Node3D
 		else:
 			_treat(marker)
 		items[marker] = {"kind": kind, "wait": 0.0}
+
+
+## Same order on both devices, so the ids match.
+func track(body: RigidBody3D) -> void:
+	var id := _body_serial
+	_body_serial += 1
+	bodies[id] = body
+	body.tree_exiting.connect(func(): bodies.erase(id))
+	if guest:
+		body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		body.freeze = true
+
+
+## What the guest needs to know about doors and items. Bit masks follow the item order.
+func summary() -> Array:
+	var busy := 0
+	var gone := 0
+	var bit := 1
+	for marker in items:
+		busy |= bit if items[marker].wait != 0 else 0
+		gone |= 0 if marker.visible else bit
+		bit <<= 1
+	return [unlocked, opened, busy, gone]
+
+
+func mirror(state: Array) -> void:
+	unlocked = state[0]
+	if state[1] and not opened:
+		_open_door()
+	var bit := 1
+	for marker in items:
+		items[marker].wait = -1.0 if state[2] & bit else 0.0
+		items[marker].host_wait = items[marker].wait
+		marker.visible = not state[3] & bit
+		bit <<= 1
+
+
+func _open_door() -> void:
+	opened = true
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(door, "rotation:y", deg_to_rad(-97), 0.48)
 
 
 func _guard(body: StaticBody3D) -> void:
@@ -120,7 +166,7 @@ func prepare(cat: Cat, move: Vector2) -> void:
 	elif cat.crawling and absf(dz) > 0.14:
 		# Guide the capsule past the narrow jambs before it enters the opening.
 		cat.velocity.x = clampf(dx * 22, -1.7, 1.7)
-	if p.z > door.position.z + 0.18 and p.distance_to(latch.position) < 0.52 and not unlocked:
+	if p.z > door.position.z + 0.18 and p.distance_to(latch.position) < 0.52 and not unlocked and not guest:
 		unlocked = true
 		unlatched.emit()
 		fx.sound("prop_clink", p)
@@ -204,6 +250,10 @@ func _eat(cat: Cat) -> void:
 	var marker: Marker3D = _eating[cat]
 	_eating.erase(cat)
 	var item: Dictionary = items[marker]
+	if guest:
+		item.wait = item.get("host_wait", 0.0)
+		return
+	fx.actor = null
 	var food: Dictionary = cat.data.consumables[item.kind]
 	cat.hp = minf(cat.stats.hp, cat.hp + food.hp)
 	cat.energy = minf(cat.data.world.energy.max, cat.energy + food.energy)
@@ -247,10 +297,10 @@ func _impact(cat: Cat, key: String, beat: String) -> void:
 			fx.effect("arranhao", cat, true)
 		"empurrao_pesado":
 			if _at_door(cat):
-				opened = true
+				if guest:
+					return
+				_open_door()
 				_launch(cat, house.get_node("objetos/cesto_roupa"), params.knockback_mps, false)
-				var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-				tween.tween_property(door, "rotation:y", deg_to_rad(-97), 0.48)
 			else:
 				var body := _nearest_prop(cat, params.range_m)
 				if body and body.mass <= params.max_prop_mass_kg:
@@ -266,8 +316,9 @@ func _impact(cat: Cat, key: String, beat: String) -> void:
 
 
 func _launch(cat: Cat, body: RigidBody3D, speed: float, lift: bool) -> void:
-	if not body:
+	if not body or guest:
 		return
+	fx.actor = null
 	var direction := body.global_position - cat.global_position
 	direction.y = 0
 	direction = direction.normalized() if direction.length_squared() > 0.001 else cat.basis.z

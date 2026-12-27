@@ -7,6 +7,7 @@ var locked := false
 const Kit := preload("res://ui/hud/ui_kit.gd")
 const Cat := preload("res://gameplay/cat_actor.gd")
 const Actor := preload("res://gameplay/cat_actor.tscn")
+const BITS := {"attack": 1, "special": 2, "jump": 4, "meow": 8, "interact": 16}
 const KEYS := {
 	"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
@@ -24,6 +25,10 @@ var partner: Cat
 var ai := PartnerAI.new()
 var swap_left := 0.0
 var elapsed := 0.0
+var lead := "bilili"
+var coop ## net/stage_sync.gd when this match is open to a second player, null in solo
+var remote := false ## host: the partner is played on the other device
+var guest := false ## this device mirrors the host
 var _holds := {}
 var _recovery_wait := 0.0
 
@@ -32,9 +37,10 @@ func _ready() -> void:
 	_bind_controls()
 	var levels := Kit.spec("levels.json")
 	var level := Kit.por_id(levels.levels, level_id)
+	world.guest = guest
 	world.setup($House, level, levels.prop_types, fx)
-	active = _spawn("bilili")
-	partner = _spawn("ziluzinha")
+	active = _spawn(lead)
+	partner = _spawn("ziluzinha" if lead == "bilili" else "bilili")
 	ai.configure(spec.partner_ai)
 	rig.touch_controls = hud.toque
 	hud.define_modo_parceira("IA")
@@ -67,6 +73,7 @@ func _spawn(id: String) -> Cat:
 	var cat: Cat = Actor.instantiate()
 	add_child(cat)
 	cat.setup(Kit.gata(id), spec, fx)
+	cat.guest = guest
 	cat.global_transform = $House.get_node("marcadores/gatas/spawn_" + id).global_transform
 	cat.reset_physics_interpolation()
 	world.attach(cat)
@@ -94,8 +101,17 @@ func _focus() -> void:
 
 
 func swap() -> bool:
+	if remote or guest:
+		return coop.ask_swap()
 	if locked or partner.down > 0 or swap_left > 0.00001:
 		return false
+	exchange()
+	fx.sound("troca_personagem", active.global_position)
+	switched.emit(active)
+	return true
+
+
+func exchange() -> void:
 	var previous := active
 	active = partner
 	partner = previous
@@ -103,9 +119,6 @@ func swap() -> bool:
 	_holds.clear()
 	ai.reset()
 	_focus()
-	fx.sound("troca_personagem", active.global_position)
-	switched.emit(active)
-	return true
 
 
 func _sync_hud() -> void:
@@ -120,39 +133,59 @@ func _sync_hud() -> void:
 func _physics_process(dt: float) -> void:
 	if locked:
 		return
+	if guest:
+		coop.mirror(dt)
+		_sync_hud()
+		return
 	elapsed += dt
 	swap_left = maxf(0, swap_left - dt)
 	if Input.is_action_just_pressed("swap"):
 		swap()
-	var move := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	world.prepare(active, move.rotated(-rig.yaw))
-	if Input.is_action_just_pressed("attack"):
-		world.attack(active)
-	if Input.is_action_just_pressed("special"):
-		active.perform(active.ability_for("special"))
-	_hold("meow", spec.abilities[active.ability_for("meow_hold")].params.charge_s, dt)
-	_hold("interact", 0.35, dt)
-	var buttons := Cat.JUMP if Input.is_action_just_pressed("jump") else 0
-	if Input.is_action_just_released("jump"):
-		buttons |= Cat.RELEASE
-	active.tick(move, rig.yaw, buttons, dt)
-	_follow(dt)
+	var pressed := 0
+	var released := 0
+	for key in BITS:
+		pressed |= BITS[key] if Input.is_action_just_pressed(key) else 0
+		released |= BITS[key] if Input.is_action_just_released(key) else 0
+	drive(active, read_move(), rig.yaw, pressed, released, _holds, dt)
+	if remote:
+		coop.drive_partner(dt)
+	else:
+		_follow(dt)
 	_sync_hud()
 
 
-func _hold(key: String, threshold: float, dt: float) -> void:
-	if Input.is_action_just_pressed(key):
-		_holds[key] = 0.0
-	if not _holds.has(key):
+func read_move() -> Vector2:
+	return Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+
+
+## One tick of a cat played by a person, on this device or on the other one.
+func drive(cat: Cat, move: Vector2, yaw: float, pressed: int, released: int, holds: Dictionary, dt: float) -> void:
+	world.prepare(cat, move.rotated(-yaw))
+	if pressed & BITS.attack:
+		world.attack(cat)
+	if pressed & BITS.special:
+		cat.perform(cat.ability_for("special"))
+	_hold(cat, "meow", spec.abilities[cat.ability_for("meow_hold")].params.charge_s, pressed, released, holds, dt)
+	_hold(cat, "interact", 0.35, pressed, released, holds, dt)
+	var buttons := Cat.JUMP if pressed & BITS.jump else 0
+	if released & BITS.jump:
+		buttons |= Cat.RELEASE
+	cat.tick(move, yaw, buttons, dt)
+
+
+func _hold(cat: Cat, key: String, threshold: float, pressed: int, released: int, holds: Dictionary, dt: float) -> void:
+	if pressed & BITS[key]:
+		holds[key] = 0.0
+	if not holds.has(key):
 		return
-	_holds[key] += dt
-	var held: bool = _holds[key] >= threshold
-	if held or Input.is_action_just_released(key):
-		_holds.erase(key)
+	holds[key] += dt
+	var held: bool = holds[key] >= threshold
+	if held or released & BITS[key]:
+		holds.erase(key)
 		if key == "meow":
-			active.perform(active.ability_for("meow_hold") if held else "miado")
+			cat.perform(cat.ability_for("meow_hold") if held else "miado")
 		else:
-			world.interact(active, held)
+			world.interact(cat, held)
 
 
 func _follow(dt: float) -> void:

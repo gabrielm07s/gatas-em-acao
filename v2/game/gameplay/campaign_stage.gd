@@ -28,7 +28,8 @@ func configure(source: PackedScene, info: Dictionary, database: SpecDatabase, di
 
 func _ready() -> void:
 	super()
-	_navigation()
+	if not guest:
+		_navigation()
 	add_child(dialogue)
 	dialogue.setup(self, audio)
 	add_child(combat)
@@ -44,7 +45,9 @@ func _ready() -> void:
 	pause_button.focus_mode = Control.FOCUS_NONE
 	$Overlay.add_child(pause_button)
 	pause_button.pressed.connect(pause_requested.emit)
-	dialogue.box.terminada.connect(_after_scene)
+	dialogue.closed.connect(_after_scene)
+	if guest:
+		freeze_controls(true) # until the host's state arrives
 	dialogue.scene(level.dialogues.intro)
 
 
@@ -95,7 +98,10 @@ func _physics_process(dt: float) -> void:
 	super(dt)
 	if locked:
 		return
-	combat.update(dt)
+	if guest:
+		combat.mirror(dt)
+	else:
+		combat.update(dt)
 	if not finished:
 		audio.zoom(active.zoomies > 0 or partner.zoomies > 0)
 
@@ -127,7 +133,7 @@ func win() -> void:
 
 
 func _after_scene(key: String) -> void:
-	if key == level.dialogues.outro and not won:
+	if key == level.dialogues.outro and not won and not guest:
 		won = true
 		completed.emit({"completed": true, "time_s": elapsed, "damage_taken": combat.damage,
 			"golden_found": combat.golden, "kills": combat.defeated})

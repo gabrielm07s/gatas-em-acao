@@ -17,6 +17,7 @@ var noise: AudioStreamPlayer3D
 var dead := false
 var combat
 var marker: Label3D
+var net_id := 0
 @onready var agent: NavigationAgent3D = $Agent
 
 
@@ -97,17 +98,35 @@ func accept(result: Dictionary) -> void:
 	target.hp = result.hp
 	target.hits = result.hits
 	if result.morreu:
-		dead = true
-		noise.stop()
-		marker.hide()
-		play("die")
+		fade()
 		combat.killed(self)
-		get_tree().create_timer(0.85, false).timeout.connect(queue_free)
 	elif result.estado_novo != result.estado_anterior:
 		_set_state(result.estado_novo, result.duracao_estado_s)
 		if result.carapaca_quebrou:
 			stunned = 1.1
 			play("flipped")
+
+
+## Co-op guest: draws what the host simulated.
+func mirror(pose: Transform3D, clip: String) -> void:
+	var moving := global_position.distance_squared_to(pose.origin) > 0.000004
+	global_transform = pose
+	play(clip)
+	_sound(target.state == "voando", moving or target.state == "voando")
+
+
+func mirror_state(hp: float, state: String) -> void:
+	target.hp = hp
+	if state != target.state:
+		_set_state(state, 0.0)
+
+
+func fade() -> void:
+	dead = true
+	noise.stop()
+	marker.hide()
+	play("die")
+	get_tree().create_timer(0.85, false).timeout.connect(queue_free)
 
 
 func _route(goal: Vector3, dt: float) -> Vector3:

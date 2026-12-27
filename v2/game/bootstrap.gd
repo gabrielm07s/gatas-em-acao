@@ -6,6 +6,7 @@ const Map := preload("res://world_map/world_map.tscn")
 const Stage := preload("res://gameplay/campaign_stage.tscn")
 const Results := preload("res://ui/results/stage_results.tscn")
 const Audio := preload("res://core/audio_director.gd")
+const Coop := preload("res://net/coop_session.gd")
 const PATHS := {
 	"fase1_casa_araxa": "level1_casa_araxa",
 	"fase2_casa_da_vo": "level2_casa_da_vo",
@@ -17,6 +18,7 @@ const PATHS := {
 var db := SpecDatabase.new()
 var progress := ProgressManager.new()
 var audio := Audio.new()
+var coop := Coop.new()
 var pause = Pause.instantiate()
 var overlay := CanvasLayer.new()
 var save_path := "user://save_v2.json"
@@ -44,6 +46,7 @@ func _ready() -> void:
 	add_child(overlay)
 	overlay.add_child(pause)
 	overlay.add_child(notice)
+	add_child(coop)
 	notice.title = "Gatas em Ação"
 	pause.continuar_pedido.connect(resume)
 	pause.voltar_pedido.connect(resume)
@@ -86,7 +89,7 @@ func menu() -> void:
 	_replace(Menu.instantiate())
 	audio.screen("menu_mapa")
 	screen.jogar_solo_pedido.connect(world_map)
-	screen.jogar_dupla_pedido.connect(func(): _message("O modo em dupla ainda está em desenvolvimento."))
+	screen.jogar_dupla_pedido.connect(coop.open_lobby)
 	screen.opcoes_pedidas.connect(options)
 	screen.sair_pedido.connect(get_tree().quit)
 
@@ -102,8 +105,10 @@ func world_map() -> void:
 	screen.jogar_pressionado.connect(play)
 
 
-func play(id: String) -> void:
-	if not progress.is_unlocked(id):
+func play(id: String, invited := false) -> void:
+	if not invited and coop.refuses_play():
+		return
+	if not invited and not progress.is_unlocked(id):
 		_message("Conclua a casa anterior para liberar esta fase.")
 		return
 	var file: String = PATHS[id]
