@@ -69,6 +69,12 @@ func mostra_interagir(sim: bool) -> void:
 	_botoes[&"interact"].visible = sim
 
 
+func define_rotulo_interagir(texto: String) -> void:
+	var visual: BotaoRedondo = visuais[&"interact"]
+	if visual.texto != texto:
+		visual.texto = texto
+
+
 ## Áreas ocupadas (globais), para conferir sobreposição.
 func areas() -> Array[Rect2]:
 	var lista: Array[Rect2] = []

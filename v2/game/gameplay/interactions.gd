@@ -22,6 +22,7 @@ var latch: Marker3D
 var push: Marker3D
 var door: AnimatableBody3D
 var _gate := {}
+var _door_hint: Label3D
 var _locked_rooms := {}
 var _blockers := {}
 var _door_room: String
@@ -143,6 +144,17 @@ func _setup_gate(config: Dictionary, room_id: String, level: Dictionary) -> void
 	latch = _marker(config.latch)
 	if config.has("push"):
 		push = _marker(config.push)
+	if config.has("obstacle"):
+		_door_hint = Label3D.new()
+		_door_hint.font_size = 38
+		_door_hint.pixel_size = 0.0028
+		_door_hint.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_door_hint.no_depth_test = true
+		_door_hint.outline_size = 8
+		_door_hint.outline_modulate = Color(0.12, 0.06, 0.02, 0.95)
+		_door_hint.position = passage.global_position + Vector3.UP * 0.72
+		_door_hint.hide()
+		add_child(_door_hint)
 	if config.has("hazard"):
 		_robot = house.get_node("perigos/" + config.hazard)
 		_trigger = _marker(config.trigger)
@@ -157,6 +169,8 @@ func _turn(body: Node3D, axis: String, angle: float) -> Tween:
 func _open_door() -> void:
 	opened = true
 	unlocked = true
+	if _door_hint:
+		_door_hint.hide()
 	_locked_rooms.erase(_door_room)
 	var angle := deg_to_rad(_gate.open_deg) if _gate.has("open_deg") else float(door.get_meta("giro_y_aberta"))
 	_turn(door, "y", angle).finished.connect(door_opened.emit)
@@ -243,17 +257,44 @@ func wait_for_door(cat: Cat) -> bool:
 		and (not opened or door.rotation.y > -1.5))
 
 
+func _update_door_hint(cat: Cat) -> void:
+	if not _door_hint:
+		return
+	if opened:
+		_door_hint.hide()
+		return
+	var stage := get_parent()
+	if cat != stage.active:
+		return
+	var dist := cat.global_position.distance_to(passage.global_position)
+	if dist > 2.6 or absf(cat.global_position.y - passage.global_position.y) > 0.6:
+		_door_hint.hide()
+		return
+	_door_hint.show()
+	if unlocked:
+		_door_hint.text = "EMPURRE! (E / Usar)" if cat.id == push.get_meta("character") else "Belinha: empurre a porta!"
+		_door_hint.modulate = Color("80ed99")
+		_door_hint.position = push.global_position + Vector3.UP * 0.72
+	else:
+		_door_hint.text = "Passe por baixo!" if cat.id == passage.get_meta("character") else "Zilu: passe por baixo!"
+		_door_hint.modulate = Color("ffe77d")
+		_door_hint.position = passage.global_position + Vector3.UP * 0.72
+
+
 func prepare(cat: Cat, move: Vector2) -> void:
+	_update_door_hint(cat)
 	if not passage or cat.id != passage.get_meta("character") or (opened and not _robot and not _gate.has("lever")):
 		cat.set_crawl(false)
 		return
 	var p := cat.global_position
 	var along := Vector3.RIGHT if _gate.axis == "x" else Vector3.BACK
 	var across := Vector3.BACK if _gate.axis == "x" else Vector3.RIGHT
-	var cross := (passage.position - p).dot(across)
+	var cross := (passage.global_position - p).dot(across)
 	var dir := Vector3(move.x, 0, move.y).dot(along)
-	var gap := (door.position - p).dot(along)
-	var near := absf(p.y - passage.position.y) < 0.09 and absf(cross) < 0.17
+	var gap := (door.global_position - p).dot(along)
+	var wide_gap := not _robot and not _gate.has("lever")
+	var cross_limit := 0.42 if wide_gap else 0.17
+	var near := absf(p.y - passage.global_position.y) < (0.14 if wide_gap else 0.09) and absf(cross) < cross_limit
 	if _robot:
 		# The panel runs alongside the door. Stay small on the way back, too.
 		var offset := (p - passage.position).dot(along)
@@ -261,11 +302,19 @@ func prepare(cat: Cat, move: Vector2) -> void:
 	else:
 		if _gate.has("lever"):
 			gap = (passage.position - p).dot(along) + _gate.duct_length_m
-		near = near and absf(gap) < 0.43 and (absf(gap) < 0.18 or dir * gap > 0)
+		var reach_gap := 0.56 if wide_gap else 0.43
+		var hold_gap := 0.30 if wide_gap else 0.18
+		var moving_in := (dir * gap > -0.05) if wide_gap else (dir * gap > 0)
+		near = near and absf(gap) < reach_gap and (absf(gap) < hold_gap or moving_in)
 	cat.set_crawl(near and cat.action == "")
 	if cat.crawling:
-		if _gate.has("obstacle") and gap < -0.125 and dir > 0:
+		if _gate.has("obstacle") and gap < -0.10 and dir > -0.05:
 			cat.velocity.x = -1.6
+			cat.global_position.x = move_toward(cat.global_position.x, latch.global_position.x, 0.015)
+		elif wide_gap and absf(gap) < 0.48:
+			cat.velocity += across * (clampf(cross * 22, -1.7, 1.7) - cat.velocity.dot(across))
+			if absf(cross) > 0.025 and (dir * gap > -0.05 or absf(gap) < 0.22):
+				cat.global_position += across * clampf(cross * 0.25, -0.035, 0.035)
 		elif absf(gap) > 0.14 or _robot:
 			cat.velocity += across * (clampf(cross * 22, -1.7, 1.7) - cat.velocity.dot(across))
 	if guest:
@@ -279,16 +328,19 @@ func prepare(cat: Cat, move: Vector2) -> void:
 			cat.velocity = Vector3.ZERO
 			cat.reset_physics_interpolation()
 		return
-	if opened or unlocked or p.distance_to(latch.position) >= 0.52:
+	var latch_radius := 0.95 if wide_gap else 0.52
+	if opened or unlocked or absf(p.y - latch.global_position.y) > 0.45 or p.distance_to(latch.global_position) >= latch_radius:
 		return
 	if _robot:
 		if stun_left > 0 and cat.crawling:
 			_open_door()
-	elif gap < -0.18:
+	elif gap < (-0.10 if wide_gap else -0.18):
 		if _gate.has("obstacle"):
 			unlocked = true
 			unlatched.emit()
+			fx.sound("prop_clang", latch.global_position)
 			fx.sound("prop_clink", p)
+			fx.effect("petisco_coleta", latch)
 		elif _key_found:
 			_open_door()
 
@@ -343,7 +395,20 @@ func _at_door(cat: Cat) -> bool:
 	if not push or opened or cat.id != push.get_meta("character"):
 		return false
 	var can_push := not unlocked if _gate.has("lever") else unlocked
-	return can_push and cat.global_position.distance_to(push.position) < 0.58
+	var reach := 1.15 if not _gate.has("lever") else 0.58
+	return can_push and absf(cat.global_position.y - push.global_position.y) < 0.45 and cat.global_position.distance_to(push.global_position) < reach
+
+
+func _armored_enemy(cat: Cat):
+	if not combat_enabled or not combat or "empurrao_pesado" not in cat.sheet.abilities:
+		return null
+	for enemy in combat.enemies:
+		if not is_instance_valid(enemy) or enemy.dead or enemy.target.state != "blindada":
+			continue
+		var diff: Vector3 = enemy.global_position - cat.global_position
+		if absf(diff.y) <= 0.45 and diff.slide(Vector3.UP).length() <= 0.85:
+			return enemy
+	return null
 
 
 func _blocker(cat: Cat) -> RigidBody3D:
@@ -365,13 +430,23 @@ func _move_blocker(body: RigidBody3D) -> void:
 
 
 func can_interact(cat: Cat) -> bool:
-	return _at_door(cat) or _blocker(cat) != null or _near_item(cat) != null or _nearest_prop(cat, 0.55) != null
+	return _at_door(cat) or _blocker(cat) != null or _armored_enemy(cat) != null or _near_item(cat) != null or _nearest_prop(cat, 0.55) != null
+
+
+func interact_label(cat: Cat) -> String:
+	if _at_door(cat) or _blocker(cat) != null:
+		return "Empurrar"
+	if _armored_enemy(cat) != null:
+		return "Virar"
+	return "Usar"
 
 
 func interact(cat: Cat, held: bool) -> bool:
 	if _at_door(cat):
 		return cat.perform(push.get_meta("ability"))
 	if _blocker(cat):
+		return cat.perform("empurrao_pesado")
+	if _armored_enemy(cat) != null:
 		return cat.perform("empurrao_pesado")
 	var marker := _near_item(cat)
 	if marker:

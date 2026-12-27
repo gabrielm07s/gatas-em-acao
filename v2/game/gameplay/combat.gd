@@ -171,13 +171,17 @@ func _impact(cat, key: String, beat: String) -> void:
 			candidates = [prey]
 	candidates.sort_custom(func(a, b): return a.position.distance_squared_to(origin) < b.position.distance_squared_to(origin))
 	for enemy in candidates:
-		var diff: Vector3 = enemy.position - origin
+		var diff: Vector3 = enemy.global_position - cat.global_position
 		var distance := diff.length()
 		var allowance := 0.55 if enemy == boss else 0.1
 		if key == "barrigada_sismica":
-			if absf(diff.y) > params.max_height_diff_m:
+			if absf(diff.y) > params.max_height_diff_m + 0.10:
 				continue
-			allowance = 0.0
+			distance = diff.slide(Vector3.UP).length()
+			allowance = 0.25
+		elif ability.damage_type == "push" and enemy != boss:
+			distance = diff.slide(Vector3.UP).length()
+			allowance = 0.35
 		if distance > reach + allowance or not visible_to(cat, enemy):
 			continue
 		if arc < 360 and cat.basis.z.dot(diff.slide(Vector3.UP).normalized()) < cos(deg_to_rad(arc * 0.5)):
@@ -259,7 +263,12 @@ func resolve(enemy, hit: Dictionary, cat) -> Dictionary:
 		fx.effect(result.evento_vfx, enemy)
 		stage.dialogue.hint(enemy.sheet)
 	if result.carapaca_quebrou and enemy != boss:
+		fx.sound("prop_crash", enemy.global_position)
+		enemy.polish.crack(enemy.global_position - cat.global_position)
 		stage.dialogue.bark("combo_da_dupla")
+	elif result.estado_novo == "virada" and result.estado_anterior != "virada" and enemy != boss:
+		fx.sound("prop_thud", enemy.global_position)
+		enemy.polish.flip()
 	if result.retaliacao:
 		var response: Dictionary = result.retaliacao
 		hurt(cat, response.damage)
@@ -270,9 +279,10 @@ func resolve(enemy, hit: Dictionary, cat) -> Dictionary:
 			cat.action = ""
 			cat.velocity = away * 4.0 + Vector3.UP * 1.8
 			cloud(enemy.position, response.radius_m, 4.0 if response.effect == "nuvem_toxica" else 0.7)
-	if result.dano_aplicado > 0 and hit.get("golpe") in ["ataque_basico", "arranhao_veloz", "unhada_dupla", "bote_aereo", "objeto_arremessado"]:
-		enemy.polish.hit(enemy.global_position - cat.global_position)
-		if hit.golpe != "objeto_arremessado":
+	if result.dano_aplicado > 0:
+		if not (result.carapaca_quebrou and enemy != boss):
+			enemy.polish.hit(enemy.global_position - cat.global_position)
+		if hit.get("golpe") in ["ataque_basico", "arranhao_veloz", "unhada_dupla", "bote_aereo"]:
 			cat.polish.pause_left = cat.polish.HIT_STOP
 	enemy.accept(result)
 	return result

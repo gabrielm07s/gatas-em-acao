@@ -44,21 +44,64 @@ func hit(direction: Vector3) -> void:
 	_overlay(_material)
 	_flash = 0.10
 	_material.set_shader_parameter("flash", 1.0)
+	_sparks(direction, 7, Color(1.9, 1.05, 0.25), Vector3(0.012, 0.035, 0.012), 1.0, 2.3, 0.16)
+
+
+func crack(direction: Vector3) -> void:
+	pause_left = HIT_STOP
+	_overlay(_material)
+	_flash = 0.22
+	_material.set_shader_parameter("flash", 1.0)
+	_sparks(direction, 16, Color(1.6, 0.92, 0.3), Vector3(0.02, 0.045, 0.02), 1.4, 3.1, 0.32)
+	callout("CASCA RACHADA!", Color("ffd166"))
+
+
+func flip() -> void:
+	_overlay(_material)
+	_flash = 0.14
+	_material.set_shader_parameter("flash", 1.0)
+	callout("VIRADA!", Color("90e0ef"))
+
+
+func callout(text: String, color: Color) -> void:
+	if not is_inside_tree():
+		return
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 38
+	label.pixel_size = 0.0028
+	label.modulate = color
+	label.outline_size = 8
+	label.outline_modulate = Color(0.12, 0.06, 0.02, 0.95)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	var parent := _body.get_parent()
+	parent.add_child(label)
+	label.global_position = _body.global_position + Vector3.UP * 0.28
+	var tween := label.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(label, "global_position:y", label.global_position.y + 0.30, 0.9)
+	tween.tween_property(label, "modulate:a", 0.0, 0.9).set_delay(0.25)
+	tween.chain().tween_callback(label.queue_free)
+
+
+func _sparks(direction: Vector3, count: int, color: Color, chip_size: Vector3, min_speed: float, max_speed: float, life: float) -> void:
 	var sparks := CPUParticles3D.new()
-	sparks.amount = 7
+	sparks.amount = count
 	sparks.one_shot = true
 	sparks.explosiveness = 1.0
-	sparks.lifetime = 0.16
-	sparks.direction = (direction.normalized() + Vector3.UP * 0.7).normalized()
-	sparks.spread = 34
-	sparks.initial_velocity_min = 1.0
-	sparks.initial_velocity_max = 2.3
+	sparks.lifetime = life
+	var aim := direction.normalized() if direction.length_squared() > 0.0001 else Vector3.UP
+	sparks.direction = (aim + Vector3.UP * 0.7).normalized()
+	sparks.spread = 42 if count > 8 else 34
+	sparks.initial_velocity_min = min_speed
+	sparks.initial_velocity_max = max_speed
 	sparks.gravity = Vector3.DOWN * 5
 	var chip := BoxMesh.new()
-	chip.size = Vector3(0.012, 0.035, 0.012)
+	chip.size = chip_size
 	var gold := StandardMaterial3D.new()
 	gold.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	gold.albedo_color = Color(1.9, 1.05, 0.25)
+	gold.albedo_color = color
 	chip.material = gold
 	sparks.mesh = chip
 	_body.get_parent().add_child(sparks)
