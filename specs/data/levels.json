@@ -6,7 +6,7 @@
     "top_m": "Altura do tampo acima do floor_y do cômodo.",
     "from": "Apoio anterior da rota: 'chao' ou o id de outro climbable do mesmo nível.",
     "access": "'ambas' ou o id da única gata que alcança.",
-    "positions": "Coordenadas de mundo [x, y, z]. As Fases 1 a 4 têm posições: a 1 herdada do protótipo e as outras do cenário modelado. Na 5 elas saem do blockout da Etapa C."
+    "positions": "Coordenadas de mundo [x, y, z]. A Fase 1 herdou as posições do protótipo e as outras saíram do cenário modelado."
   },
   "extension": {
     "allow_new_levels": true,
@@ -594,15 +594,15 @@
       "removed_elements": [],
       "forbidden_names": [],
       "victory_spots": {
-        "ziluzinha": { "room": "salao_do_trono", "on": "trono_de_latas" },
-        "bilili": { "room": "salao_do_trono", "on": "chao" }
+        "ziluzinha": { "room": "salao_do_trono", "on": "trono_de_latas", "position": [11.0, 1.8, 1.25] },
+        "bilili": { "room": "salao_do_trono", "on": "chao", "position": [11.35, 0, 3.05] }
       },
       "rooms": [
         { "id": "tunel_do_ralo", "name": "Túnel do ralo", "floor_y": 0, "bounds_m": [0, 4, 5, 8] },
         { "id": "salao_do_trono", "name": "Salão do trono", "floor_y": 0, "bounds_m": [5, 0, 17, 12] }
       ],
       "connections": [{ "from": "tunel_do_ralo", "to": "salao_do_trono", "type": "vao", "access": "ambas" }],
-      "start": { "room": "tunel_do_ralo" },
+      "start": { "room": "tunel_do_ralo", "position": [1.7, 0, 5.65] },
       "checkpoints": ["tunel_do_ralo", "salao_do_trono"],
       "climbables": [
         { "id": "cano_tunel", "name": "Cano do túnel", "room": "tunel_do_ralo", "top_m": 0.7, "from": "chao", "access": "ambas" },
@@ -614,26 +614,26 @@
         { "id": "lustre_de_talheres", "name": "Lustre de talheres", "room": "salao_do_trono", "top_m": 3.1, "from": "pilha_de_pratos", "access": "ziluzinha" }
       ],
       "props": [
-        { "id": "lata_1", "type": "metal", "room": "salao_do_trono", "on": "chao" },
-        { "id": "lata_2", "type": "metal", "room": "salao_do_trono", "on": "chao" },
-        { "id": "lata_3", "type": "metal", "room": "salao_do_trono", "on": "chao" },
-        { "id": "lata_4", "type": "metal", "room": "salao_do_trono", "on": "caixote_norte" },
-        { "id": "prato_lascado_1", "type": "ceramica_leve", "room": "salao_do_trono", "on": "pilha_de_pratos" },
-        { "id": "prato_lascado_2", "type": "ceramica_leve", "room": "salao_do_trono", "on": "pilha_de_pratos" },
-        { "id": "vidro_perfume", "type": "vidro", "room": "salao_do_trono", "on": "trono_de_latas" },
-        { "id": "patinho_borracha", "type": "plastico", "room": "tunel_do_ralo", "on": "chao" },
-        { "id": "caixote_solto", "type": "movel_empurravel", "room": "salao_do_trono", "on": "chao" }
+        { "id": "lata_1", "type": "metal", "room": "salao_do_trono", "on": "chao", "position": [7.75, 0, 6.95] },
+        { "id": "lata_2", "type": "metal", "room": "salao_do_trono", "on": "chao", "position": [13.55, 0, 2.75] },
+        { "id": "lata_3", "type": "metal", "room": "salao_do_trono", "on": "chao", "position": [9.55, 0, 9.35] },
+        { "id": "lata_4", "type": "metal", "room": "salao_do_trono", "on": "caixote_norte", "position": [9.56, 0.9, 1.5] },
+        { "id": "prato_lascado_1", "type": "ceramica_leve", "room": "salao_do_trono", "on": "pilha_de_pratos", "position": [14.6, 1.7, 9.92] },
+        { "id": "prato_lascado_2", "type": "ceramica_leve", "room": "salao_do_trono", "on": "pilha_de_pratos", "position": [14.6, 1.7, 9.34] },
+        { "id": "vidro_perfume", "type": "vidro", "room": "salao_do_trono", "on": "trono_de_latas", "position": [11.66, 1.8, 1.42] },
+        { "id": "patinho_borracha", "type": "plastico", "room": "tunel_do_ralo", "on": "chao", "position": [3.35, 0, 7.05] },
+        { "id": "caixote_solto", "type": "movel_empurravel", "room": "salao_do_trono", "on": "chao", "position": [15.18, 0, 7.45] }
       ],
-      "enemies": [{ "enemy_id": "dona_baratona", "room": "salao_do_trono", "count": 1 }],
+      "enemies": [{ "enemy_id": "dona_baratona", "room": "salao_do_trono", "count": 1, "positions": [[11.0, 0, 6.0]] }],
       "enemy_total": 1,
       "boss": "dona_baratona",
       "items": {
-        "caixa_de_areia": [{ "room": "salao_do_trono" }],
-        "tigelas": [{ "room": "tunel_do_ralo" }],
+        "caixa_de_areia": [{ "room": "salao_do_trono", "position": [6.3, 0, 10.35] }],
+        "tigelas": [{ "room": "tunel_do_ralo", "position": [1.05, 0, 7.2] }],
         "petisquinhos": 12
       },
       "hazards": [
-        { "id": "poca_de_esgoto", "room": "salao_do_trono", "damage": 4, "behavior": "Poças rasas que reduzem a velocidade em 40%. O dano é por segundo." }
+        { "id": "poca_de_esgoto", "room": "salao_do_trono", "positions": [[8.0, 0, 8.35], [14.25, 0, 3.35], [7.85, 0, 3.75]], "damage": 4, "behavior": "Poças rasas que reduzem a velocidade em 40%. O dano é por segundo." }
       ],
       "puzzles": [
         {
@@ -655,7 +655,7 @@
           "type": "cuidado_ou_tesouro",
           "any_of": [
             { "type": "dano_maximo", "max_damage_taken": 120 },
-            { "type": "petisco_dourado", "room": "tunel_do_ralo", "on": "nicho_tunel", "hint": "No nicho escuro do túnel, antes de entrar no salão." }
+            { "type": "petisco_dourado", "room": "tunel_do_ralo", "on": "nicho_tunel", "hint": "No nicho escuro do túnel, antes de entrar no salão.", "position": [3.12, 2.1, 4.05] }
           ]
         }
       ],

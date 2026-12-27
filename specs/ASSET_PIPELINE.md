@@ -217,6 +217,30 @@ python v2/assets_src/levels/level4_casarao/godot_fase4.py importa monta assa val
 - A navegação das gatas cobre porão, escada, térreo e sótão numa região só. As duas `NavigationLink3D` (escada do sótão e monta-cargas) começam desligadas.
 - `legivel` fotografa a Ziluzinha nos cantos mais escuros, com e sem ela, e reprova contraste abaixo de 0,35 contra o fundo.
 
+**Fase 5** em [level5_covil](../v2/assets_src/levels/level5_covil/), com as texturas próprias em `texturas_cov.py`.
+
+```powershell
+blender -b --factory-startup --python v2/assets_src/levels/level5_covil/texturas_cov.py -- v2/game/levels/level5_covil/texturas
+```
+
+```powershell
+blender -b --factory-startup --python v2/assets_src/levels/level5_covil/modela.py
+```
+
+```powershell
+python v2/assets_src/levels/level5_covil/godot_fase5.py importa monta assa valida legivel folha video mede
+```
+
+- O ralo e a claraboia ficam no mesmo eixo, em (11, 6). O feixe é um `SpotLight3D` acima da grade do teto: é a única luz com sombra e desenha as barras no piso.
+- Num raio de 3,25 m em volta do ralo não há nenhum colisor. As tampinhas e moedas do piso têm menos de 2 cm e são só visuais.
+- Os 7 apoios de `levels.json` levam o grupo `climbable`. As estantes, a bancada, os tambores e os canos usam as mesmas alturas, no grupo `apoio_de_cenario`, com `top_m`, `access` e `from` em metadata.
+- `caixote_norte` e `caixote_sul` estão no grupo `boss_crate`, o alvo da investida.
+- O lustre é um corpo só, com malha, luz e colisor, e origem no centro do tampo. A Etapa D pode descer o conjunto inteiro. As correntes ficam no teto.
+- `mecanismos/portao_de_grade` começa erguido e guarda `y_aberto` e `y_fechado`.
+- Há três malhas de navegação: gatas, ativa; crias (`navigation_layers` 2) e Dona Baratona (`navigation_layers` 4, raio de 0,50 m), desligadas até a Etapa D dar um mapa a cada uma.
+- As crias têm marcadores próprios em `marcadores/invocacoes`, fora de `marcadores/baratas`, que o gameplay lê como spawn inicial.
+- As câmeras ficam em `marcadores/cutscene`, com `shot`, `alvo` e `fov` em metadata. Os nomes de tomada são os de `dialogues.json`.
+
 ### 4.2 Kit modular
 
 - Grade de 0,5 m. Paredes de 0,14 m de espessura, no pé-direito de cada piso.
