@@ -1,8 +1,9 @@
+#include "boss_state_machine.hpp"
+#include "combat_resolver.hpp"
+#include "progress_manager.hpp"
 #include "spec_database.hpp"
 
 // Included so the Stage D contracts are compiled on every platform.
-#include "stage_d/boss_state_machine.hpp"
-#include "stage_d/combat_resolver.hpp"
 #include "stage_d/lan_sync_manager.hpp"
 #include "stage_d/partner_ai.hpp"
 #include "stage_d/pet_controller.hpp"
@@ -16,6 +17,9 @@ using namespace godot;
 static void initialize_gatas_core(ModuleInitializationLevel p_level) {
 	if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
 		GDREGISTER_CLASS(gatas_core::SpecDatabase);
+		GDREGISTER_CLASS(gatas_core::CombatResolver);
+		GDREGISTER_CLASS(gatas_core::BossStateMachine);
+		GDREGISTER_CLASS(gatas_core::ProgressManager);
 	}
 }
 
