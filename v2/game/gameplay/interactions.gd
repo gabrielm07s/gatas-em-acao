@@ -1,11 +1,16 @@
 extends Node3D
 
+signal launched(cat, body)
+signal unlatched
+signal golden_found
+
 const Cat := preload("res://gameplay/cat_actor.gd")
 const EXCLUSIVE := 4
 
 var house: Node3D
 var fx
 var props: Dictionary
+var combat_enabled := false
 var items := {}
 var unlocked := false
 var opened := false
@@ -21,15 +26,19 @@ func setup(stage: Node3D, level: Dictionary, types: Dictionary, feedback: Node3D
 	house = stage
 	props = types
 	fx = feedback
-	door = house.get_node("porta_do_banheiro")
-	var puzzles := house.get_node("marcadores/puzzles")
-	passage = puzzles.get_node("porta_do_banheiro_passagem")
-	latch = puzzles.get_node("porta_do_banheiro_trinco")
-	push = puzzles.get_node("porta_do_banheiro_empurrao")
+	door = house.get_node_or_null("porta_do_banheiro")
+	opened = door == null
+	if door:
+		var puzzles := house.get_node("marcadores/puzzles")
+		passage = puzzles.get_node("porta_do_banheiro_passagem")
+		latch = puzzles.get_node("porta_do_banheiro_trinco")
+		push = puzzles.get_node("porta_do_banheiro_empurrao")
 	for furniture in level.climbables:
 		if furniture.access != "ambas":
 			_access[furniture.id] = furniture.access
-			_guard(house.get_node("colisores/" + furniture.id))
+			var body := house.get_node("colisores").find_child(furniture.id, true, false)
+			if body is StaticBody3D:
+				_guard(body)
 	for marker in house.get_node("marcadores/itens").get_children():
 		var kind := "petisquinho"
 		if marker.name == "caixa_de_areia":
@@ -73,7 +82,7 @@ func _treat(marker: Marker3D) -> void:
 
 
 func attach(cat: Cat) -> void:
-	if cat.id not in _access.values():
+	if _access and cat.id not in _access.values():
 		cat.collision_mask |= EXCLUSIVE
 	cat.impact.connect(_impact)
 
@@ -113,6 +122,7 @@ func prepare(cat: Cat, move: Vector2) -> void:
 		cat.velocity.x = clampf(dx * 22, -1.7, 1.7)
 	if p.z > door.position.z + 0.18 and p.distance_to(latch.position) < 0.52 and not unlocked:
 		unlocked = true
+		unlatched.emit()
 		fx.sound("prop_clink", p)
 
 
@@ -200,6 +210,8 @@ func _eat(cat: Cat) -> void:
 	fx.sound("comer_tigela", cat.global_position)
 	if food.respawn_s == null:
 		marker.hide()
+		if marker.name == "petisco_dourado":
+			golden_found.emit()
 		fx.effect("petisco_coleta", cat)
 	else:
 		item.wait = food.respawn_s
@@ -213,7 +225,8 @@ func _impact(cat: Cat, key: String, beat: String) -> void:
 			_eat(cat)
 		"miado":
 			fx.sound("miado_" + cat.id, pos)
-			fx.effect("faro_bigodes", cat)
+			if not combat_enabled:
+				fx.effect("faro_bigodes", cat)
 		"miado_sonico_grave", "miado_sonico_agudo":
 			fx.sound(key, pos)
 			fx.effect("miado_sonico_grave" if key.ends_with("grave") else "miado_sonico", cat)
@@ -228,7 +241,8 @@ func _impact(cat: Cat, key: String, beat: String) -> void:
 		"coelhinho":
 			if beat == "impact":
 				fx.sound(key, pos)
-				fx.effect("coelhinho", cat)
+				if not combat_enabled:
+					fx.effect("coelhinho", cat)
 		"bote_aereo":
 			fx.effect("arranhao", cat, true)
 		"empurrao_pesado":
@@ -259,6 +273,7 @@ func _launch(cat: Cat, body: RigidBody3D, speed: float, lift: bool) -> void:
 	direction = direction.normalized() if direction.length_squared() > 0.001 else cat.basis.z
 	if lift:
 		direction = (direction + Vector3.UP * 0.32).normalized()
+	launched.emit(cat, body)
 	body.freeze = false
 	body.continuous_cd = true
 	body.sleeping = false

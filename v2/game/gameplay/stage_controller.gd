@@ -1,5 +1,9 @@
 extends Node3D
 
+signal switched(cat)
+var level_id := "fase1_casa_araxa"
+var locked := false
+
 const Kit := preload("res://ui/hud/ui_kit.gd")
 const Cat := preload("res://gameplay/cat_actor.gd")
 const Actor := preload("res://gameplay/cat_actor.tscn")
@@ -27,7 +31,7 @@ var _recovery_wait := 0.0
 func _ready() -> void:
 	_bind_controls()
 	var levels := Kit.spec("levels.json")
-	var level := Kit.por_id(levels.levels, "fase1_casa_araxa")
+	var level := Kit.por_id(levels.levels, level_id)
 	world.setup($House, level, levels.prop_types, fx)
 	active = _spawn("bilili")
 	partner = _spawn("ziluzinha")
@@ -90,7 +94,7 @@ func _focus() -> void:
 
 
 func swap() -> bool:
-	if swap_left > 0.00001:
+	if locked or partner.down > 0 or swap_left > 0.00001:
 		return false
 	var previous := active
 	active = partner
@@ -100,6 +104,7 @@ func swap() -> bool:
 	ai.reset()
 	_focus()
 	fx.sound("troca_personagem", active.global_position)
+	switched.emit(active)
 	return true
 
 
@@ -113,6 +118,8 @@ func _sync_hud() -> void:
 
 
 func _physics_process(dt: float) -> void:
+	if locked:
+		return
 	elapsed += dt
 	swap_left = maxf(0, swap_left - dt)
 	if Input.is_action_just_pressed("swap"):
@@ -161,9 +168,9 @@ func _follow(dt: float) -> void:
 		move = Vector2(0, 1) if start.z < 3.54 else Vector2.ZERO
 	world.prepare(partner, move)
 	# Round the handrail at either landing before turning onto the ramp.
-	if goal.z < 1.12 and start.z > 0.82 and goal.x < 5.65 and start.y > 2.75 and start.x > 5.56:
+	if level_id == "fase1_casa_araxa" and goal.z < 1.12 and start.z > 0.82 and goal.x < 5.65 and start.y > 2.75 and start.x > 5.56:
 		move = Vector2(6.03 - start.x, 0.56 - start.z).normalized()
-	elif goal.z < 1.12 and start.z > 0.82 and goal.x > 1.34 and start.y < 0.13 and start.x < 2.3:
+	elif level_id == "fase1_casa_araxa" and goal.z < 1.12 and start.z > 0.82 and goal.x > 1.34 and start.y < 0.13 and start.x < 2.3:
 		move = Vector2(1.02 - start.x, 0.56 - start.z).normalized()
 	var jump := 0
 	if active.is_on_floor() and partner.is_on_floor() and partner.is_on_wall() and goal.y - start.y > 0.22 and not partner.crawling and start.distance_to(goal) > 1.16:
