@@ -5,8 +5,8 @@
 
 // Included so the Stage D contracts are compiled on every platform.
 #include "stage_d/lan_sync_manager.hpp"
-#include "stage_d/partner_ai.hpp"
-#include "stage_d/pet_controller.hpp"
+#include "partner_ai.hpp"
+#include "pet_controller.hpp"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
@@ -20,6 +20,8 @@ static void initialize_gatas_core(ModuleInitializationLevel p_level) {
 		GDREGISTER_CLASS(gatas_core::CombatResolver);
 		GDREGISTER_CLASS(gatas_core::BossStateMachine);
 		GDREGISTER_CLASS(gatas_core::ProgressManager);
+		GDREGISTER_CLASS(gatas_core::d1::PetController);
+		GDREGISTER_CLASS(gatas_core::d1::PartnerAI);
 	}
 }
 

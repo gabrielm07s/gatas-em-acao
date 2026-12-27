@@ -92,11 +92,15 @@ func define_gata_ativa(id: String) -> void:
 
 
 func define_vida(id: String, hp: float) -> void:
+	if _vida.get(id) == hp:
+		return
 	_vida[id] = clampf(hp, 0.0, float(Kit.gata(id).stats.hp))
 	_atualiza_barras()
 
 
 func define_energia(id: String, valor: float) -> void:
+	if _energia.get(id) == valor:
+		return
 	_energia[id] = clampf(valor, 0.0, float(Kit.spec("characters.json").world.energy.max))
 	_atualiza_barras()
 
@@ -119,6 +123,14 @@ func define_baratas(restantes: int) -> void:
 func inicia_zoomies() -> void:
 	_zoomies = float(Kit.spec("characters.json").status_effects.zoomies.duration_s)
 	_barra_zoomies.max_value = _zoomies
+	_atualiza_zoomies()
+
+
+func sincroniza_zoomies(restante: float) -> void:
+	if restante == _zoomies:
+		return
+	_barra_zoomies.max_value = float(Kit.spec("characters.json").status_effects.zoomies.duration_s)
+	_zoomies = restante
 	_atualiza_zoomies()
 
 
