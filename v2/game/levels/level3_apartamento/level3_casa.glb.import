@@ -1,0 +1,154 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://ownqrc800v2x"
+path="res://.godot/imported/level3_casa.glb-3f625a1e04402b19a690cecb529a6052.scn"
+
+[deps]
+
+source_file="res://levels/level3_apartamento/level3_casa.glb"
+dest_files=["res://.godot/imported/level3_casa.glb-3f625a1e04402b19a690cecb529a6052.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=2
+meshes/lightmap_texel_size=0.025
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"colcha": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/colcha.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/colcha.tres"
+},
+"concreto": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/concreto.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/concreto.tres"
+},
+"couro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/couro.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/couro.tres"
+},
+"espelho": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/espelho.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/espelho.tres"
+},
+"fosco": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/fosco.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/fosco.tres"
+},
+"inox": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/inox.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/inox.tres"
+},
+"laca": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/laca.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/laca.tres"
+},
+"led": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/led.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/led.tres"
+},
+"luz": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/luz.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/luz.tres"
+},
+"madeira": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/madeira.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/madeira.tres"
+},
+"metal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/metal.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/metal.tres"
+},
+"neon": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/neon.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/neon.tres"
+},
+"neon_ciano": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/neon_ciano.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/neon_ciano.tres"
+},
+"porcelanato": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/porcelanato.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/porcelanato.tres"
+},
+"quadros": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/quadros.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/quadros.tres"
+},
+"quartzo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/quartzo.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/quartzo.tres"
+},
+"reboco": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/reboco.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/reboco.tres"
+},
+"tecido": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/tecido.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/tecido.tres"
+},
+"tela": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/tela.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/tela.tres"
+},
+"trico": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/trico.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/trico.tres"
+},
+"vinilico": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/level3_apartamento/materiais/vinilico.tres",
+"use_external/path": "res://levels/level3_apartamento/materiais/vinilico.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=0

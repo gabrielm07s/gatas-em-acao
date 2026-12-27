@@ -177,6 +177,24 @@ python v2/assets_src/levels/level2_casa_da_vo/godot_fase2.py importa monta assa 
 - Quatro GLBs por fase: `casa` (com lightmap), `leves` (cortinas, vidros e folhas, iluminados pelas sondas), `exterior` e `colisores`. Cada objeto derrubável tem o seu GLB em `props/`.
 - As sondas de reflexo somam lightmap e lâmpadas e saem claras demais. Na Fase 1 a intensidade é 0,40, e 0,62 no banheiro.
 
+**Fase 3** em [level3_apartamento](../v2/assets_src/levels/level3_apartamento/), com as texturas próprias em `texturas_ap.py`.
+
+```powershell
+blender -b --factory-startup --python v2/assets_src/levels/level3_apartamento/texturas_ap.py -- v2/game/levels/level3_apartamento/texturas
+```
+
+```powershell
+blender -b --factory-startup --python v2/assets_src/levels/level3_apartamento/modela.py
+```
+
+```powershell
+python v2/assets_src/levels/level3_apartamento/godot_fase3.py importa monta assa valida folha video mede
+```
+
+- A Fase 3 não tem GLB de colisores: a cena cria um `StaticBody3D` por id, com os dados do apoio em metadata.
+- O robô é o ator `robo_aspirador.tscn`, com a ronda no `Path3D` `rota_robo_aspirador`. A base e a porta do quarto são `AnimatableBody3D` próprios.
+- Há duas malhas de navegação: a das gatas, ativa, e a das baratas (`navigation_layers` 2), que passa sob os móveis e fica desligada até a Etapa D dar um mapa a ela.
+
 ### 4.2 Kit modular
 
 - Grade de 0,5 m. Paredes de 0,14 m de espessura, no pé-direito de cada piso.

@@ -317,8 +317,8 @@
       "removed_elements": [],
       "forbidden_names": [],
       "victory_spots": {
-        "ziluzinha": { "room": "sala_integrada", "on": "estante_suspensa_3" },
-        "bilili": { "room": "sala_integrada", "on": "chao" }
+        "ziluzinha": { "room": "sala_integrada", "on": "estante_suspensa_3", "position": [5.12, 2.05, 0.23] },
+        "bilili": { "room": "sala_integrada", "on": "chao", "position": [3.0, 0, 2.4] }
       },
       "rooms": [
         { "id": "sala_integrada", "name": "Sala integrada", "floor_y": 0, "bounds_m": [0, 0, 5.5, 4.5] },
@@ -336,7 +336,7 @@
         { "from": "corredor_estreito", "to": "escritorio", "type": "porta", "access": "ambas" },
         { "from": "corredor_estreito", "to": "quarto_moderno", "type": "porta_emperrada", "access": "ambas", "opened_by": "desligar_o_robo" }
       ],
-      "start": { "room": "sala_integrada" },
+      "start": { "room": "sala_integrada", "position": [3.2, 0, 3.0] },
       "checkpoints": ["sala_integrada", "corredor_estreito"],
       "climbables": [
         { "id": "sofa_modular", "name": "Sofá modular", "room": "sala_integrada", "top_m": 0.7, "from": "chao", "access": "ambas" },
@@ -352,42 +352,42 @@
         { "id": "prateleira_neon", "name": "Prateleira com luz neon", "room": "quarto_moderno", "top_m": 2.05, "from": "cama_box", "access": "ziluzinha" }
       ],
       "props": [
-        { "id": "caneca_design", "type": "ceramica_leve", "room": "sala_integrada", "on": "estante_suspensa_1" },
-        { "id": "vaso_minimalista", "type": "ceramica_pesada", "room": "sala_integrada", "on": "estante_suspensa_2" },
-        { "id": "livro_decoracao", "type": "livro", "room": "sala_integrada", "on": "estante_suspensa_3" },
-        { "id": "almofada_cinza", "type": "macio", "room": "sala_integrada", "on": "sofa_modular" },
-        { "id": "taca", "type": "vidro", "room": "cozinha_americana", "on": "ilha_cozinha" },
-        { "id": "garrafa_termica", "type": "metal", "room": "cozinha_americana", "on": "ilha_cozinha" },
-        { "id": "xicara_espresso", "type": "ceramica_leve", "room": "cozinha_americana", "on": "ilha_cozinha" },
-        { "id": "frasco_amaciante", "type": "plastico", "room": "lavanderia", "on": "maquina_lavar" },
-        { "id": "lata_tinta", "type": "metal", "room": "lavanderia", "on": "chao" },
-        { "id": "luminaria_mesa", "type": "metal", "room": "escritorio", "on": "mesa_escritorio" },
-        { "id": "caneca_cafe_frio", "type": "ceramica_leve", "room": "escritorio", "on": "mesa_escritorio" },
-        { "id": "livro_pesado", "type": "livro", "room": "escritorio", "on": "estante_livros" },
-        { "id": "caixa_som", "type": "plastico", "room": "quarto_moderno", "on": "chao" },
-        { "id": "puff", "type": "movel_empurravel", "room": "sala_integrada", "on": "chao" }
+        { "id": "caneca_design", "type": "ceramica_leve", "room": "sala_integrada", "on": "estante_suspensa_1", "position": [3.8, 1.1, 0.08] },
+        { "id": "vaso_minimalista", "type": "ceramica_pesada", "room": "sala_integrada", "on": "estante_suspensa_2", "position": [4.1, 1.6, 0.13] },
+        { "id": "livro_decoracao", "type": "livro", "room": "sala_integrada", "on": "estante_suspensa_3", "position": [5.38, 2.05, 0.13] },
+        { "id": "almofada_cinza", "type": "macio", "room": "sala_integrada", "on": "sofa_modular", "position": [1.2, 0.7, 0.19] },
+        { "id": "taca", "type": "vidro", "room": "cozinha_americana", "on": "ilha_cozinha", "position": [6.12, 0.92, 1.52] },
+        { "id": "garrafa_termica", "type": "metal", "room": "cozinha_americana", "on": "ilha_cozinha", "position": [6.12, 0.92, 1.92] },
+        { "id": "xicara_espresso", "type": "ceramica_leve", "room": "cozinha_americana", "on": "ilha_cozinha", "position": [6.45, 0.92, 1.5] },
+        { "id": "frasco_amaciante", "type": "plastico", "room": "lavanderia", "on": "maquina_lavar", "position": [5.76, 0.88, 3.22] },
+        { "id": "lata_tinta", "type": "metal", "room": "lavanderia", "on": "chao", "position": [8.45, 0, 4.25] },
+        { "id": "luminaria_mesa", "type": "metal", "room": "escritorio", "on": "mesa_escritorio", "position": [0.17, 0.75, 6.9] },
+        { "id": "caneca_cafe_frio", "type": "ceramica_leve", "room": "escritorio", "on": "mesa_escritorio", "position": [0.48, 0.75, 7.1] },
+        { "id": "livro_pesado", "type": "livro", "room": "escritorio", "on": "estante_livros", "position": [0.18, 1.8, 8.82] },
+        { "id": "caixa_som", "type": "plastico", "room": "quarto_moderno", "on": "chao", "position": [6.72, 0, 8.72] },
+        { "id": "puff", "type": "movel_empurravel", "room": "sala_integrada", "on": "chao", "position": [3.65, 0, 2.55] }
       ],
       "enemies": [
-        { "enemy_id": "barata_comum", "room": "sala_integrada", "count": 3 },
-        { "enemy_id": "barata_voadora", "room": "sala_integrada", "count": 2 },
-        { "enemy_id": "barata_toxica", "room": "cozinha_americana", "count": 2 },
-        { "enemy_id": "barata_cascuda", "room": "cozinha_americana", "count": 1 },
-        { "enemy_id": "barata_entocada", "room": "lavanderia", "count": 1 },
-        { "enemy_id": "barata_toxica", "room": "lavanderia", "count": 1 },
-        { "enemy_id": "barata_comum", "room": "corredor_estreito", "count": 2 },
-        { "enemy_id": "barata_cascuda", "room": "corredor_estreito", "count": 1 },
-        { "enemy_id": "barata_entocada", "room": "escritorio", "count": 2 },
-        { "enemy_id": "barata_voadora", "room": "escritorio", "count": 1 },
-        { "enemy_id": "barata_comum", "room": "quarto_moderno", "count": 2 },
-        { "enemy_id": "barata_voadora", "room": "quarto_moderno", "count": 1 },
-        { "enemy_id": "barata_cascuda", "room": "quarto_moderno", "count": 1 },
-        { "enemy_id": "barata_toxica", "room": "quarto_moderno", "count": 1 }
+        { "enemy_id": "barata_comum", "room": "sala_integrada", "count": 3, "positions": [[1.2, 0, 2.6], [3.9, 0, 1.5], [0.8, 0, 3.6]] },
+        { "enemy_id": "barata_voadora", "room": "sala_integrada", "count": 2, "positions": [[4.4, 1.5, 1.8], [1.2, 1.4, 1.6]] },
+        { "enemy_id": "barata_toxica", "room": "cozinha_americana", "count": 2, "positions": [[5.75, 0, 2.6], [8.75, 0, 1.0]] },
+        { "enemy_id": "barata_cascuda", "room": "cozinha_americana", "count": 1, "positions": [[8.9, 0, 1.9]] },
+        { "enemy_id": "barata_entocada", "room": "lavanderia", "count": 1, "positions": [[9.45, 0, 4.22]] },
+        { "enemy_id": "barata_toxica", "room": "lavanderia", "count": 1, "positions": [[8.05, 0, 3.45]] },
+        { "enemy_id": "barata_comum", "room": "corredor_estreito", "count": 2, "positions": [[1.0, 0, 5.05], [6.2, 0, 5.05]] },
+        { "enemy_id": "barata_cascuda", "room": "corredor_estreito", "count": 1, "positions": [[9.25, 0, 4.9]] },
+        { "enemy_id": "barata_entocada", "room": "escritorio", "count": 2, "positions": [[4.22, 0, 6.9], [3.9, 0, 8.48]] },
+        { "enemy_id": "barata_voadora", "room": "escritorio", "count": 1, "positions": [[1.6, 1.5, 8.0]] },
+        { "enemy_id": "barata_comum", "room": "quarto_moderno", "count": 2, "positions": [[7.3, 0, 7.2], [9.0, 0, 8.6]] },
+        { "enemy_id": "barata_voadora", "room": "quarto_moderno", "count": 1, "positions": [[7.4, 1.5, 6.9]] },
+        { "enemy_id": "barata_cascuda", "room": "quarto_moderno", "count": 1, "positions": [[7.6, 0, 8.0]] },
+        { "enemy_id": "barata_toxica", "room": "quarto_moderno", "count": 1, "positions": [[7.3, 0, 6.4]] }
       ],
       "enemy_total": 21,
       "boss": null,
       "items": {
-        "caixa_de_areia": [{ "room": "lavanderia" }],
-        "tigelas": [{ "room": "cozinha_americana" }, { "room": "quarto_moderno" }],
+        "caixa_de_areia": [{ "room": "lavanderia", "position": [7.9, 0, 4.08] }],
+        "tigelas": [{ "room": "cozinha_americana", "position": [9.6, 0, 1.95] }, { "room": "quarto_moderno", "position": [6.65, 0, 6.65] }],
         "petisquinhos": 16
       },
       "hazards": [
@@ -420,7 +420,7 @@
           "type": "cuidado_ou_tesouro",
           "any_of": [
             { "type": "dano_maximo", "max_damage_taken": 90 },
-            { "type": "petisco_dourado", "room": "quarto_moderno", "on": "prateleira_neon", "hint": "Escondido no brilho rosa da prateleira neon." }
+            { "type": "petisco_dourado", "room": "quarto_moderno", "on": "prateleira_neon", "hint": "Escondido no brilho rosa da prateleira neon.", "position": [9.84, 2.05, 7.9] }
           ]
         }
       ],
