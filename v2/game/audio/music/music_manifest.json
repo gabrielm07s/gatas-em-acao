@@ -3,7 +3,7 @@
   "tracks": {
     "menu_mapa": {
       "music": "res://audio/music/tema_menu_mapa.wav",
-      "bus": "Master",
+      "bus": "Music",
       "volume_db": -10,
       "ambience": null,
       "ambience_bus": null,
@@ -12,7 +12,7 @@
     },
     "fase1_casa_araxa": {
       "music": "res://audio/music/tema_casa_diurna.wav",
-      "bus": "Master",
+      "bus": "Music",
       "volume_db": -10,
       "ambience": "res://audio/ambience/amb_casa_dia.wav",
       "ambience_bus": "Ambience",
@@ -21,7 +21,7 @@
     },
     "fase2_casa_da_vo": {
       "music": "res://audio/music/tema_casa_diurna.wav",
-      "bus": "Master",
+      "bus": "Music",
       "volume_db": -10,
       "ambience": "res://audio/ambience/amb_casa_dia.wav",
       "ambience_bus": "Ambience",
@@ -30,7 +30,7 @@
     },
     "fase3_apartamento_moderno": {
       "music": "res://audio/music/tema_casa_diurna.wav",
-      "bus": "Master",
+      "bus": "Music",
       "volume_db": -10,
       "ambience": "res://audio/ambience/amb_apartamento.wav",
       "ambience_bus": "Ambience",
@@ -39,7 +39,7 @@
     },
     "fase4_casarao_antigo": {
       "music": "res://audio/music/tema_casarao_noturno.wav",
-      "bus": "Master",
+      "bus": "Music",
       "volume_db": -10,
       "ambience": "res://audio/ambience/amb_casarao_noite.wav",
       "ambience_bus": "Ambience",
@@ -48,7 +48,7 @@
     },
     "fase5_covil_da_rainha": {
       "music": "res://audio/music/tema_dona_baratona.wav",
-      "bus": "Master",
+      "bus": "Music",
       "volume_db": -10,
       "ambience": "res://audio/ambience/amb_covil_ralo.wav",
       "ambience_bus": "Ambience",
@@ -57,7 +57,7 @@
     },
     "zoomies": {
       "music": "res://audio/music/tema_zoomies_loop.wav",
-      "bus": "Master",
+      "bus": "Music",
       "volume_db": -10,
       "ambience": null,
       "ambience_bus": null,

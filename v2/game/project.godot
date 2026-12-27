@@ -5,13 +5,18 @@ config_version=5
 
 config/name="Gatas em Ação"
 config/features=PackedStringArray("4.8", "Mobile")
-run/main_scene="res://levels/level1_casa_araxa/level1_inspecao.tscn"
+run/main_scene="res://bootstrap.tscn"
+
+[audio]
+
+buses/default_bus_layout="res://audio/default_bus_layout.tres"
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [navigation]
 

@@ -158,6 +158,11 @@ double CombatResolver::base_damage(const Dictionary &p_hit, const Dictionary &p_
 	// A basic attack lands one hit of its combo; a special without "combo" lands all of them.
 	const bool basic = String(p_ability.get("category", "")) == "basic";
 	const int64_t combo = int64_t(number(p_hit, "combo", basic ? 0.0 : -1.0));
+	// A delayed kick must never clamp to (and repeat) the finisher.
+	if (p_type == "grab_kick" && p_hit.has("combo") && (combo < 0 || combo >= by_hit.size())) {
+		r_error = "invalid kick index";
+		return 0.0;
+	}
 	if (combo >= 0) {
 		return double(by_hit[CLAMP(combo, int64_t(0), by_hit.size() - 1)]);
 	}

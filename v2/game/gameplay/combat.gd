@@ -22,6 +22,11 @@ var _last_meow := {}
 var _pounce := {}
 var guest := false
 var _serial := 0
+var _prey
+var _kicker
+var _next_kick := 0
+var _grab_start := 0.0
+var _kick_fx: Node3D
 
 
 func setup(host, db: SpecDatabase) -> void:
@@ -63,7 +68,7 @@ func spawn(id: String, pos: Vector3):
 
 
 func targets() -> Array:
-	var list := enemies.duplicate()
+	var list := enemies.filter(func(e): return is_instance_valid(e))
 	if boss and boss.machine.get_phase() == "combat":
 		list.append(boss)
 	return list
@@ -173,16 +178,62 @@ func _impact(cat, key: String, beat: String) -> void:
 		var hit := {"golpe": attack, "distance_m": distance}
 		if beat.begins_with("hit_"):
 			hit.combo = int(beat.right(1)) - 1
+		if key == "coelhinho":
+			_start_grab(cat, enemy, hit)
+			return
 		var result := resolve(enemy, hit, cat)
-		if key == "coelhinho" and not result.get("bloqueado", true):
-			fx.effect("coelhinho", enemy)
-		if key == "coelhinho" and result.get("dano_aplicado", 0) > 0 and enemy != boss and not enemy.dead:
-			enemy.stunned = 0.65
-			enemy.play("held")
 		if key == "bote_aereo" and result.get("dano_aplicado", 0) > 0:
 			cat.velocity.y = sqrt(2 * stage.spec.world.gravity_mps2 * params.bounce_height_on_hit_m)
-		if ability.damage_type in ["grab_kick", "pounce"]:
+		if ability.damage_type == "pounce":
 			break
+	if key == "coelhinho":
+		cat.energy = minf(stage.spec.world.energy.max, cat.energy + params.energy_refund_on_miss)
+
+
+func _start_grab(cat, enemy, hit: Dictionary) -> void:
+	hit.combo = 0
+	var result := resolve(enemy, hit, cat)
+	if result.get("bloqueado", true) or cat.action != "coelhinho" or enemy.dead:
+		return
+	_kicker = cat
+	_prey = enemy
+	_next_kick = 1
+	_grab_start = stage.elapsed
+	if enemy != boss:
+		var offset: Vector3 = (enemy.global_position - cat.global_position).slide(Vector3.UP)
+		cat.rotation.y = atan2(offset.x, offset.z)
+		cat.move_and_collide(offset.limit_length(maxf(0, offset.length() - 0.2)))
+		enemy.grab(cat)
+	_kick_fx = fx.effect("coelhinho", cat, true)
+
+
+func end_grab(cancel := false) -> void:
+	if is_instance_valid(_prey) and _prey != boss:
+		_prey.release()
+	if cancel:
+		if _kicker and _kicker.action == "coelhinho":
+			_kicker.action = ""
+		if is_instance_valid(_kick_fx):
+			_kick_fx.stop()
+	_prey = null
+	_kicker = null
+	_kick_fx = null
+
+
+func _advance_grab() -> void:
+	if not _kicker:
+		return
+	if not is_instance_valid(_prey) or _prey.dead or _kicker.down > 0 or _kicker.action != "coelhinho":
+		end_grab(true)
+		return
+	var skill: Dictionary = stage.spec.abilities.coelhinho
+	# Absolute deadlines avoid accumulating a frame of rounding on every kick.
+	while stage.elapsed - _grab_start >= _next_kick * skill.params.kick_interval_s:
+		var result := resolve(_prey, {"golpe": "coelhinho", "combo": _next_kick}, _kicker)
+		_next_kick += 1
+		if result.get("bloqueado", true) or result.morreu or _next_kick >= skill.damage_by_hit.size():
+			end_grab(result.get("bloqueado", true) or _next_kick < skill.damage_by_hit.size())
+			return
 
 
 func resolve(enemy, hit: Dictionary, cat) -> Dictionary:
@@ -205,6 +256,8 @@ func resolve(enemy, hit: Dictionary, cat) -> Dictionary:
 	if result.retaliacao:
 		var response: Dictionary = result.retaliacao
 		hurt(cat, response.damage)
+		if response.effect == "solta_agarrao":
+			cat.action = ""
 		if result.repelido_por_toxina:
 			var away: Vector3 = (cat.position - enemy.position).slide(Vector3.UP).normalized()
 			cat.action = ""
@@ -229,18 +282,18 @@ func _projectiles(dt: float) -> void:
 	for body in shots.keys():
 		var shot: Dictionary = shots[body]
 		shot.left -= dt
-		if shot.left <= 0 or body.sleeping:
+		if not is_instance_valid(body) or shot.left <= 0 or body.sleeping:
 			shots.erase(body)
 			continue
 		if body.linear_velocity.length() < 0.4:
 			continue
 		for enemy in targets():
-			if enemy in shot.hit:
+			if enemy.get_instance_id() in shot.hit:
 				continue
 			var center: Vector3 = enemy.position + Vector3.UP * (0.45 if enemy == boss else 0.07)
 			var point := Geometry3D.get_closest_point_to_segment(center, shot.last, body.position)
 			if point.distance_to(center) <= (0.65 if enemy == boss else 0.24):
-				shot.hit.append(enemy)
+				shot.hit.append(enemy.get_instance_id())
 				resolve(enemy, {"golpe":"objeto_arremessado", "prop_type":body.get_meta("prop_type")}, shot.cat)
 		shot.last = body.position
 
@@ -280,6 +333,8 @@ func hurt(cat, amount: float) -> void:
 		cat.animation.play("hurt", 0.05)
 		return
 	cat.down = stage.spec.world.knockout.respawn_s
+	if cat == _kicker:
+		end_grab(true)
 	cat.animation.play("faint")
 	cat.action = ""
 	stage.dialogue.bark("gata_desmaiou")
@@ -291,6 +346,7 @@ func hurt(cat, amount: float) -> void:
 
 
 func update(dt: float) -> void:
+	_advance_grab()
 	var player = stage.active
 	for cat in [stage.active, stage.partner]:
 		protection[cat] -= dt
@@ -335,7 +391,8 @@ func _scent(dt: float) -> void:
 	var always: bool = enemies.size() <= config.always_on_when_enemies_left
 	for enemy in enemies:
 		var delta: Vector3 = enemy.position - stage.active.position
-		enemy.marker.visible = always or (scent > 0 and delta.length() <= config.radius_m and absf(delta.y) <= config.max_height_diff_m)
+		var nearby: bool = scent > 0 and delta.length() <= config.radius_m and absf(delta.y) <= config.max_height_diff_m
+		enemy.marker.visible = enemy.anim.current_animation != "held" and (always or nearby)
 	if (always or scent > 0) and _ping <= 0:
 		var found = nearest(stage.active, INF if always else config.radius_m)
 		if found and found.marker.visible:

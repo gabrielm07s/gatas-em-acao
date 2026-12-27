@@ -187,6 +187,8 @@ func _golpes() -> void:
 	_check(_near(_resolve("ataque_basico", "barata_comum", "", {"attacker": "bilili"}).dano_aplicado, 16.0), "attacker picks the basic")
 	_check(_near(_resolve("ataque_basico", "barata_comum", "", {"combo": 2}).dano_aplicado, 22.0), "third combo hit")
 	_check(_near(_resolve("coelhinho", "barata_comum", "", {"combo": 0}).dano_aplicado, 8.0), "single kick")
+	_check(_near(_resolve("coelhinho", "barata_comum", "", {"combo": 7}).dano_aplicado, 60.0), "finisher")
+	_check(not _resolver.resolve({"golpe": "coelhinho", "combo": 8}, _resolver.make_target("barata_comum", 1)).valido, "no repeated finisher")
 	_check(_near(_resolve("barrigada", "barata_comum", "", {"distance_m": 1.08}).dano_aplicado, 32.0), "edge of barrigada")
 	_check(_near(_resolve("barrigada", "barata_comum", "", {"distance_m": 0.25}).dano_aplicado, 75.0), "full damage radius")
 	_check(_resolve("barrigada_sismica", "barata_comum").dano_aplicado == 75.0, "ability id works too")

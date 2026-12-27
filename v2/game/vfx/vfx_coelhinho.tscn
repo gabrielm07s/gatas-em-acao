@@ -12,8 +12,8 @@ shader = ExtResource("2_e22bu")
 shader_parameter/cor_miolo = Color(1, 1, 0.9, 0.9)
 shader_parameter/cor_borda = Color(1, 0.85, 0.3, 1)
 shader_parameter/brilho = 1.6
-shader_parameter/espessura = 0.45
-shader_parameter/enche = 0.2
+shader_parameter/espessura = 0.16
+shader_parameter/enche = 0.0
 shader_parameter/tracos = null
 shader_parameter/some = null
 shader_parameter/arco_deg = null
@@ -50,8 +50,8 @@ shader = ExtResource("2_e22bu")
 shader_parameter/cor_miolo = Color(1, 1, 0.9, 0.9)
 shader_parameter/cor_borda = Color(1, 0.85, 0.3, 1)
 shader_parameter/brilho = 1.6
-shader_parameter/espessura = 0.45
-shader_parameter/enche = 0.2
+shader_parameter/espessura = 0.16
+shader_parameter/enche = 0.0
 shader_parameter/tracos = null
 shader_parameter/some = null
 shader_parameter/arco_deg = null
@@ -88,8 +88,8 @@ shader = ExtResource("2_e22bu")
 shader_parameter/cor_miolo = Color(1, 1, 0.9, 0.9)
 shader_parameter/cor_borda = Color(1, 0.85, 0.3, 1)
 shader_parameter/brilho = 1.6
-shader_parameter/espessura = 0.45
-shader_parameter/enche = 0.2
+shader_parameter/espessura = 0.16
+shader_parameter/enche = 0.0
 shader_parameter/tracos = null
 shader_parameter/some = null
 shader_parameter/arco_deg = null
@@ -126,8 +126,8 @@ shader = ExtResource("2_e22bu")
 shader_parameter/cor_miolo = Color(1, 1, 0.9, 0.9)
 shader_parameter/cor_borda = Color(1, 0.85, 0.3, 1)
 shader_parameter/brilho = 1.6
-shader_parameter/espessura = 0.45
-shader_parameter/enche = 0.2
+shader_parameter/espessura = 0.16
+shader_parameter/enche = 0.0
 shader_parameter/tracos = null
 shader_parameter/some = null
 shader_parameter/arco_deg = null
@@ -164,8 +164,8 @@ shader = ExtResource("2_e22bu")
 shader_parameter/cor_miolo = Color(1, 1, 0.9, 0.9)
 shader_parameter/cor_borda = Color(1, 0.85, 0.3, 1)
 shader_parameter/brilho = 1.6
-shader_parameter/espessura = 0.45
-shader_parameter/enche = 0.2
+shader_parameter/espessura = 0.16
+shader_parameter/enche = 0.0
 shader_parameter/tracos = null
 shader_parameter/some = null
 shader_parameter/arco_deg = null
@@ -202,8 +202,8 @@ shader = ExtResource("2_e22bu")
 shader_parameter/cor_miolo = Color(1, 1, 0.9, 0.9)
 shader_parameter/cor_borda = Color(1, 0.85, 0.3, 1)
 shader_parameter/brilho = 1.6
-shader_parameter/espessura = 0.45
-shader_parameter/enche = 0.2
+shader_parameter/espessura = 0.16
+shader_parameter/enche = 0.0
 shader_parameter/tracos = null
 shader_parameter/some = null
 shader_parameter/arco_deg = null
@@ -240,8 +240,8 @@ shader = ExtResource("2_e22bu")
 shader_parameter/cor_miolo = Color(1, 1, 0.9, 0.9)
 shader_parameter/cor_borda = Color(1, 0.85, 0.3, 1)
 shader_parameter/brilho = 1.6
-shader_parameter/espessura = 0.45
-shader_parameter/enche = 0.2
+shader_parameter/espessura = 0.16
+shader_parameter/enche = 0.0
 shader_parameter/tracos = null
 shader_parameter/some = null
 shader_parameter/arco_deg = null
@@ -322,7 +322,7 @@ mesh = SubResource("QuadMesh_fxvt2")
 script = ExtResource("3_vyqop")
 vida = 0.11
 de = 0.04
-ate = 0.13
+ate = 0.095
 
 [node name="faisca0" type="CPUParticles3D" parent="." unique_id=628013430]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.14, 0.03)
@@ -358,7 +358,7 @@ script = ExtResource("3_vyqop")
 atraso = 0.092
 vida = 0.11
 de = 0.04
-ate = 0.13
+ate = 0.095
 
 [node name="faisca1" type="CPUParticles3D" parent="." unique_id=429686355]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.2, -0.02)
@@ -394,7 +394,7 @@ script = ExtResource("3_vyqop")
 atraso = 0.184
 vida = 0.11
 de = 0.04
-ate = 0.13
+ate = 0.095
 
 [node name="faisca2" type="CPUParticles3D" parent="." unique_id=348154904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.26, -0.05)
@@ -430,7 +430,7 @@ script = ExtResource("3_vyqop")
 atraso = 0.276
 vida = 0.11
 de = 0.04
-ate = 0.13
+ate = 0.095
 
 [node name="faisca3" type="CPUParticles3D" parent="." unique_id=1592924933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.11, 0.07)
@@ -466,7 +466,7 @@ script = ExtResource("3_vyqop")
 atraso = 0.368
 vida = 0.11
 de = 0.04
-ate = 0.13
+ate = 0.095
 
 [node name="faisca4" type="CPUParticles3D" parent="." unique_id=331820207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.21, -0.03)
@@ -502,7 +502,7 @@ script = ExtResource("3_vyqop")
 atraso = 0.45999999999999996
 vida = 0.11
 de = 0.04
-ate = 0.13
+ate = 0.095
 
 [node name="faisca5" type="CPUParticles3D" parent="." unique_id=961619307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.25, 0.04)
@@ -538,7 +538,7 @@ script = ExtResource("3_vyqop")
 atraso = 0.552
 vida = 0.11
 de = 0.04
-ate = 0.13
+ate = 0.095
 
 [node name="faisca6" type="CPUParticles3D" parent="." unique_id=1331299197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.09)

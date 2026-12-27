@@ -161,6 +161,11 @@
       "puzzles": [
         {
           "id": "porta_do_banheiro",
+          "mechanism": {
+            "door": "porta_do_banheiro", "open_deg": -97,
+            "passage": "porta_do_banheiro_passagem", "axis": "z", "latch": "porta_do_banheiro_trinco",
+            "push": "porta_do_banheiro_empurrao", "obstacle": "cesto_roupa", "crawl_into_room": true
+          },
           "name": "A porta emperrada",
           "room": "corredor",
           "reward": "Abre o banheiro, com a Caixa de Areia Rosa.",
@@ -277,6 +282,11 @@
       "puzzles": [
         {
           "id": "doce_da_vo",
+          "mechanism": {
+            "door": "porta_da_despensa", "open_deg": -100,
+            "passage": "porta_da_despensa_fresta", "axis": "x", "latch": "porta_da_despensa_trinco",
+            "key_prop": "pote_doce_leite", "crawl_into_room": true
+          },
           "name": "O doce na prateleira alta",
           "room": "cozinha_antiga",
           "reward": "Destrava a porta da despensa.",
@@ -403,6 +413,11 @@
       "puzzles": [
         {
           "id": "desligar_o_robo",
+          "mechanism": {
+            "door": "porta_do_quarto", "open_deg": 170,
+            "passage": "desligar_o_robo_vao", "axis": "x", "latch": "desligar_o_robo_botao",
+            "hazard": "robo_aspirador", "trigger": "desligar_o_robo_barrigada", "stun_s": 6
+          },
           "name": "O robô que guarda a porta",
           "room": "corredor_estreito",
           "reward": "Libera o quarto, que a base do robô bloqueava.",
@@ -534,6 +549,11 @@
       "puzzles": [
         {
           "id": "quadro_de_luz",
+          "mechanism": {
+            "door": "mecanismos/porta_da_adega", "lever": "mecanismos/alavanca",
+            "passage": "quadro_de_luz_duto", "axis": "x", "latch": "quadro_de_luz_fio",
+            "push": "quadro_de_luz_alavanca", "duct_length_m": 0.3, "blocker": "caixote_pesado"
+          },
           "name": "O quadro de luz",
           "room": "porao",
           "reward": "Liga a chave geral e abre a adega.",
@@ -544,6 +564,11 @@
         },
         {
           "id": "lustre_da_biblioteca",
+          "mechanism": {
+            "stairs": "mecanismos/escada_do_sotao", "link": "navegacao/ligacao_escada_do_sotao",
+            "jump": "lustre_da_biblioteca_salto", "rope": "lustre_da_biblioteca_corda",
+            "blocker": "bau_pesado", "clear_z_m": -1.0
+          },
           "name": "A escada do sótão",
           "room": "biblioteca",
           "reward": "Baixa a escada recolhida do sótão no hall.",
