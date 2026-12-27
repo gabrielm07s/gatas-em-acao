@@ -352,7 +352,7 @@ def manifest():
     tracks = {}
     for key, (music, amb) in TRACKS.items():
         tracks[key] = {
-            "music": f"res://audio/music/{music}.wav", "bus": "Master", "volume_db": MUSIC_DB,
+            "music": f"res://audio/music/{music}.wav", "bus": "Music", "volume_db": MUSIC_DB,
             "ambience": f"res://audio/ambience/{amb}.wav" if amb else None,
             "ambience_bus": "Ambience" if amb else None, "ambience_volume_db": AMB_DB if amb else None,
             "loop": True,

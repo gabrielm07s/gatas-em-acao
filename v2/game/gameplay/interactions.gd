@@ -2,6 +2,7 @@ extends Node3D
 
 signal launched(cat, body)
 signal unlatched
+signal door_opened
 signal golden_found
 
 const Cat := preload("res://gameplay/cat_actor.gd")
@@ -18,6 +19,17 @@ var passage: Marker3D
 var latch: Marker3D
 var push: Marker3D
 var door: AnimatableBody3D
+var _gate := {}
+var _locked_rooms := {}
+var _blockers := {}
+var _door_room: String
+var _stairs_room: String
+var _stairs := {}
+var _rope_ready := false
+var _key_found := false
+var _robot: Node3D
+var _trigger: Marker3D
+var stun_left := 0.0
 var _access := {}
 var _eating := {}
 var guest := false ## co-op guest: plays the gesture, the host decides what it does
@@ -29,13 +41,13 @@ func setup(stage: Node3D, level: Dictionary, types: Dictionary, feedback: Node3D
 	house = stage
 	props = types
 	fx = feedback
-	door = house.get_node_or_null("porta_do_banheiro")
+	for puzzle in level.get("puzzles", []):
+		if not puzzle.has("mechanism"):
+			continue
+		for connection in level.connections:
+			if connection.get("opened_by") == puzzle.id:
+				_setup_gate(puzzle.mechanism, connection.to, level)
 	opened = door == null
-	if door:
-		var puzzles := house.get_node("marcadores/puzzles")
-		passage = puzzles.get_node("porta_do_banheiro_passagem")
-		latch = puzzles.get_node("porta_do_banheiro_trinco")
-		push = puzzles.get_node("porta_do_banheiro_empurrao")
 	for furniture in level.climbables:
 		if furniture.access != "ambas":
 			_access[furniture.id] = furniture.access
@@ -75,11 +87,15 @@ func summary() -> Array:
 		busy |= bit if items[marker].wait != 0 else 0
 		gone |= 0 if marker.visible else bit
 		bit <<= 1
-	return [unlocked, opened, busy, gone]
+	return [unlocked, opened, busy, gone, _stairs_room != "" and not _locked_rooms.has(_stairs_room)]
 
 
 func mirror(state: Array) -> void:
+	if state[0] and not unlocked and _gate.has("lever"):
+		_lower_lever()
 	unlocked = state[0]
+	if state.size() > 4 and state[4] and _locked_rooms.has(_stairs_room):
+		_lower_stairs()
 	if state[1] and not opened:
 		_open_door()
 	var bit := 1
@@ -90,10 +106,52 @@ func mirror(state: Array) -> void:
 		bit <<= 1
 
 
+func _marker(id: String) -> Marker3D:
+	return house.get_node("marcadores/puzzles/" + id)
+
+
+func _setup_gate(config: Dictionary, room_id: String, level: Dictionary) -> void:
+	for room in level.rooms:
+		if room.id != room_id:
+			continue
+		var bounds: Array = room.bounds_m
+		for story in level.floors:
+			if story.floor_y == room.floor_y:
+				var corner := Vector3(bounds[0], room.floor_y - 0.1, bounds[1])
+				var size := Vector3(bounds[2] - bounds[0], story.ceiling_m + 0.1, bounds[3] - bounds[1])
+				_locked_rooms[room_id] = AABB(corner, size)
+				break
+	if config.has("blocker"):
+		var body := house.get_node("objetos/" + config.blocker)
+		_blockers[body] = config.get("clear_z_m", 0.0)
+	if config.has("stairs"):
+		_stairs = config
+		_stairs_room = room_id
+		return
+	_gate = config
+	_door_room = room_id
+	door = house.get_node(config.door)
+	passage = _marker(config.passage)
+	latch = _marker(config.latch)
+	if config.has("push"):
+		push = _marker(config.push)
+	if config.has("hazard"):
+		_robot = house.get_node("perigos/" + config.hazard)
+		_trigger = _marker(config.trigger)
+
+
+func _turn(body: Node3D, axis: String, angle: float) -> Tween:
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(body, "rotation:" + axis, angle, 0.48)
+	return tween
+
+
 func _open_door() -> void:
 	opened = true
-	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tween.tween_property(door, "rotation:y", deg_to_rad(-97), 0.48)
+	unlocked = true
+	_locked_rooms.erase(_door_room)
+	var angle := deg_to_rad(_gate.open_deg) if _gate.has("open_deg") else float(door.get_meta("giro_y_aberta"))
+	_turn(door, "y", angle).finished.connect(door_opened.emit)
 
 
 func _guard(body: StaticBody3D) -> void:
@@ -130,46 +188,113 @@ func _treat(marker: Marker3D) -> void:
 func attach(cat: Cat) -> void:
 	if _access and cat.id not in _access.values():
 		cat.collision_mask |= EXCLUSIVE
+	if _stairs:
+		cat.floor_max_angle = deg_to_rad(50)
+		cat.cast.connect(_stairs_cast)
 	cat.impact.connect(_impact)
 
 
 func _physics_process(dt: float) -> void:
+	stun_left = maxf(0.0, stun_left - dt)
 	for item in items.values():
 		if item.wait > 0:
 			item.wait = maxf(0, item.wait - dt)
 
 
 func allowed_recovery(cat: Cat, point: Vector3) -> bool:
-	# No shortcut to the locked bathroom, even when following through a wall.
-	return opened or cat.id == passage.get_meta("character") or not (
-		point.y > 2.8 and point.z > door.position.z and point.x > 4.6 and point.x < 7.3)
+	for id in _locked_rooms:
+		if _locked_rooms[id].has_point(house.to_local(point)):
+			return (id == _door_room and _gate.get("crawl_into_room", false)
+				and cat.id == passage.get_meta("character"))
+	return true
 
 
 func wait_for_door(cat: Cat) -> bool:
-	return (unlocked and cat.id == passage.get_meta("character")
+	return (unlocked and _gate.has("obstacle") and cat.id == passage.get_meta("character")
 		and cat.position.z > door.position.z and cat.position.distance_to(latch.position) < 1.2
 		and (not opened or door.rotation.y > -1.5))
 
 
 func prepare(cat: Cat, move: Vector2) -> void:
-	if opened or cat.id != passage.get_meta("character"):
+	if not passage or cat.id != passage.get_meta("character") or (opened and not _robot and not _gate.has("lever")):
 		cat.set_crawl(false)
 		return
 	var p := cat.global_position
-	var dx := passage.position.x - p.x
-	var dz := door.position.z - p.z
-	var near := absf(dz) < 0.43 and absf(dx) < 0.17 and absf(p.y - passage.position.y) < 0.08
-	cat.set_crawl(near and cat.action == "" and (absf(dz) < 0.18 or move.y * dz > 0))
-	if cat.crawling and dz < -0.125 and move.y > 0:
-		# After clearing the frame, slide left around the basket behind the door.
-		cat.velocity.x = -1.6
-	elif cat.crawling and absf(dz) > 0.14:
-		# Guide the capsule past the narrow jambs before it enters the opening.
-		cat.velocity.x = clampf(dx * 22, -1.7, 1.7)
-	if p.z > door.position.z + 0.18 and p.distance_to(latch.position) < 0.52 and not unlocked and not guest:
-		unlocked = true
-		unlatched.emit()
-		fx.sound("prop_clink", p)
+	var along := Vector3.RIGHT if _gate.axis == "x" else Vector3.BACK
+	var across := Vector3.BACK if _gate.axis == "x" else Vector3.RIGHT
+	var cross := (passage.position - p).dot(across)
+	var dir := Vector3(move.x, 0, move.y).dot(along)
+	var gap := (door.position - p).dot(along)
+	var near := absf(p.y - passage.position.y) < 0.09 and absf(cross) < 0.17
+	if _robot:
+		# The panel runs alongside the door. Stay small on the way back, too.
+		var offset := (p - passage.position).dot(along)
+		near = near and offset <= 0.12 and offset >= (latch.position - passage.position).dot(along) - 0.2
+	else:
+		if _gate.has("lever"):
+			gap = (passage.position - p).dot(along) + _gate.duct_length_m
+		near = near and absf(gap) < 0.43 and (absf(gap) < 0.18 or dir * gap > 0)
+	cat.set_crawl(near and cat.action == "")
+	if cat.crawling:
+		if _gate.has("obstacle") and gap < -0.125 and dir > 0:
+			cat.velocity.x = -1.6
+		elif absf(gap) > 0.14 or _robot:
+			cat.velocity += across * (clampf(cross * 22, -1.7, 1.7) - cat.velocity.dot(across))
+	if guest:
+		return
+	if _gate.has("lever"):
+		# The wire is in a blind shaft below the pipe. Climb back out after the drop.
+		if p.distance_to(latch.position) < 0.72 and unlocked and not opened:
+			_open_door()
+		if gap < 0 and p.x < door.position.x and p.y < latch.position.y and absf(cross) < 0.52:
+			cat.global_position = passage.global_position
+			cat.velocity = Vector3.ZERO
+			cat.reset_physics_interpolation()
+		return
+	if opened or unlocked or p.distance_to(latch.position) >= 0.52:
+		return
+	if _robot:
+		if stun_left > 0 and cat.crawling:
+			_open_door()
+	elif gap < -0.18:
+		if _gate.has("obstacle"):
+			unlocked = true
+			unlatched.emit()
+			fx.sound("prop_clink", p)
+		elif _key_found:
+			_open_door()
+
+
+func _stairs_cast(cat: Cat, key: String) -> void:
+	var jump := _marker(_stairs.jump)
+	if key == jump.get_meta("ability") and cat.id == jump.get_meta("character") and cat.position.distance_to(jump.position) < 1.2:
+		_rope_ready = true
+
+
+func _slam(cat: Cat, key: String, params: Dictionary) -> void:
+	if guest:
+		return
+	if _robot and not opened and cat.id == _trigger.get_meta("character") and key == _trigger.get_meta("ability"):
+		var offset := cat.global_position - _robot.global_position
+		if absf(offset.y) <= params.max_height_diff_m and offset.length() <= params.radius_m:
+			stun_left = _gate.stun_s
+	if _rope_ready and _locked_rooms.has(_stairs_room):
+		var rope := _marker(_stairs.rope)
+		if key == rope.get_meta("ability") and cat.id == rope.get_meta("character") and cat.position.distance_to(rope.position) <= params.radius_m:
+			_lower_stairs()
+
+
+func _lower_stairs() -> void:
+	var stairs := house.get_node(_stairs.stairs)
+	_turn(stairs, "z", stairs.get_meta("giro_z_baixada"))
+	house.get_node(_stairs.link).enabled = true
+	_locked_rooms.erase(_stairs_room)
+
+
+func _lower_lever() -> void:
+	unlocked = true
+	var lever := house.get_node(_gate.lever)
+	_turn(lever, "z", lever.get_meta("giro_z_baixada"))
 
 
 func _near_item(cat: Cat) -> Marker3D:
@@ -187,15 +312,38 @@ func _near_item(cat: Cat) -> Marker3D:
 
 
 func _at_door(cat: Cat) -> bool:
-	return not opened and unlocked and cat.id == push.get_meta("character") and cat.global_position.distance_to(push.position) < 0.58
+	if not push or opened or cat.id != push.get_meta("character"):
+		return false
+	var can_push := not unlocked if _gate.has("lever") else unlocked
+	return can_push and cat.global_position.distance_to(push.position) < 0.58
+
+
+func _blocker(cat: Cat) -> RigidBody3D:
+	if "empurrao_pesado" in cat.sheet.abilities:
+		for body in _blockers:
+			if body.position.distance_to(cat.position) < 0.95:
+				return body
+	return null
+
+
+func _move_blocker(body: RigidBody3D) -> void:
+	var goal := house.get_node("marcadores/objetos/destino_" + str(body.name))
+	var slide := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	slide.tween_property(body, "position", goal.position, 0.45)
+	# The attic chest must also slide sideways to clear the narrow opening.
+	if _blockers[body] != 0:
+		slide.tween_property(body, "position:z", goal.position.z + _blockers[body], 0.4)
+	_blockers.erase(body)
 
 
 func can_interact(cat: Cat) -> bool:
-	return _at_door(cat) or _near_item(cat) != null or _nearest_prop(cat, 0.55) != null
+	return _at_door(cat) or _blocker(cat) != null or _near_item(cat) != null or _nearest_prop(cat, 0.55) != null
 
 
 func interact(cat: Cat, held: bool) -> bool:
 	if _at_door(cat):
+		return cat.perform(push.get_meta("ability"))
+	if _blocker(cat):
 		return cat.perform("empurrao_pesado")
 	var marker := _near_item(cat)
 	if marker:
@@ -284,6 +432,7 @@ func _impact(cat: Cat, key: String, beat: String) -> void:
 			if beat == "impact":
 				fx.sound(key, pos)
 				fx.effect("barrigada", cat)
+				_slam(cat, key, params)
 				for body: RigidBody3D in house.get_node("objetos").get_children():
 					var offset := body.global_position - pos
 					if absf(offset.y) <= params.max_height_diff_m and offset.length() <= params.radius_m:
@@ -296,11 +445,17 @@ func _impact(cat: Cat, key: String, beat: String) -> void:
 		"bote_aereo":
 			fx.effect("arranhao", cat, true)
 		"empurrao_pesado":
-			if _at_door(cat):
-				if guest:
-					return
-				_open_door()
-				_launch(cat, house.get_node("objetos/cesto_roupa"), params.knockback_mps, false)
+			if guest:
+				return
+			var blocker := _blocker(cat)
+			if blocker:
+				_move_blocker(blocker)
+			elif _at_door(cat):
+				if _gate.has("lever"):
+					_lower_lever()
+				else:
+					_open_door()
+					_launch(cat, house.get_node("objetos/" + _gate.obstacle), params.knockback_mps, false)
 			else:
 				var body := _nearest_prop(cat, params.range_m)
 				if body and body.mass <= params.max_prop_mass_kg:
@@ -324,6 +479,8 @@ func _launch(cat: Cat, body: RigidBody3D, speed: float, lift: bool) -> void:
 	direction = direction.normalized() if direction.length_squared() > 0.001 else cat.basis.z
 	if lift:
 		direction = (direction + Vector3.UP * 0.32).normalized()
+	if body.name == _gate.get("key_prop", ""):
+		_key_found = true
 	launched.emit(cat, body)
 	body.freeze = false
 	body.continuous_cd = true

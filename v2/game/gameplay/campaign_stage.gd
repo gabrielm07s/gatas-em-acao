@@ -68,6 +68,17 @@ func _navigation() -> void:
 	region.navigation_mesh = mesh
 	add_child(region)
 	region.bake_navigation_mesh(false)
+	# The runtime bake includes the closed door. Rebuild once it has swung clear.
+	world.door_opened.connect(func(): region.bake_navigation_mesh(false))
+
+
+func exchange() -> void:
+	# Local swaps and LAN trades both change control here.
+	combat.end_grab(true)
+	for cat in [active, partner]:
+		if cat.action == "coelhinho": # Still in startup, before the first kick.
+			cat.action = ""
+	super()
 
 
 func freeze_controls(value: bool) -> void:

@@ -116,7 +116,7 @@ func run() -> void:
 			check(actor.anim.has_animation(clip), actor.sheet.id + " " + clip)
 	app.progress.record("fase3_apartamento_moderno", {"completed":true})
 	app.world_map()
-	app.play("fase4_casarao_antigo")
+	app.play("fase99_inexistente")
 	check(app.notice.visible and app.stage == null, "casa indisponível")
 	app.notice.hide()
 	await test_boss()

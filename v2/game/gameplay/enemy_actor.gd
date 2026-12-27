@@ -16,6 +16,9 @@ var retarget := 0.0
 var noise: AudioStreamPlayer3D
 var dead := false
 var combat
+var captor: CharacterBody3D
+var _layer: int
+var _mask: int
 var marker: Label3D
 var net_id := 0
 @onready var agent: NavigationAgent3D = $Agent
@@ -122,6 +125,7 @@ func mirror_state(hp: float, state: String) -> void:
 
 
 func fade() -> void:
+	release()
 	dead = true
 	noise.stop()
 	marker.hide()
@@ -156,7 +160,40 @@ func _sound(flying: bool, moving: bool) -> void:
 		noise.play()
 
 
+func grab(cat: CharacterBody3D) -> void:
+	captor = cat
+	_layer = collision_layer
+	_mask = collision_mask
+	collision_layer = 0
+	collision_mask = 0
+	velocity = Vector3.ZERO
+	windup = 0
+	noise.stop()
+	marker.hide()
+	play("held")
+	_follow_paws()
+
+
+func _follow_paws() -> void:
+	global_transform = captor.global_transform.translated_local(Vector3(0, 0.21, 0.055))
+
+
+func release() -> void:
+	if not captor:
+		return
+	collision_layer = _layer
+	collision_mask = _mask
+	global_position = captor.to_global(Vector3(0, 0.01, 0.12))
+	velocity = Vector3.ZERO
+	captor = null
+	retarget = 0
+	reset_physics_interpolation()
+
+
 func tick(dt: float, cat, can_attack: bool) -> void:
+	if captor:
+		_follow_paws()
+		return
 	if state_left > 0:
 		state_left -= dt
 		if state_left <= 0:

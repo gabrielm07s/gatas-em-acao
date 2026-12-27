@@ -184,7 +184,7 @@ func graphics(id: String) -> void:
 	profile = id
 	pause.define_perfil(id)
 	var height: float = {"alto":1080.0, "equilibrado":720.0, "mobile":540.0}[id]
-	get_viewport().scaling_3d_scale = clampf(height / maxf(1, get_viewport().size.y), 0.4, 2.0)
+	get_viewport().scaling_3d_scale = clampf(height / maxf(1, get_viewport().size.y), 0.4, 1.0)
 
 
 func set_touch(enabled: bool) -> void:
