@@ -128,6 +128,7 @@ func _sync_hud() -> void:
 	hud.sincroniza_zoomies(active.zoomies)
 	hud.define_tempo(elapsed)
 	hud.toque.mostra_interagir(world.can_interact(active))
+	hud.toque.define_rotulo_interagir(world.interact_label(active))
 
 
 func _physics_process(dt: float) -> void:
