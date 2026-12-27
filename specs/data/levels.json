@@ -6,7 +6,7 @@
     "top_m": "Altura do tampo acima do floor_y do cômodo.",
     "from": "Apoio anterior da rota: 'chao' ou o id de outro climbable do mesmo nível.",
     "access": "'ambas' ou o id da única gata que alcança.",
-    "positions": "Coordenadas de mundo [x, y, z]. As Fases 1 e 2 têm posições: a 1 herdada do protótipo e a 2 do cenário modelado. Nas demais elas saem do blockout da Etapa C."
+    "positions": "Coordenadas de mundo [x, y, z]. As Fases 1 a 4 têm posições: a 1 herdada do protótipo e as outras do cenário modelado. Na 5 elas saem do blockout da Etapa C."
   },
   "extension": {
     "allow_new_levels": true,
@@ -446,8 +446,8 @@
       "removed_elements": [],
       "forbidden_names": [],
       "victory_spots": {
-        "ziluzinha": { "room": "sotao", "on": "viga_sotao" },
-        "bilili": { "room": "hall_escadaria", "on": "chao" }
+        "ziluzinha": { "room": "sotao", "on": "viga_sotao", "position": [5.8, 5.35, 3] },
+        "bilili": { "room": "hall_escadaria", "on": "chao", "position": [3.2, 0, 2.2] }
       },
       "rooms": [
         { "id": "hall_escadaria", "name": "Hall da escadaria", "floor_y": 0, "bounds_m": [0, 0, 7, 6] },
@@ -463,15 +463,15 @@
         { "from": "hall_escadaria", "to": "sotao", "type": "escada_recolhida", "access": "ambas", "opened_by": "lustre_da_biblioteca" },
         { "from": "adega", "to": "sotao", "type": "monta_cargas", "access": "ambas", "opened_by": "monta_cargas" }
       ],
-      "start": { "room": "hall_escadaria" },
+      "start": { "room": "hall_escadaria", "position": [1.9, 0, 3] },
       "checkpoints": ["hall_escadaria", "porao", "sotao"],
       "lighting": {
         "rule": "Cômodo apagado: baratas 20% mais rápidas e Entocadas só aparecem no Faro. Acender expõe todas as Entocadas do cômodo por 4 s (evento luz_acesa).",
         "switches": [
-          { "id": "interruptor_hall", "room": "hall_escadaria", "lights": ["hall_escadaria"], "starts_on": true },
-          { "id": "interruptor_biblioteca", "room": "biblioteca", "lights": ["biblioteca"], "starts_on": false },
-          { "id": "chave_geral", "room": "porao", "lights": ["porao", "adega"], "starts_on": false },
-          { "id": "cordinha_sotao", "room": "sotao", "lights": ["sotao"], "starts_on": false }
+          { "id": "interruptor_hall", "room": "hall_escadaria", "position": [6.9, 2.24, 0.52], "lights": ["hall_escadaria"], "starts_on": true },
+          { "id": "interruptor_biblioteca", "room": "biblioteca", "position": [11.2, 2.68, 5.95], "lights": ["biblioteca"], "starts_on": false },
+          { "id": "chave_geral", "room": "porao", "position": [7.87, -1.35, 0.46], "lights": ["porao", "adega"], "starts_on": false },
+          { "id": "cordinha_sotao", "room": "sotao", "position": [7, 5.49, 3.24], "lights": ["sotao"], "starts_on": false }
         ]
       },
       "climbables": [
@@ -488,48 +488,48 @@
         { "id": "viga_sotao", "name": "Viga do sótão", "room": "sotao", "top_m": 1.95, "from": "bau_sotao", "access": "ziluzinha" }
       ],
       "props": [
-        { "id": "castical", "type": "metal", "room": "hall_escadaria", "on": "aparador_hall" },
-        { "id": "vaso_porcelana", "type": "ceramica_pesada", "room": "hall_escadaria", "on": "aparador_hall" },
-        { "id": "enciclopedia_1", "type": "livro", "room": "biblioteca", "on": "estante_antiga_media" },
-        { "id": "enciclopedia_2", "type": "livro", "room": "biblioteca", "on": "estante_antiga_topo" },
-        { "id": "globo_terrestre", "type": "ceramica_pesada", "room": "biblioteca", "on": "mesa_leitura" },
-        { "id": "tinteiro", "type": "vidro", "room": "biblioteca", "on": "mesa_leitura" },
-        { "id": "lata_pregos", "type": "metal", "room": "porao", "on": "caixotes_porao" },
-        { "id": "lanterna_velha", "type": "metal", "room": "porao", "on": "caixotes_porao" },
-        { "id": "garrafa_vinho_1", "type": "vidro", "room": "adega", "on": "prateleira_vinhos" },
-        { "id": "garrafa_vinho_2", "type": "vidro", "room": "adega", "on": "prateleira_vinhos" },
-        { "id": "caneca_estanho", "type": "metal", "room": "adega", "on": "barril" },
-        { "id": "boneca_antiga", "type": "ceramica_leve", "room": "sotao", "on": "bau_sotao" },
-        { "id": "chapeleira", "type": "papel", "room": "sotao", "on": "chao" },
-        { "id": "bau_pesado", "type": "movel_empurravel", "room": "sotao", "on": "chao" },
-        { "id": "caixote_pesado", "type": "movel_empurravel", "room": "porao", "on": "chao" }
+        { "id": "castical", "type": "metal", "room": "hall_escadaria", "on": "aparador_hall", "position": [6.8, 0.9, 1.98] },
+        { "id": "vaso_porcelana", "type": "ceramica_pesada", "room": "hall_escadaria", "on": "aparador_hall", "position": [6.78, 0.9, 1.74] },
+        { "id": "enciclopedia_1", "type": "livro", "room": "biblioteca", "on": "estante_antiga_media", "position": [8.25, 1.6, 5.8] },
+        { "id": "enciclopedia_2", "type": "livro", "room": "biblioteca", "on": "estante_antiga_topo", "position": [11.35, 2.5, 5.8] },
+        { "id": "globo_terrestre", "type": "ceramica_pesada", "room": "biblioteca", "on": "mesa_leitura", "position": [8.25, 0.78, 4.85] },
+        { "id": "tinteiro", "type": "vidro", "room": "biblioteca", "on": "mesa_leitura", "position": [8.42, 0.78, 4.5] },
+        { "id": "lata_pregos", "type": "metal", "room": "porao", "on": "caixotes_porao", "position": [2.66, -1.85, 1.02] },
+        { "id": "lanterna_velha", "type": "metal", "room": "porao", "on": "caixotes_porao", "position": [3.6, -1.85, 1.05] },
+        { "id": "garrafa_vinho_1", "type": "vidro", "room": "adega", "on": "prateleira_vinhos", "position": [9.75, -1.1, 0.22] },
+        { "id": "garrafa_vinho_2", "type": "vidro", "room": "adega", "on": "prateleira_vinhos", "position": [11.1, -1.1, 0.25] },
+        { "id": "caneca_estanho", "type": "metal", "room": "adega", "on": "barril", "position": [10.78, -2, 1.06] },
+        { "id": "boneca_antiga", "type": "ceramica_leve", "room": "sotao", "on": "bau_sotao", "position": [5.72, 3.95, 2.42] },
+        { "id": "chapeleira", "type": "papel", "room": "sotao", "on": "chao", "position": [3.0, 3.4, 4.2] },
+        { "id": "bau_pesado", "type": "movel_empurravel", "room": "sotao", "on": "chao", "position": [8.6, 3.4, 2.95] },
+        { "id": "caixote_pesado", "type": "movel_empurravel", "room": "porao", "on": "chao", "position": [6.62, -2.8, 1.45] }
       ],
       "enemies": [
-        { "enemy_id": "barata_comum", "room": "hall_escadaria", "count": 3 },
-        { "enemy_id": "barata_voadora", "room": "hall_escadaria", "count": 1 },
-        { "enemy_id": "barata_entocada", "room": "biblioteca", "count": 2 },
-        { "enemy_id": "barata_voadora", "room": "biblioteca", "count": 2 },
-        { "enemy_id": "barata_cascuda", "room": "biblioteca", "count": 1 },
-        { "enemy_id": "barata_cascuda", "room": "porao", "count": 2 },
-        { "enemy_id": "barata_entocada", "room": "porao", "count": 2 },
-        { "enemy_id": "barata_toxica", "room": "porao", "count": 1 },
-        { "enemy_id": "barata_toxica", "room": "adega", "count": 2 },
-        { "enemy_id": "barata_cascuda", "room": "adega", "count": 1 },
-        { "enemy_id": "barata_comum", "room": "sotao", "count": 3 },
-        { "enemy_id": "barata_voadora", "room": "sotao", "count": 2 },
-        { "enemy_id": "barata_entocada", "room": "sotao", "count": 1 },
-        { "enemy_id": "barata_cascuda", "room": "sotao", "count": 1 },
-        { "enemy_id": "barata_toxica", "room": "sotao", "count": 1 }
+        { "enemy_id": "barata_comum", "room": "hall_escadaria", "count": 3, "positions": [[4.4, 0, 1.2], [5.9, 0, 2.6], [1.5, 0, 4.3]] },
+        { "enemy_id": "barata_voadora", "room": "hall_escadaria", "count": 1, "positions": [[3.4, 1.6, 1.2]] },
+        { "enemy_id": "barata_entocada", "room": "biblioteca", "count": 2, "positions": [[11.8, 0, 5.75], [10.2, 0, 0.27]] },
+        { "enemy_id": "barata_voadora", "room": "biblioteca", "count": 2, "positions": [[9.3, 1.7, 2.4], [11.9, 1.6, 2]] },
+        { "enemy_id": "barata_cascuda", "room": "biblioteca", "count": 1, "positions": [[9.7, 0, 3.6]] },
+        { "enemy_id": "barata_cascuda", "room": "porao", "count": 2, "positions": [[5.4, -2.8, 1.9], [2.2, -2.8, 3.4]] },
+        { "enemy_id": "barata_entocada", "room": "porao", "count": 2, "positions": [[0.36, -2.8, 4.05], [2.65, -2.8, 5.5]] },
+        { "enemy_id": "barata_toxica", "room": "porao", "count": 1, "positions": [[4.9, -2.8, 3.4]] },
+        { "enemy_id": "barata_toxica", "room": "adega", "count": 2, "positions": [[12, -2.8, 2.2], [9, -2.8, 4.3]] },
+        { "enemy_id": "barata_cascuda", "room": "adega", "count": 1, "positions": [[10.9, -2.8, 2.9]] },
+        { "enemy_id": "barata_comum", "room": "sotao", "count": 3, "positions": [[3.9, 3.4, 2.1], [6.9, 3.4, 3.6], [10.2, 3.4, 3.6]] },
+        { "enemy_id": "barata_voadora", "room": "sotao", "count": 2, "positions": [[2.9, 4.55, 1.9], [10.6, 4.55, 2.6]] },
+        { "enemy_id": "barata_entocada", "room": "sotao", "count": 1, "positions": [[11.86, 3.4, 0.45]] },
+        { "enemy_id": "barata_cascuda", "room": "sotao", "count": 1, "positions": [[7.3, 3.4, 1.7]] },
+        { "enemy_id": "barata_toxica", "room": "sotao", "count": 1, "positions": [[12, 3.4, 3]] }
       ],
       "enemy_total": 25,
       "boss": null,
       "items": {
-        "caixa_de_areia": [{ "room": "porao" }, { "room": "sotao" }],
-        "tigelas": [{ "room": "hall_escadaria" }, { "room": "adega" }],
+        "caixa_de_areia": [{ "room": "porao", "position": [4.95, -2.8, 5.45] }, { "room": "sotao", "position": [1.86, 3.4, 4.55] }],
+        "tigelas": [{ "room": "hall_escadaria", "position": [1.0, 0, 5.6] }, { "room": "adega", "position": [13.5, -2.8, 5.3] }],
         "petisquinhos": 18
       },
       "hazards": [
-        { "id": "ratoeira", "room": "adega", "damage": 12, "behavior": "Armadilha fixa, visível com a luz acesa. Dispara com peso ou com um objeto jogado em cima." }
+        { "id": "ratoeira", "room": "adega", "position": [12.3, -2.8, 3.5], "damage": 12, "behavior": "Armadilha fixa, visível com a luz acesa. Dispara com peso ou com um objeto jogado em cima." }
       ],
       "puzzles": [
         {
@@ -572,7 +572,7 @@
           "type": "cuidado_ou_tesouro",
           "any_of": [
             { "type": "dano_maximo", "max_damage_taken": 110 },
-            { "type": "petisco_dourado", "room": "sotao", "on": "viga_sotao", "hint": "Na viga mais escura do sótão. Aparece no Faro de Bigodes." }
+            { "type": "petisco_dourado", "room": "sotao", "on": "viga_sotao", "hint": "Na viga mais escura do sótão. Aparece no Faro de Bigodes.", "position": [11.9, 5.35, 3] }
           ]
         }
       ],
