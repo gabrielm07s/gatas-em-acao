@@ -195,6 +195,28 @@ python v2/assets_src/levels/level3_apartamento/godot_fase3.py importa monta assa
 - O robô é o ator `robo_aspirador.tscn`, com a ronda no `Path3D` `rota_robo_aspirador`. A base e a porta do quarto são `AnimatableBody3D` próprios.
 - Há duas malhas de navegação: a das gatas, ativa, e a das baratas (`navigation_layers` 2), que passa sob os móveis e fica desligada até a Etapa D dar um mapa a ela.
 
+**Fase 4** em [level4_casarao](../v2/assets_src/levels/level4_casarao/), com as texturas próprias em `texturas_cas.py`.
+
+```powershell
+blender -b --factory-startup --python v2/assets_src/levels/level4_casarao/texturas_cas.py -- v2/game/levels/level4_casarao/texturas
+```
+
+```powershell
+blender -b --factory-startup --python v2/assets_src/levels/level4_casarao/modela.py
+```
+
+```powershell
+python v2/assets_src/levels/level4_casarao/godot_fase4.py importa monta assa valida legivel folha video mede
+```
+
+- Os lençóis são simulados com o tecido do Blender (`lencol.py`) e ficam em cache em `build/lencois/`.
+- Só o luar projeta sombra. Lampiões, brasas e abajur vão para o lightmap. As lâmpadas dos interruptores são dinâmicas, sem sombra, e acendem pelo grupo `luz_<id do interruptor>`.
+- Cada cômodo tem a sua camada de desenho (`camada_de_luz` na metadata do `Area3D`). A Etapa D põe os atores nela ao trocar de cômodo: sem isso, a lâmpada do andar de baixo atravessa o piso.
+- `visibilidade.gd` mostra só os cômodos que a câmera alcança. O corte por oclusão não descarta malhas do tamanho de um cômodo acima ou abaixo da câmera, e os três andares eram desenhados sempre. As lajes e paredes que seguram o luar ficam em `casca`, que nunca é escondida.
+- `mecanismos/` guarda as peças dos puzzles no estado inicial, com o estado resolvido em metadata: `giro_z_baixada`, `giro_y_aberta` e `y_no_sotao`.
+- A navegação das gatas cobre porão, escada, térreo e sótão numa região só. As duas `NavigationLink3D` (escada do sótão e monta-cargas) começam desligadas.
+- `legivel` fotografa a Ziluzinha nos cantos mais escuros, com e sem ela, e reprova contraste abaixo de 0,35 contra o fundo.
+
 ### 4.2 Kit modular
 
 - Grade de 0,5 m. Paredes de 0,14 m de espessura, no pé-direito de cada piso.
