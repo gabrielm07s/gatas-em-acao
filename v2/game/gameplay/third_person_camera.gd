@@ -34,7 +34,10 @@ func follow(cat: CharacterBody3D, seconds: float) -> void:
 
 
 func _physics_process(dt: float) -> void:
-	var goal := target.global_position + Vector3.UP * 0.41
+	var top := target.global_position + Vector3.UP * 0.18
+	var overhead := PhysicsRayQueryParameters3D.create(top, top + Vector3.UP * 0.72, 1)
+	var low := not get_world_3d().direct_space_state.intersect_ray(overhead).is_empty()
+	var goal := target.global_position + Vector3.UP * (0.23 if low else 0.41)
 	# Shorten the arm in narrow approaches before a trailing cat fills the frame.
 	var incline := absf(target.get_floor_normal().y) if target.is_on_floor() else 1.0
 	var length := 1.28 if incline < 0.95 else 1.78
@@ -52,7 +55,7 @@ func _physics_process(dt: float) -> void:
 		next = hit.position + hit.normal * 0.1
 		_velocity = Vector3.ZERO
 	global_position = next
-	rotation = Vector3(pitch, yaw, 0)
+	rotation = Vector3(maxf(-0.075, pitch) if low else pitch, yaw, 0)
 
 
 func _input(event: InputEvent) -> void:

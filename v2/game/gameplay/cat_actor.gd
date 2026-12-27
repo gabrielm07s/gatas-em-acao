@@ -1,5 +1,6 @@
 extends PetController
 
+signal boosted(id: String)
 signal impact(cat, ability: String, beat: String)
 signal cast(cat, ability: String)
 
@@ -11,6 +12,7 @@ var id: String
 var data: Dictionary
 var sheet: Dictionary
 var stats: Dictionary
+var down := 0.0
 var hp: float
 var energy: float
 var zoomies := 0.0
@@ -77,6 +79,7 @@ func set_crawl(enabled: bool) -> void:
 
 func activate_zoomies() -> void:
 	zoomies = data.status_effects.zoomies.duration_s
+	boosted.emit(id)
 	if is_instance_valid(_aura):
 		_aura.stop()
 	_aura = fx.effect("zoomies_aura", self, true)
@@ -84,7 +87,7 @@ func activate_zoomies() -> void:
 
 
 func perform(key: String) -> bool:
-	if key == "" or action != "" or crawling or cooldown.get(key, 0.0) > 0:
+	if down > 0 or key == "" or action != "" or crawling or cooldown.get(key, 0.0) > 0:
 		return false
 	if key not in sheet.abilities and key not in data.shared_abilities:
 		return false
@@ -130,6 +133,8 @@ func _advance_action(dt: float) -> void:
 
 
 func tick(move: Vector2, yaw: float, buttons: int, dt: float) -> void:
+	if down > 0:
+		return
 	for key in cooldown:
 		cooldown[key] = maxf(0, cooldown[key] - dt)
 	if zoomies > 0:
@@ -183,7 +188,7 @@ func _locomotion(dt: float) -> void:
 			if _stride >= 0.44:
 				_stride = 0
 				fx.sound(_footstep(), global_position)
-	if action != "":
+	if action != "" or (animation.current_animation == "hurt" and animation.is_playing()):
 		return
 	if did_jump():
 		_jump_clip = 0.13

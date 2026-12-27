@@ -1,0 +1,313 @@
+extends Node
+
+const Enemy := preload("res://gameplay/enemy_actor.tscn")
+const Boss := preload("res://gameplay/boss_actor.tscn")
+const Kit := preload("res://ui/hud/ui_kit.gd")
+
+var resolver := CombatResolver.new()
+var stage
+var fx
+var data: Dictionary
+var enemies: Array = []
+var boss
+var defeated := 0
+var damage := 0.0
+var golden := false
+var shots := {}
+var clouds := []
+var protection := {}
+var scent := 0.0
+var _ping := 0.0
+var _last_meow := {}
+var _pounce := {}
+
+
+func setup(host, db: SpecDatabase) -> void:
+	stage = host
+	fx = host.fx
+	data = db.get_enemy_data()
+	resolver.setup(db)
+	for cat in [stage.active, stage.partner]:
+		cat.impact.connect(_impact)
+		cat.cast.connect(_cast)
+		protection[cat] = 0.0
+	stage.world.combat_enabled = true
+	stage.world.launched.connect(_launch)
+	stage.world.golden_found.connect(func(): golden = true)
+	if stage.level.boss:
+		boss = Boss.instantiate()
+		add_child(boss)
+		boss.start(self, db, Kit.por_id(data.bosses, stage.level.boss))
+	else:
+		for group in stage.level.enemies:
+			for coords in group.get("positions", []):
+				spawn(group.enemy_id, Vector3(coords[0], coords[1], coords[2]))
+		for marker in stage.get_node("House/marcadores/baratas").get_children():
+			if enemies.size() >= stage.level.enemy_total:
+				break
+			spawn(marker.get_meta("enemy_id"), marker.global_position)
+		stage.hud.define_baratas(enemies.size())
+
+
+func spawn(id: String, pos: Vector3):
+	var actor = Enemy.instantiate()
+	add_child(actor)
+	actor.setup(self, Kit.por_id(data.enemies, id), pos + Vector3.UP * 0.01)
+	enemies.append(actor)
+	return actor
+
+
+func targets() -> Array:
+	var list := enemies.duplicate()
+	if boss and boss.machine.get_phase() == "combat":
+		list.append(boss)
+	return list
+
+
+func visible_to(a, b) -> bool:
+	var up := Vector3.UP * 0.14
+	var ray := PhysicsRayQueryParameters3D.create(a.global_position + up, b.global_position + up, 1)
+	return stage.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func nearest(cat, reach: float):
+	var found
+	for enemy in targets():
+		var distance: float = cat.global_position.distance_to(enemy.global_position)
+		if distance <= reach:
+			reach = distance
+			found = enemy
+	return found
+
+
+func _cast(cat, key: String) -> void:
+	if key == "barrigada_sismica":
+		var group := enemies.filter(func(e): return e.sheet.id == "barata_comum" and e.position.distance_to(cat.position) <= 1.6)
+		if group.size() >= 3:
+			for enemy in group:
+				enemy.flee = 0.35
+	if key in ["coelhinho", "bote_aereo"]:
+		var prey = nearest(cat, cat.data.abilities[key].params.range_m)
+		if prey and visible_to(cat, prey):
+			if key == "bote_aereo":
+				_pounce[cat] = prey
+			var aim: Vector3 = prey.position - cat.position
+			cat.rotation.y = atan2(aim.x, aim.z)
+
+
+func _impact(cat, key: String, beat: String) -> void:
+	if stage.finished or beat == "recover":
+		return
+	var ability: Dictionary = stage.spec.abilities[key]
+	var params: Dictionary = ability.params
+	if key == "miado":
+		if boss:
+			fx.effect("faro_bigodes", cat, false, {"direcao": boss.position - cat.position})
+		scent = stage.spec.status_effects.faro_de_bigodes.duration_s
+		_ping = 0
+		return
+	if not ability.damage_type or ability.damage_type == "prop_impact":
+		return # Damage is applied when the launched body reaches the enemy.
+	var attack := key
+	var origin: Vector3 = cat.position
+	var reach: float = params.get("radius_m", params.get("range_m", 0.7))
+	var arc: float = params.get("arc_deg", 360)
+	if ability.damage_type == "sonic":
+		var duet: Dictionary = stage.spec.status_effects.dueto_sonico
+		var other = stage.partner if cat == stage.active else stage.active
+		if stage.elapsed - _last_meow.get(other, -10.0) <= duet.window_s:
+			attack = "dueto_sonico"
+			_last_meow.clear()
+			reach = duet.radius_m
+			arc = 360
+			origin = cat.position.lerp(other.position, 0.5)
+			fx.sound(attack, origin)
+			fx.effect(attack, cat).global_position = origin
+			for gas in clouds.duplicate():
+				if origin.distance_to(gas.pos) <= reach:
+					if is_instance_valid(gas.fx):
+						gas.fx.stop()
+					clouds.erase(gas)
+		else:
+			_last_meow[cat] = stage.elapsed
+			if cat == stage.active:
+				other.perform(other.ability_for("meow_hold"))
+	var candidates := targets()
+	if key == "bote_aereo":
+		var prey = _pounce.get(cat)
+		_pounce.erase(cat)
+		if is_instance_valid(prey) and prey in candidates:
+			candidates = [prey]
+	candidates.sort_custom(func(a, b): return a.position.distance_squared_to(origin) < b.position.distance_squared_to(origin))
+	for enemy in candidates:
+		var diff: Vector3 = enemy.position - origin
+		var distance := diff.length()
+		var allowance := 0.55 if enemy == boss else 0.1
+		if distance > reach + allowance or not visible_to(cat, enemy):
+			continue
+		if arc < 360 and cat.basis.z.dot(diff.slide(Vector3.UP).normalized()) < cos(deg_to_rad(arc * 0.5)):
+			continue
+		var hit := {"golpe": attack, "distance_m": distance}
+		if beat.begins_with("hit_"):
+			hit.combo = int(beat.right(1)) - 1
+		var result := resolve(enemy, hit, cat)
+		if key == "coelhinho" and not result.get("bloqueado", true):
+			fx.effect("coelhinho", enemy)
+		if key == "coelhinho" and result.get("dano_aplicado", 0) > 0 and enemy != boss and not enemy.dead:
+			enemy.stunned = 0.65
+			enemy.play("held")
+		if key == "bote_aereo" and result.get("dano_aplicado", 0) > 0:
+			cat.velocity.y = sqrt(2 * stage.spec.world.gravity_mps2 * params.bounce_height_on_hit_m)
+		if ability.damage_type in ["grab_kick", "pounce"]:
+			break
+
+
+func resolve(enemy, hit: Dictionary, cat) -> Dictionary:
+	if enemy.dead or stage.finished or (enemy == boss and boss.machine.get_phase() != "combat"):
+		return {}
+	hit.attacker = cat.id
+	hit.zoomies = cat.zoomies > 0
+	var target: Dictionary = boss.machine.get_target() if enemy == boss else enemy.target
+	var result := resolver.resolve(hit, target)
+	if not result.valido:
+		push_error("CombatResolver: " + result.erro)
+		return {}
+	# The actor plays attack feedback at the clip event. Defense feedback belongs to the target.
+	if result.bloqueado:
+		fx.sound(result.evento_som, enemy.global_position)
+		fx.effect(result.evento_vfx, enemy)
+		stage.dialogue.hint(enemy.sheet)
+	if result.carapaca_quebrou and enemy != boss:
+		stage.dialogue.bark("combo_da_dupla")
+	if result.retaliacao:
+		var response: Dictionary = result.retaliacao
+		hurt(cat, response.damage)
+		if result.repelido_por_toxina:
+			var away: Vector3 = (cat.position - enemy.position).slide(Vector3.UP).normalized()
+			cat.action = ""
+			cat.velocity = away * 4.0 + Vector3.UP * 1.8
+			cloud(enemy.position, response.radius_m, 4.0 if response.effect == "nuvem_toxica" else 0.7)
+	enemy.accept(result)
+	return result
+
+
+func _launch(cat, body: RigidBody3D) -> void:
+	var material: Dictionary = stage.world.props[body.get_meta("prop_type")]
+	shots[body] = {"cat":cat, "last":body.position, "left":3.0, "hit":[]}
+	for enemy in enemies:
+		var delta: Vector3 = body.position - enemy.position
+		if absf(delta.y) <= 1.05 and delta.length() <= material.noise_radius_m:
+			if enemy.target.state == "entocada" or visible_to(enemy, body):
+				resolve(enemy, {"event":"barulho_de_objeto"}, cat)
+
+
+func _projectiles(dt: float) -> void:
+	for body in shots.keys():
+		var shot: Dictionary = shots[body]
+		shot.left -= dt
+		if shot.left <= 0 or body.sleeping:
+			shots.erase(body)
+			continue
+		if body.linear_velocity.length() < 0.4:
+			continue
+		for enemy in targets():
+			if enemy in shot.hit:
+				continue
+			var center: Vector3 = enemy.position + Vector3.UP * (0.45 if enemy == boss else 0.07)
+			var point := Geometry3D.get_closest_point_to_segment(center, shot.last, body.position)
+			if point.distance_to(center) <= (0.65 if enemy == boss else 0.24):
+				shot.hit.append(enemy)
+				resolve(enemy, {"golpe":"objeto_arremessado", "prop_type":body.get_meta("prop_type")}, shot.cat)
+		shot.last = body.position
+
+
+func killed(enemy) -> void:
+	enemies.erase(enemy)
+	defeated += 1
+	fx.sound("barata_abate", enemy.position)
+	fx.effect("barata_abate", enemy)
+	if not boss:
+		stage.hud.define_baratas(enemies.size())
+		_ping = 0
+		if enemies.is_empty():
+			stage.win()
+
+
+func cloud(pos: Vector3, radius: float, seconds: float, dps := 4.0) -> void:
+	var gas = fx.effect("nuvem_toxica", stage.active, false, {"raio":radius})
+	gas.global_position = pos
+	clouds.append({"pos":pos, "radius":radius, "left":seconds, "tick":1.0, "fx":gas, "dps":dps})
+	fx.sound("barata_nuvem_toxica", pos)
+
+
+func hurt(cat, amount: float) -> void:
+	if stage.locked or cat.down > 0 or protection[cat] > 0:
+		return
+	if cat == stage.active:
+		damage += minf(amount, cat.hp)
+	else:
+		amount *= stage.spec.partner_ai.damage_taken_multiplier
+	cat.hp = maxf(cat.hp - amount, 0)
+	protection[cat] = stage.spec.world.invulnerability_after_hit_s
+	fx.sound("dano_gata", cat.position)
+	if cat.hp > 0:
+		cat.animation.play("hurt", 0.05)
+		return
+	cat.down = stage.spec.world.knockout.respawn_s
+	cat.animation.play("faint")
+	cat.action = ""
+	stage.dialogue.bark("gata_desmaiou")
+	if stage.active.down and stage.partner.down:
+		stage.retry.emit()
+	elif cat == stage.active:
+		stage.swap_left = 0
+		stage.swap()
+
+
+func update(dt: float) -> void:
+	var player = stage.active
+	for cat in [stage.active, stage.partner]:
+		protection[cat] -= dt
+		if cat.down > 0:
+			cat.down = maxf(0, cat.down - dt)
+			if cat.down == 0:
+				cat.position = player.position
+				cat.hp = cat.stats.hp * stage.spec.world.knockout.respawn_hp_ratio
+				cat.reset_physics_interpolation()
+	var limit: int = data.rules.max_simultaneous_attackers_low_hp if player.hp <= data.rules.low_hp_threshold else data.rules.max_simultaneous_attackers
+	for enemy in enemies.duplicate():
+		enemy.tick(dt, player, limit > 0)
+		if enemy.windup > 0:
+			limit -= 1
+	_projectiles(dt)
+	for gas in clouds.duplicate():
+		gas.left -= dt
+		gas.tick -= dt
+		if gas.tick <= 0:
+			for cat in [player, stage.partner]:
+				if cat.position.distance_to(gas.pos) < gas.radius and cat.zoomies <= 0:
+					hurt(cat, gas.dps)
+			gas.tick += 1
+		if gas.left <= 0:
+			clouds.erase(gas)
+	if boss:
+		boss.advance(dt)
+	else:
+		_scent(dt)
+
+
+func _scent(dt: float) -> void:
+	scent -= dt
+	_ping -= dt
+	var config: Dictionary = stage.spec.status_effects.faro_de_bigodes
+	var always: bool = enemies.size() <= config.always_on_when_enemies_left
+	for enemy in enemies:
+		var delta: Vector3 = enemy.position - stage.active.position
+		enemy.marker.visible = always or (scent > 0 and delta.length() <= config.radius_m and absf(delta.y) <= config.max_height_diff_m)
+	if (always or scent > 0) and _ping <= 0:
+		var found = nearest(stage.active, INF if always else config.radius_m)
+		if found and found.marker.visible:
+			fx.effect("faro_bigodes", stage.active, false, {"direcao": found.position - stage.active.position})
+		elif scent > 0:
+			fx.effect("faro_bigodes", stage.active)
+		_ping = config.duration_s
