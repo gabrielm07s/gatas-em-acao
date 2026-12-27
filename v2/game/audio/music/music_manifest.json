@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "tracks": {
+    "menu_mapa": {
+      "music": "res://audio/music/tema_menu_mapa.wav",
+      "bus": "Master",
+      "volume_db": -10,
+      "ambience": null,
+      "ambience_bus": null,
+      "ambience_volume_db": null,
+      "loop": true
+    },
+    "fase1_casa_araxa": {
+      "music": "res://audio/music/tema_casa_diurna.wav",
+      "bus": "Master",
+      "volume_db": -10,
+      "ambience": "res://audio/ambience/amb_casa_dia.wav",
+      "ambience_bus": "Ambience",
+      "ambience_volume_db": -12,
+      "loop": true
+    },
+    "fase2_casa_da_vo": {
+      "music": "res://audio/music/tema_casa_diurna.wav",
+      "bus": "Master",
+      "volume_db": -10,
+      "ambience": "res://audio/ambience/amb_casa_dia.wav",
+      "ambience_bus": "Ambience",
+      "ambience_volume_db": -12,
+      "loop": true
+    },
+    "fase3_apartamento_moderno": {
+      "music": "res://audio/music/tema_casa_diurna.wav",
+      "bus": "Master",
+      "volume_db": -10,
+      "ambience": "res://audio/ambience/amb_apartamento.wav",
+      "ambience_bus": "Ambience",
+      "ambience_volume_db": -12,
+      "loop": true
+    },
+    "fase4_casarao_antigo": {
+      "music": "res://audio/music/tema_casarao_noturno.wav",
+      "bus": "Master",
+      "volume_db": -10,
+      "ambience": "res://audio/ambience/amb_casarao_noite.wav",
+      "ambience_bus": "Ambience",
+      "ambience_volume_db": -12,
+      "loop": true
+    },
+    "fase5_covil_da_rainha": {
+      "music": "res://audio/music/tema_dona_baratona.wav",
+      "bus": "Master",
+      "volume_db": -10,
+      "ambience": "res://audio/ambience/amb_covil_ralo.wav",
+      "ambience_bus": "Ambience",
+      "ambience_volume_db": -12,
+      "loop": true
+    },
+    "zoomies": {
+      "music": "res://audio/music/tema_zoomies_loop.wav",
+      "bus": "Master",
+      "volume_db": -10,
+      "ambience": null,
+      "ambience_bus": null,
+      "ambience_volume_db": null,
+      "loop": true
+    }
+  }
+}
