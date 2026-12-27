@@ -2701,6 +2701,7 @@ shape = SubResource("BoxShape3D_3uiar")
 [node name="perigos" type="Node3D" parent="." unique_id=2053784034]
 
 [node name="ratoeira" type="Area3D" parent="perigos" unique_id=885166187]
+collision_mask = 2
 transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, 12.3, -2.8, 3.5)
 metadata/damage = 12.0
 
@@ -3044,6 +3045,7 @@ layers = 4
 [node name="comodos" type="Node3D" parent="." unique_id=1643807825]
 
 [node name="hall_escadaria" type="Area3D" parent="comodos" unique_id=1502456824]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Hall da escadaria"
 metadata/camada_de_luz = 8
@@ -3053,6 +3055,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.35, 3)
 shape = SubResource("BoxShape3D_idngo")
 
 [node name="biblioteca" type="Area3D" parent="comodos" unique_id=435550209]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Biblioteca"
 metadata/camada_de_luz = 16
@@ -3062,6 +3065,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.35, 3)
 shape = SubResource("BoxShape3D_ynt7m")
 
 [node name="porao" type="Area3D" parent="comodos" unique_id=1276495029]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Porão"
 metadata/camada_de_luz = 2
@@ -3071,6 +3075,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -1.4499999, 3)
 shape = SubResource("BoxShape3D_jcs4j")
 
 [node name="adega" type="Area3D" parent="comodos" unique_id=1044161675]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Adega"
 metadata/camada_de_luz = 4
@@ -3080,6 +3085,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -1.4499999, 3)
 shape = SubResource("BoxShape3D_7yvbq")
 
 [node name="sotao" type="Area3D" parent="comodos" unique_id=636147336]
+collision_mask = 2
 monitorable = false
 metadata/nome = "Sótão"
 metadata/camada_de_luz = 32

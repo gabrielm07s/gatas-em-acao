@@ -133,6 +133,13 @@ func win() -> void:
 		cat.animation.play("victory", 0.15)
 	if combat.boss:
 		combat.boss.bar.esconde_barra()
+		var shot := get_node_or_null("House/marcadores/cutscene/vitoria_camera") as Marker3D
+		if shot:
+			var camera := Camera3D.new()
+			shot.add_child(camera)
+			camera.fov = shot.get_meta("fov")
+			camera.look_at(shot.get_meta("alvo"))
+			camera.make_current()
 	else:
 		var zilu = active if active.id == "ziluzinha" else partner
 		rig.follow(zilu, 0.25)

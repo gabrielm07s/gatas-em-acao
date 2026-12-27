@@ -13,7 +13,7 @@ const MOVIMENTO := [&"move_left", &"move_right", &"move_forward", &"move_back"]
 ## Ataque, Especial e Miar ficam num arco em volta do Pular, ao alcance do polegar.
 const BOTOES := {
 	&"jump": ["Pular", 150.0, Vector2(112, 118), Color("3f9e4d"), Icone.Tipo.PULO],
-	&"attack": ["Ataque", 124.0, Vector2(297, 108), Color("dc5a2b"), Icone.Tipo.GARRAS],
+	&"attack": ["Ataque", 124.0, Vector2(274, 108), Color("dc5a2b"), Icone.Tipo.GARRAS],
 	&"special": ["Especial", 112.0, Vector2(243, 249), Color("7d4fc0"), Icone.Tipo.PATA_BRILHO],
 	&"meow": ["Miar", 108.0, Vector2(108, 305), Color("2b86c5"), Icone.Tipo.MIADO],
 	&"swap": ["Trocar Gata", 104.0, Vector2(104, 436), Color("d79b1e"), Icone.Tipo.TROCA],

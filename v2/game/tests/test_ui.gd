@@ -200,6 +200,9 @@ func _testa_resultados() -> void:
 			revelados.clear()
 			fim.mostra(fase.id, {"tempo_s": 272, "dano": 48, "baratas": fase.enemy_total}, [true, true, false])
 			_ok(fim.botao_proxima.disabled, "botões travados durante a animação")
+			if fase.kind == "chefao":
+				_ok(fim._slots[0].nome.text == "Rainha derrotada", "medalha de conclusão da campanha")
+				_ok(fim.botao_proxima.text == "Voltar ao Mapa da Vizinhança", "destino após a Fase 5")
 			fim.pula_animacao()
 			_ok(revelados == [[1, true], [2, true], [3, false]] and fim._placar.text == "2 de 3 Petiscos", "%s: %s" % [fase.id, revelados])
 			_ok(not fim.botao_proxima.disabled and not fim.botao_repetir.disabled, "botões liberados")

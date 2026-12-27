@@ -62,8 +62,9 @@ func posiciona(i: int, ponto: Vector2, visivel: bool, embaixo: bool) -> void:
 	# sob o cabeçalho o marcador desce em vez de sumir: toda fase continua à vista
 	if r.intersects(_cabecalho.get_rect()):
 		r.position.y = _cabecalho.get_rect().end.y + 4.0
+	r.position.y = clampf(r.position.y, 0, maxf(0, size.y - r.size.y))
 	b.position = r.position
-	b.visible = visivel and not r.intersects(_painel.get_rect())
+	b.visible = visivel and r.position.x >= 0 and r.end.x <= size.x and not r.intersects(_painel.get_rect())
 
 
 func atualiza(estado: Array, sel: int, geral: bool) -> void:

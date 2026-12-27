@@ -46,6 +46,8 @@ func mostra(fase_id: String, estatisticas: Dictionary, petiscos: Array) -> void:
 	_ganhos = petiscos
 	var chefao: bool = fase.kind == "chefao"
 	_titulo.text = "Rainha derrotada!" if chefao else "Casa limpa!"
+	_slots[0].nome.text = "Rainha derrotada" if chefao else NOMES[0]
+	botao_proxima.text = "Voltar ao Mapa da Vizinhança" if chefao else "Próxima Fase / Mapa da Vizinhança"
 	_fase.text = "Fase %d · %s" % [fase.order, fase.name]
 	for meta: Dictionary in fase.petiscos:
 		var i := int(meta.slot) - 1
@@ -56,7 +58,7 @@ func mostra(fase_id: String, estatisticas: Dictionary, petiscos: Array) -> void:
 	_stats[0].valor.text = Kit.tempo(estatisticas.tempo_s)
 	_stats[1].valor.text = str(int(estatisticas.dano))
 	_stats[2].titulo.text = "Chefona vencida" if chefao else "Baratas abatidas"
-	_stats[2].valor.text = "%d / %d" % [int(estatisticas.baratas), int(fase.enemy_total)]
+	_stats[2].valor.text = "Sim" if chefao else "%d / %d" % [int(estatisticas.baratas), int(fase.enemy_total)]
 	botao_proxima.disabled = true
 	botao_repetir.disabled = true
 	visible = true

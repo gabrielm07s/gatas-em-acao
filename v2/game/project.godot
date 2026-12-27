@@ -1,9 +1,10 @@
-; Projeto da v2. O jogo em C++ entra na Etapa D: por enquanto há só arte e cenários.
+; Gatas em Ação v2 — Godot 4.8 e GDExtension.
 config_version=5
 
 [application]
 
 config/name="Gatas em Ação"
+config/icon="res://icon.svg"
 config/features=PackedStringArray("4.8", "Mobile")
 run/main_scene="res://bootstrap.tscn"
 
@@ -31,6 +32,7 @@ common/physics_interpolation=true
 
 [rendering]
 
+rendering_device/driver.windows="d3d12"
 mesh_lod/lod_change/threshold_pixels=1.0
 mesh_lod/lod_change/threshold_pixels.mobile=4.0
 renderer/rendering_method="mobile"

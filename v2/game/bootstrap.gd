@@ -12,7 +12,7 @@ const PATHS := {
 	"fase2_casa_da_vo": "level2_casa_da_vo",
 	"fase3_apartamento_moderno": "level3_apartamento",
 	"fase4_casarao_antigo": "level4_casarao",
-	"fase5_covil_da_rainha": "level5_covil_da_rainha",
+	"fase5_covil_da_rainha": "level5_covil",
 }
 
 var db := SpecDatabase.new()

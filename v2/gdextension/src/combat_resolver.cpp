@@ -310,6 +310,11 @@ Dictionary CombatResolver::resolve(const Dictionary &p_hit, const Dictionary &p_
 			hits = Dictionary();
 		}
 	}
+	// The first voice may already have applied the status before the duet lands.
+	const bool refresh = duet && next == state && (state == "exposta" || state == "murcha");
+	if (refresh) {
+		duration = 2.0 * number(current, "duration_s");
+	}
 	const bool changed = next != state;
 	hp = MAX(hp - damage, 0.0);
 
@@ -319,7 +324,7 @@ Dictionary CombatResolver::resolve(const Dictionary &p_hit, const Dictionary &p_
 	out["stage"] = stage;
 	out["estado_anterior"] = state;
 	out["estado_novo"] = next;
-	out["duracao_estado_s"] = changed ? duration : 0.0;
+	out["duracao_estado_s"] = (changed || refresh) ? duration : 0.0;
 	out["dano_aplicado"] = damage;
 	out["hp"] = hp;
 	out["morreu"] = hp <= 0.0;

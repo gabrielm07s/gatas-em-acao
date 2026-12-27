@@ -1,0 +1,375 @@
+{
+  "schema_version": 1,
+  "rules": {
+    "damage_formula": "dano_final = dano_base * multipliers[tipo] do estado de defesa atual",
+    "zero_multiplier": "Imune: toca som seco e faísca cinza, nunca número de dano.",
+    "transition_on_zero": "Uma transição dispara mesmo quando o multiplicador do golpe é 0.",
+    "duration_null": "O estado dura até outra transição.",
+    "max_simultaneous_attackers": 2,
+    "max_simultaneous_attackers_low_hp": 1,
+    "low_hp_threshold": 35,
+    "startle_by_noise": "Queda de objeto assusta baratas no noise_radius_m do prop, com até 1,05 m de desnível e linha de visão. A Entocada sai do esconderijo mesmo sem linha de visão."
+  },
+  "animation_clips": {
+    "idle": { "loop": true, "duration_s": 2.0 },
+    "walk": { "loop": true, "duration_s": 0.5 },
+    "run": { "loop": true, "duration_s": 0.2 },
+    "attack": { "loop": false, "duration_s": 0.8, "events": ["hit"] },
+    "stunned": { "loop": true, "duration_s": 0.8 },
+    "flipped": { "loop": true, "duration_s": 1.0 },
+    "held": { "loop": true, "duration_s": 0.4 },
+    "die": { "loop": false, "duration_s": 1.0 },
+    "takeoff": { "loop": false, "duration_s": 0.5, "events": ["airborne"] },
+    "fly": { "loop": true, "duration_s": 0.1 },
+    "land": { "loop": false, "duration_s": 0.35 },
+    "roar": { "loop": false, "duration_s": 1.4 },
+    "charge": { "loop": false, "duration_s": 0.9 },
+    "stomp": { "loop": false, "duration_s": 1.0, "events": ["hit"] },
+    "fly_attack": { "loop": false, "duration_s": 1.6, "events": ["hit"] },
+    "cap_rain": { "loop": false, "duration_s": 1.6, "events": ["drop"] },
+    "fall": { "loop": false, "duration_s": 1.0, "events": ["land"] },
+    "summon": { "loop": false, "duration_s": 1.5, "events": ["summon"] },
+    "gas_burst": { "loop": false, "duration_s": 1.8, "events": ["gas"] },
+    "tantrum": { "loop": false, "duration_s": 2.2, "events": ["hit"] },
+    "hurt": { "loop": false, "duration_s": 0.4 },
+    "dialogue_talk": { "loop": true, "duration_s": 1.6 },
+    "defeat": { "loop": false, "duration_s": 2.6 }
+  },
+  "enemies": [
+    {
+      "id": "barata_comum",
+      "name": "Barata Comum",
+      "model": "barata_comum.glb",
+      "animation_clips": ["idle", "walk", "run", "attack", "stunned", "flipped", "held", "die"],
+      "hp": 30,
+      "speed_mps": { "patrol": 0.55, "chase": 1.6, "flee": 2.15, "lunge": 3.1 },
+      "contact_damage": 7,
+      "perception_m": 2.0,
+      "ai_states": ["patrulhar", "parar", "perseguir", "mirar", "investir", "fugir", "atordoada", "agarrada", "morta"],
+      "initial_defense_state": "normal",
+      "defense_states": {
+        "normal": {
+          "description": "Sem proteção. O perigo é o número.",
+          "duration_s": null,
+          "next": null,
+          "multipliers": { "scratch": 1, "grab_kick": 1, "pounce": 1, "slam": 1, "push": 0.5, "prop_impact": 1.5, "sonic": 0.25 },
+          "transitions": []
+        }
+      },
+      "retaliation": [],
+      "special_behaviors": [
+        "Em grupo de 3 ou mais, percebe a preparação da Barrigada a até 1,6 m e se espalha em 0,35 s: só as mais próximas morrem."
+      ],
+      "counterplay": "Qualquer golpe resolve uma. Para o grupo, encurralar num canto antes da Barrigada ou limpar com o combo básico.",
+      "hint_dialogue": "dica_barata_comum"
+    },
+    {
+      "id": "barata_cascuda",
+      "name": "Barata Cascuda",
+      "model": "barata_cascuda.glb",
+      "animation_clips": ["idle", "walk", "run", "attack", "stunned", "flipped", "held", "die"],
+      "model_parts": "casca_inteira e casca_rachada: malhas separadas. Mostrar só uma, conforme o estado de defesa.",
+      "hp": 60,
+      "speed_mps": { "patrol": 0.4, "chase": 1.1, "flee": 1.2, "lunge": 2.6 },
+      "contact_damage": 14,
+      "perception_m": 2.2,
+      "ai_states": ["patrulhar", "perseguir", "mirar", "investir", "encolher_na_casca", "virada", "atordoada", "agarrada", "morta"],
+      "initial_defense_state": "blindada",
+      "defense_states": {
+        "blindada": {
+          "description": "Casca fechada. Unhas, chutes e bote escorregam.",
+          "duration_s": null,
+          "next": null,
+          "multipliers": { "scratch": 0, "grab_kick": 0, "pounce": 0, "slam": 0.25, "push": 0, "prop_impact": 0.5, "sonic": 0 },
+          "transitions": [
+            { "on_hit": "slam", "to": "casco_quebrado" },
+            { "on_hit": "prop_impact", "to": "casco_quebrado", "min_prop_damage": 12 },
+            { "on_hit": "push", "to": "virada" }
+          ]
+        },
+        "virada": {
+          "description": "De barriga para cima, esperneando.",
+          "duration_s": 3.5,
+          "next": "blindada",
+          "multipliers": { "scratch": 1.5, "grab_kick": 2, "pounce": 1.5, "slam": 0.5, "push": 0, "prop_impact": 1, "sonic": 0.25 },
+          "transitions": []
+        },
+        "casco_quebrado": {
+          "description": "Casca rachada até o fim da luta. Fica mais rápida e irritada.",
+          "duration_s": null,
+          "next": null,
+          "multipliers": { "scratch": 1, "grab_kick": 1.25, "pounce": 1, "slam": 0.5, "push": 0.5, "prop_impact": 1, "sonic": 0.25 },
+          "transitions": []
+        }
+      },
+      "retaliation": [
+        { "in_state": "blindada", "on_hit": ["grab_kick"], "effect": "solta_agarrao", "damage": 6, "radius_m": 0 }
+      ],
+      "special_behaviors": ["Com a casca quebrada, a velocidade de perseguição sobe para 1,5 m/s."],
+      "counterplay": "Belinha quebra ou vira, Zilu finaliza no Coelhinho. Zilu sozinha derruba um objeto pesado de cima do móvel para rachar a casca.",
+      "hint_dialogue": "dica_barata_cascuda"
+    },
+    {
+      "id": "barata_voadora",
+      "name": "Barata Voadora",
+      "model": "barata_alada.glb",
+      "animation_clips": ["idle", "walk", "run", "attack", "stunned", "flipped", "held", "die", "takeoff", "fly", "land"],
+      "hp": 50,
+      "speed_mps": { "patrol": 0.42, "chase": 1.35, "flee": 1.65, "lunge": 3.3, "fly": 2.5 },
+      "contact_damage": 12,
+      "perception_m": 2.7,
+      "ai_states": ["pousada", "decolar", "sobrevoar", "mirar", "rasante", "pousar", "atordoada", "agarrada", "morta"],
+      "initial_defense_state": "pousada",
+      "defense_states": {
+        "pousada": {
+          "description": "Parada em móvel ou parede. Decola se a gata chegar a menos de 1,2 m.",
+          "duration_s": null,
+          "next": null,
+          "multipliers": { "scratch": 1, "grab_kick": 1, "pounce": 1.5, "slam": 0, "push": 0.5, "prop_impact": 1.5, "sonic": 0.25 },
+          "transitions": [
+            { "on_hit": "slam", "to": "no_chao" },
+            { "on_hit": "sonic", "to": "no_chao" },
+            { "on_event": "gata_proxima", "to": "voando" }
+          ]
+        },
+        "voando": {
+          "description": "Fora do alcance do chão. Avisa por 0,59 s antes do rasante.",
+          "duration_s": 6,
+          "next": "pousada",
+          "multipliers": { "scratch": 0.5, "grab_kick": 0, "pounce": 2, "slam": 0, "push": 0, "prop_impact": 1.5, "sonic": 0.25 },
+          "transitions": [
+            { "on_hit": "pounce", "to": "no_chao" },
+            { "on_hit": "prop_impact", "to": "no_chao" },
+            { "on_hit": "sonic", "to": "no_chao" }
+          ]
+        },
+        "no_chao": {
+          "description": "Tonta, com as asas abertas.",
+          "duration_s": 3,
+          "next": "voando",
+          "multipliers": { "scratch": 1, "grab_kick": 1.5, "pounce": 1, "slam": 1.25, "push": 0.5, "prop_impact": 1.5, "sonic": 0.25 },
+          "transitions": []
+        }
+      },
+      "retaliation": [],
+      "special_behaviors": ["A tremedeira da Barrigada (shake_radius_m) derruba a que estiver pousada em móvel próximo, sem causar dano."],
+      "counterplay": "Zilu derruba com o Bote Aéreo. Belinha derruba com objeto arremessado, Miado Sônico ou tremendo o móvel. No chão, qualquer especial finaliza.",
+      "hint_dialogue": "dica_barata_voadora"
+    },
+    {
+      "id": "barata_entocada",
+      "name": "Barata Entocada",
+      "model": "barata_entocada.glb",
+      "animation_clips": ["idle", "walk", "run", "attack", "stunned", "flipped", "held", "die"],
+      "hp": 40,
+      "speed_mps": { "patrol": 0.6, "chase": 1.9, "flee": 2.6, "lunge": 3.6 },
+      "contact_damage": 15,
+      "perception_m": 1.0,
+      "ai_states": ["entocada", "espreitar", "emboscar", "expulsa", "fugir_para_toca", "atordoada", "agarrada", "morta"],
+      "initial_defense_state": "entocada",
+      "defense_states": {
+        "entocada": {
+          "description": "Dentro da fresta, rodapé ou embaixo do móvel. Só as antenas aparecem.",
+          "duration_s": null,
+          "next": null,
+          "multipliers": { "scratch": 0, "grab_kick": 0, "pounce": 0, "slam": 0, "push": 0, "prop_impact": 0, "sonic": 0 },
+          "transitions": [
+            { "on_hit": "sonic", "to": "exposta" },
+            { "on_event": "barulho_de_objeto", "to": "exposta" },
+            { "on_event": "luz_acesa", "to": "exposta" },
+            { "on_event": "emboscada_errou", "to": "exposta" }
+          ]
+        },
+        "exposta": {
+          "description": "Sem abrigo e em pânico. Corre para a toca livre mais próxima.",
+          "duration_s": 4,
+          "next": "entocada",
+          "multipliers": { "scratch": 1, "grab_kick": 2, "pounce": 1.5, "slam": 0.5, "push": 0.5, "prop_impact": 1, "sonic": 0.25 },
+          "transitions": [{ "on_hit": "slam", "to": "entocada" }]
+        }
+      },
+      "retaliation": [],
+      "special_behaviors": [
+        "A vibração da Barrigada faz a exposta voltar para a toca na hora: insistir na Barrigada prolonga a luta.",
+        "O Faro de Bigodes mostra a toca, mas não expõe."
+      ],
+      "counterplay": "Achar com o Faro, expulsar com Miado Sônico ou barulho e agarrar rápido com o Coelhinho. Belinha arranha ou arremessa, sem pular em cima.",
+      "hint_dialogue": "dica_barata_entocada"
+    },
+    {
+      "id": "barata_toxica",
+      "name": "Barata Tóxica",
+      "model": "barata_toxica.glb",
+      "animation_clips": ["idle", "walk", "run", "attack", "stunned", "flipped", "held", "die"],
+      "model_parts": "Shape key inflada na malha bolsa: 1 no estado inflada, 0 no murcha.",
+      "hp": 55,
+      "speed_mps": { "patrol": 0.45, "chase": 1.2, "flee": 1.4, "lunge": 2.4 },
+      "contact_damage": 8,
+      "perception_m": 2.4,
+      "ai_states": ["patrulhar", "perseguir", "inflar", "soltar_gas", "murcha", "atordoada", "agarrada", "morta"],
+      "initial_defense_state": "inflada",
+      "defense_states": {
+        "inflada": {
+          "description": "Bolsa verde cheia. Encostar nela é má ideia.",
+          "duration_s": null,
+          "next": null,
+          "multipliers": { "scratch": 0.5, "grab_kick": 0, "pounce": 0.5, "slam": 0.25, "push": 0.25, "prop_impact": 3, "sonic": 0.25 },
+          "transitions": [{ "on_hit": "sonic", "to": "murcha" }]
+        },
+        "murcha": {
+          "description": "Soltou o gás para longe e ficou vazia, recarregando.",
+          "duration_s": 5,
+          "next": "inflada",
+          "multipliers": { "scratch": 1.25, "grab_kick": 1.5, "pounce": 1.25, "slam": 1, "push": 0.5, "prop_impact": 1.5, "sonic": 0.25 },
+          "transitions": []
+        }
+      },
+      "retaliation": [
+        { "in_state": "inflada", "on_hit": ["grab_kick"], "effect": "solta_agarrao_e_envenena", "damage": 18, "radius_m": 0.6 },
+        { "in_state": "inflada", "on_hit": ["slam"], "effect": "nuvem_toxica", "damage": 14, "radius_m": 1.4 },
+        { "in_state": "inflada", "on_hit": ["scratch", "pounce"], "effect": "respingo", "damage": 5, "radius_m": 0.5 }
+      ],
+      "special_behaviors": [
+        "A nuvem tóxica dura 4 s e causa 4 de dano por segundo a quem ficar dentro. Também fere outras baratas.",
+        "Morrer por objeto à distância não gera nuvem."
+      ],
+      "counterplay": "Manter distância e arremessar objetos, ou murchar com o Miado Sônico e atacar nos 5 s seguintes.",
+      "hint_dialogue": "dica_barata_toxica"
+    }
+  ],
+  "bosses": [
+    {
+      "id": "dona_baratona",
+      "name": "Dona Baratona",
+      "title": "A Rainha do Ralo",
+      "model": "dona_baratona.glb",
+      "hp_total": 2400,
+      "size_m": { "length": 1.3, "height": 0.8 },
+      "personality": "Síndica perua, dramática e ofendida. Cobra respeito, taxa de condomínio e silêncio depois das dez.",
+      "hud": { "position": "topo", "segments": 3, "shows_name": true, "shows_title": true, "appears_after_cutscene": "chefao_apresentacao" },
+      "intro_cutscene": "chefao_apresentacao",
+      "defeat_dialogue": "chefao_derrota",
+      "between_stages": { "invulnerable_s": 3, "checkpoint": true, "heals_cats_hp": 30 },
+      "animation_clips": ["idle", "walk", "run", "roar", "charge", "stomp", "stunned", "fly", "fly_attack", "cap_rain", "fall", "flipped", "summon", "gas_burst", "tantrum", "hurt", "dialogue_talk", "defeat"],
+      "clip_overrides": {
+        "walk": { "loop": true, "duration_s": 0.6 },
+        "run": { "loop": true, "duration_s": 0.3 },
+        "fly": { "loop": true, "duration_s": 0.2 },
+        "stunned": { "loop": true, "duration_s": 1.6 },
+        "flipped": { "loop": true, "duration_s": 1.2 }
+      },
+      "model_parts": {
+        "carapaca_inteira": "Só no estágio 1, estado carapaca.",
+        "carapaca_rachada": "Só no estágio 1, estado rachada.",
+        "asas": "A partir do estágio 2.",
+        "inflada": "Shape key em corpo e asas: 1 no estado furiosa, 0 nos demais.",
+        "solta": "dona_baratona_carapaca_solta.glb: duas metades e uma tampinha, soltas no chão ao fim do estágio 1."
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Taxa de Condomínio",
+          "hp": 750,
+          "summary": "Carapaça de tampinhas. Investe em linha reta e tromba nos caixotes.",
+          "start_dialogue": null,
+          "speed_mps": 1.8,
+          "initial_defense_state": "carapaca",
+          "defense_states": {
+            "carapaca": {
+              "description": "Armadura de tampinhas fechada.",
+              "duration_s": null,
+              "next": null,
+              "multipliers": { "scratch": 0, "grab_kick": 0, "pounce": 0, "slam": 0.25, "push": 0, "prop_impact": 0.25, "sonic": 0 },
+              "transitions": [
+                { "on_hit": "slam", "to": "rachada", "hits_needed": 2 },
+                { "on_event": "investida_bateu_no_caixote", "to": "rachada" }
+              ]
+            },
+            "rachada": {
+              "description": "Tonta, com a barriga à mostra.",
+              "duration_s": 6,
+              "next": "carapaca",
+              "multipliers": { "scratch": 1, "grab_kick": 1.25, "pounce": 1, "slam": 0.5, "push": 0, "prop_impact": 1, "sonic": 0 },
+              "transitions": []
+            }
+          },
+          "attacks": [
+            { "id": "investida", "clips": ["charge", "run"], "damage": 20, "telegraph_s": 0.9, "cooldown_s": 5, "counter": "Sair da linha com um caixote atrás." },
+            { "id": "pisao", "clips": ["stomp"], "damage": 14, "telegraph_s": 0.6, "cooldown_s": 3, "counter": "Pular a onda no chão." }
+          ],
+          "summons": [{ "enemy_id": "barata_comum", "count": 3, "every_s": 20, "max_alive": 4 }]
+        },
+        {
+          "stage": 2,
+          "name": "Barata de Luxo Também Voa",
+          "hp": 800,
+          "summary": "Decola, dá rasantes e pousa no lustre de talheres para chamar reforço.",
+          "start_dialogue": "chefao_estagio_2",
+          "speed_mps": 2.6,
+          "initial_defense_state": "voando",
+          "defense_states": {
+            "voando": {
+              "description": "Rasantes e chuva de tampinhas. Alterna com pousos de 5 s no lustre.",
+              "duration_s": null,
+              "next": null,
+              "multipliers": { "scratch": 0, "grab_kick": 0, "pounce": 0.5, "slam": 0, "push": 0, "prop_impact": 0.5, "sonic": 0 },
+              "transitions": [
+                { "on_hit": "prop_impact", "to": "caida", "hits_needed": 3 },
+                { "on_hit": "pounce", "to": "caida", "hits_needed": 2 },
+                { "on_event": "lustre_derrubado", "to": "caida" }
+              ]
+            },
+            "caida": {
+              "description": "Caiu de costas, com as asas presas.",
+              "duration_s": 6,
+              "next": "voando",
+              "multipliers": { "scratch": 1, "grab_kick": 1, "pounce": 1, "slam": 1.25, "push": 0, "prop_impact": 1, "sonic": 0 },
+              "transitions": []
+            }
+          },
+          "attacks": [
+            { "id": "rasante", "clips": ["fly_attack"], "damage": 18, "telegraph_s": 0.8, "cooldown_s": 4, "counter": "Zilu usa o Bote Aéreo no fim do rasante." },
+            { "id": "chuva_de_tampinhas", "clips": ["cap_rain"], "damage": 10, "telegraph_s": 1.0, "cooldown_s": 7, "counter": "Desviar das sombras. As tampinhas viram munição do Tapa Arremessador." }
+          ],
+          "summons": [
+            { "enemy_id": "barata_voadora", "count": 2, "every_s": 22, "max_alive": 2 },
+            { "enemy_id": "barata_cascuda", "count": 1, "every_s": 30, "max_alive": 1 }
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Chilique Final",
+          "hp": 850,
+          "summary": "Infla de raiva, enche o salão de gás e corre sem direção.",
+          "start_dialogue": "chefao_estagio_3",
+          "speed_mps": 2.4,
+          "initial_defense_state": "furiosa",
+          "defense_states": {
+            "furiosa": {
+              "description": "Inchada de gás. O salão enche em 12 s, restando os caixotes altos.",
+              "duration_s": null,
+              "next": null,
+              "multipliers": { "scratch": 0.25, "grab_kick": 0, "pounce": 0.25, "slam": 0.25, "push": 0, "prop_impact": 1, "sonic": 0 },
+              "transitions": [
+                { "on_event": "dueto_sonico", "to": "sem_folego" },
+                { "on_hit": "sonic", "to": "sem_folego", "hits_needed": 2 }
+              ]
+            },
+            "sem_folego": {
+              "description": "Murcha, sem gás e sem argumentos.",
+              "duration_s": 7,
+              "next": "furiosa",
+              "multipliers": { "scratch": 1.25, "grab_kick": 1.5, "pounce": 1.25, "slam": 1.25, "push": 0, "prop_impact": 1.25, "sonic": 0 },
+              "transitions": []
+            }
+          },
+          "attacks": [
+            { "id": "chilique", "clips": ["tantrum"], "damage": 22, "telegraph_s": 0.7, "cooldown_s": 4, "counter": "Subir nos caixotes e esperar passar." },
+            { "id": "gas_condominial", "clips": ["gas_burst"], "damage": 5, "telegraph_s": 1.2, "cooldown_s": 14, "counter": "Dueto Sônico limpa o salão. Dano por segundo dentro do gás." }
+          ],
+          "summons": [{ "enemy_id": "barata_toxica", "count": 1, "every_s": 25, "max_alive": 1 }]
+        }
+      ]
+    }
+  ]
+}
