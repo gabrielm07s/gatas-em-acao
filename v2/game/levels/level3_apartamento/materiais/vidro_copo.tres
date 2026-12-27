@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "vidro_copo"
+vertex_color_use_as_albedo = true
+transparency = 1
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 0.42)
+roughness = 0.05
+metallic_specular = 0.9
+texture_filter = 5
